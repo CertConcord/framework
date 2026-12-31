@@ -710,3 +710,37 @@ test(
     );
   },
 );
+
+test('a failed augmentation reports the whole verification result', selected, () => {
+  const { validationTime, knowledgeTime } = {
+      validationTime: epoch + 20,
+      knowledgeTime: epoch + 20,
+    },
+    prepared = api.prepareCAdESAugmentation(original.b, {
+      content: f.content,
+      targetLevel: 'T',
+      policy: f.policy(),
+      timestampRequestOptions: { hashOID: O.sha256, policy: O.policy, nonce: 81n },
+    }),
+    token = f.token(prepared.requestDER),
+    policy = f.policy({ trustedRoots: [], timestampPolicies: [] });
+  const valid = prepared.finish(token, { validationTime, knowledgeTime });
+  const direct = api.verifyCAdES(valid, {
+    content: f.content,
+    originalCMS: original.b,
+    minimumLevel: 'T',
+    validationTime,
+    knowledgeTime,
+    policy,
+  });
+  assert(direct.failures.length > 1);
+  assert.throws(
+    () => prepared.finish(token, { validationTime, knowledgeTime, policy }),
+    (error) => {
+      assert.equal(error.code, direct.reason);
+      assert.equal(error.overall, direct.overall);
+      assert.deepEqual(error.verification, direct);
+      return true;
+    },
+  );
+});

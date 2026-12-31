@@ -14,7 +14,8 @@ import { createEvidencePackage } from './evidence-plan.mjs';
 import { runFoundationDemo } from './foundation-demo.mjs';
 import { withIssuerCertificate } from './mdoc-issuer-fixtures.mjs';
 import { generalizedTime, parseCertificate } from './pki.mjs';
-import { issueOCSP, ocspRequest, verifyCRL, verifyOCSP } from './revocation.mjs';
+import { ocspRequest, verifyCRL, verifyOCSP } from './revocation.mjs';
+import { uncheckedOCSPResponse } from './unchecked-ocsp-fixtures.mjs';
 import { checkSignature } from './signature-algorithms.mjs';
 import { verifyExternalTimestampToken } from './timestamp.mjs';
 import {
@@ -290,22 +291,17 @@ function crl(x, revoked = []) {
   return seq(tbs, algorithm, bit(x.sign(tbs)));
 }
 const crlOptions = (x) => ({ issuer: name('root'), publicKey: x.key, serial: 7n, at });
-const otherKey = c.generate('ml-dsa-65').privateKey;
 function ocsp(x, revoked) {
   const issuer = { issuer: name('root'), issuerPublicKey: x.key },
     { raw } = ocspRequest({ ...issuer, serial: 7n }),
     record = revoked ? { status: 'REVOKED', revokedAt: at - 100 } : { status: 'GOOD' },
-    issued = issueOCSP(raw, {
-      ...issuer,
-      privateKey: otherKey,
-      records: new Map([['7', record]]),
+    response = uncheckedOCSPResponse(raw, {
+      issuerPublicKey: x.key,
+      algorithm,
+      signResponse: (tbs) => x.sign(tbs),
+      record,
       thisUpdate: at - 10,
-    }),
-    // The same response data with the signature of the input.
-    [type, value] = c.parseDER(issued).children[1].children[0].children,
-    tbs = c.parseDER(value.value).children[0].raw,
-    basic = seq(tbs, algorithm, bit(x.sign(tbs))),
-    response = seq(der(10, Buffer.from([0])), der(0xa0, seq(type.raw, octet(basic))));
+    });
   return verifyOCSP(response, { request: raw, issuerPublicKey: x.key, at });
 }
 const message = Buffer.from('message');

@@ -9,6 +9,7 @@ import { generate } from './core.mjs';
 import { consistencyProof, treeHash } from './mtc.mjs';
 import * as tlog from './transparency.mjs';
 import { classicalFixtureKey } from './classical-fixtures.mjs';
+import { Journal } from './state.mjs';
 
 function fixture(t) {
   const directory = mkdtempSync(join(tmpdir(), 'certconcord mirror process '));
@@ -55,13 +56,14 @@ function fixture(t) {
     );
     assert.ifError(child.error);
     if (values.fault) {
-      assert.deepEqual(JSON.parse(child.stdout.trim()), { reached: values.fault });
+      const { reached, keyUses } = JSON.parse(child.stdout.trim());
+      assert.deepEqual(reached, values.fault);
       assert(
         child.status !== 0 || child.signal !== null,
         'fault process must terminate abnormally',
       );
       if (process.platform !== 'win32') assert.equal(child.signal, 'SIGKILL');
-      return;
+      return { keyUses };
     }
     assert.equal(child.status, 0, child.stderr);
     assert.equal(child.signal, null);
@@ -94,7 +96,7 @@ function fixture(t) {
     assert.deepEqual(receipt.root, treeHash(entries));
     tlog.verifyPublishedCheckpoint(snapshot.published.value.note, log);
   };
-  return { log, signer, run, admit, upload, checkpoint, verify };
+  return { log, signer, run, admit, upload, checkpoint, verify, path: input.path };
 }
 
 for (const priorSize of [0, 3]) {
@@ -120,8 +122,22 @@ for (const priorSize of [0, 3]) {
   }
 }
 
+test('mirror process death before the entry commit leaves no new entries and does not use the signing key', (t) => {
+  const f = fixture(t);
+  const entries = [Buffer.from('entry')];
+  assert.equal(f.admit(entries).result.status, 200);
+  const before = f.run('inspect').snapshot;
+  assert.equal(
+    f.upload(entries, 0, { namespace: 'merkle:tlog:' + f.log.name, when: 'after' }).keyUses,
+    0,
+  );
+  assert.deepEqual(f.run('inspect').snapshot, before);
+  assert.equal(f.upload(entries).result.status, 200);
+  f.verify(f.run('inspect').snapshot, entries);
+});
+
 for (const when of ['before', 'after']) {
-  test(`mirror process death ${when} receipt persistence rolls back new entries and preserves the prior receipt`, (t) => {
+  test(`mirror process death ${when} receipt persistence retains new entries and the prior receipt`, (t) => {
     const f = fixture(t);
     const entries = Array.from({ length: 300 }, (_, i) => Buffer.from('entry ' + i));
     const prefix = entries.slice(0, 256);
@@ -129,13 +145,97 @@ for (const when of ['before', 'after']) {
     f.verify(f.upload(prefix).snapshot, prefix);
     assert.equal(f.admit(entries, 256).result.status, 200);
     const before = f.run('inspect').snapshot;
-    f.upload(entries, 256, { namespace: 'mirror-data', when });
-    assert.deepEqual(f.run('inspect').snapshot, before);
+    const oldView = f.run('inspect', { readTiles: true }).result;
+    assert(f.upload(entries, 256, { namespace: 'mirror-data', when }).keyUses > 0);
+    const gap = f.run('inspect', { readTiles: true });
+    assert.deepEqual(gap.result, oldView);
+    assert.deepEqual(gap.result.refusals, ['TILE_RANGE', 'TILE_RANGE']);
+    assert.deepEqual(gap.snapshot, {
+      ...before,
+      entries: entries.map((entry) => entry.toString('base64')),
+      storedRoot: treeHash(entries).toString('hex'),
+      storedSize: entries.length,
+    });
     f.verify(before, prefix);
     assert.equal(f.upload(entries, 256).result.status, 200);
     f.verify(f.run('inspect').snapshot, entries);
   });
 }
+
+test('a reader between the two commits sees the old checkpoint and tiles', (t) => {
+  const f = fixture(t);
+  const prefix = Array.from({ length: 256 }, (_, i) => Buffer.from('entry ' + i));
+  const entries = [...prefix, Buffer.from('next entry')];
+  const previous = f.admit(prefix).result;
+  assert.equal(previous.status, 200);
+  assert.equal(f.upload(prefix).result.status, 200);
+  assert.equal(f.admit(entries, prefix.length).result.status, 200);
+  const writer = new Journal(f.path),
+    reader = new Journal(f.path);
+  t.after(() => {
+    writer.close();
+    reader.close();
+  });
+  const logs = new Map([[f.log.name, f.log]]);
+  const view = new tlog.TlogMirror({ journal: reader, signer: f.signer, logs });
+  const checkpoint = view.checkpoint(f.log.name),
+    tile = view.hashTile(f.log.name, 0, 0);
+  let reads = 0;
+  const signer = {
+    ...f.signer,
+    get privateKey() {
+      reads++;
+      assert.equal(view.storedSize(f.log.name), entries.length);
+      assert.equal(view.checkpoint(f.log.name), checkpoint);
+      assert.deepEqual(view.hashTile(f.log.name, 0, 0), tile);
+      assert.throws(() => view.hashTile(f.log.name, 0, 1, { width: 1 }), { code: 'TILE_RANGE' });
+      assert.throws(() => view.entryBundle(f.log.name, 1, { width: 1 }), { code: 'TILE_RANGE' });
+      return f.signer.privateKey;
+    },
+  };
+  const mirror = new tlog.TlogMirror({ journal: writer, signer, logs });
+  assert.equal(
+    mirror.addEntries(tlog.mirrorUpload(f.log.name, entries, prefix.length)).status,
+    200,
+  );
+  assert(reads > 0);
+  assert.equal(tlog.parseCheckpoint(view.checkpoint(f.log.name)).size, BigInt(entries.length));
+  assert.equal(view.hashTile(f.log.name, 0, 1, { width: 1 }).length, 32);
+});
+
+test('a mirror does not sign a checkpoint when a larger one was published after its entries', (t) => {
+  const f = fixture(t);
+  const entries = ['a', 'b', 'c'].map((value) => Buffer.from(value));
+  assert.equal(f.admit(entries.slice(0, 2)).result.status, 200);
+  const journal = new Journal(f.path);
+  t.after(() => journal.close());
+  const signer = {
+    ...f.signer,
+    get privateKey() {
+      return assert.fail('signing key used');
+    },
+  };
+  const mirror = new tlog.TlogMirror({ journal, signer, logs: new Map([[f.log.name, f.log]]) });
+  const transaction = journal.transaction.bind(journal);
+  let depth = 0,
+    commits = 0;
+  t.mock.method(journal, 'transaction', (run) => {
+    if (depth === 0 && commits === 1) {
+      assert.equal(f.admit(entries, 2).result.status, 200);
+      assert.equal(f.upload(entries, 2).result.status, 200);
+    }
+    depth++;
+    try {
+      return transaction(run);
+    } finally {
+      if (--depth === 0) commits++;
+    }
+  });
+  const result = mirror.addEntries(tlog.mirrorUpload(f.log.name, entries.slice(0, 2)));
+  assert.equal(commits, 2);
+  assert.deepEqual(result, { status: 409, type: 'text/x.tlog.mirror-info', body: '3\n3\n\n' });
+  assert.equal(tlog.parseCheckpoint(mirror.checkpoint(f.log.name)).size, 3n);
+});
 
 test('a four-entry mirror header carrying only three leaves remains uncommitted after restart', (t) => {
   const f = fixture(t);

@@ -128,6 +128,7 @@ function material({ at, pathLength, people, approverKey }) {
       {
         publicKey: key.publicKey,
         issuer: issuerName,
+        issuerCertificate: keys.issuer.certificate,
         subject: name === 'issuer' ? issuerName : p.name(`Organization fixture ${name}`),
         serial: serial++,
         profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1',
@@ -190,6 +191,7 @@ function material({ at, pathLength, people, approverKey }) {
     {
       publicKey: keys.seal.publicKey,
       issuer: issuerName,
+      issuerCertificate: keys.issuer.certificate,
       subject: p.name('Organization fixture seal'),
       serial: serial++,
       profileID: SEAL_PROFILE,
@@ -806,7 +808,7 @@ export function createOrganizationFixture({
 
 // This fixture isolates the gateway's typed admission contract. The pure organization
 // evaluator and application must independently prove the complete organizational closure.
-export function createOrganizationGatewayFixture(options = {}) {
+export function createOrganizationGatewayFixture({ tbs, ...options } = {}) {
   const f = createOrganizationFixture(options);
   const guards = [
     {
@@ -879,7 +881,7 @@ export function createOrganizationGatewayFixture(options = {}) {
       'OperationPermit',
       {
         schemaVersion: 1,
-        activation: f.activation,
+        activation: tbs === undefined ? f.activation : { ...f.activation, tbsHash: c.sha512(tbs) },
         activationEvidenceHash: c.H('OrganizationGatewayFixtureControl', {
           operationID: f.operationID,
         }),
@@ -889,7 +891,7 @@ export function createOrganizationGatewayFixture(options = {}) {
       },
       f.keys.permit,
     ),
-    tbs: Buffer.from(f.prepared.tbs),
+    tbs: Buffer.from(tbs ?? f.prepared.tbs),
     sim: copy(f.sim),
   };
   return {

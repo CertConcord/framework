@@ -330,3 +330,98 @@ for (const [fault, code] of [
       );
       assert.deepEqual(raw, before);
     });
+
+test('CA issuance refuses establishment keys before signing', (t) => {
+  const issuer = c.generate('ml-dsa-65'),
+    name = p.name('Synthetic CA');
+  const signing = t.mock.method(crypto, 'sign');
+  syncBuiltinESMExports();
+  t.after(() => {
+    signing.mock.restore();
+    syncBuiltinESMExports();
+  });
+  const issue = (publicKey, options = {}) =>
+    p.issueCertificate(
+      { publicKey, issuer: name, subject: name, serial: 1, ca: true, ...options },
+      issuer.privateKey,
+    );
+  for (const algorithm of ['ml-dsa-65', 'ec', 'ed25519', 'rsa'])
+    assert(
+      Buffer.isBuffer(
+        issue(
+          algorithm === 'ml-dsa-65'
+            ? issuer.publicKey
+            : bindClassicalFixture(
+                generateKeyPairSync(
+                  algorithm,
+                  algorithm === 'ec'
+                    ? { namedCurve: 'prime256v1' }
+                    : algorithm === 'rsa'
+                      ? { modulusLength: 2048 }
+                      : {},
+                ),
+              ).publicKey,
+        ),
+      ),
+    );
+  assert.equal(signing.mock.callCount(), 4);
+  for (const algorithm of ['ml-kem-512', 'ml-kem-768', 'ml-kem-1024', 'x25519', 'x448', 'dh']) {
+    const pair = generateKeyPairSync(algorithm, algorithm === 'dh' ? { group: 'modp14' } : {});
+    const publicKey = algorithm.startsWith('ml-kem')
+      ? pair.publicKey
+      : bindClassicalFixture(pair).publicKey;
+    assert.throws(() => issue(publicKey), { code: 'KEY_PURPOSE' }, algorithm);
+    assert.equal(signing.mock.callCount(), 4, algorithm);
+  }
+  assert(
+    Buffer.isBuffer(
+      issue(c.generate('ml-kem-768').publicKey, {
+        ca: false,
+        profileID: 'CERTCONCORD-DOC-ENC-v1',
+      }),
+    ),
+  );
+});
+
+test('certificate issuance refuses empty CA names and duplicate CA extensions before signing', (t) => {
+  const key = c.generate('ml-dsa-65'),
+    name = p.name('Synthetic CA');
+  const extension = p.extension('2.5.29.17', c.seq(c.der(0x82, Buffer.from('example.test'))), true);
+  const signing = t.mock.method(crypto, 'sign');
+  syncBuiltinESMExports();
+  t.after(() => {
+    signing.mock.restore();
+    syncBuiltinESMExports();
+  });
+  const issue = (options) =>
+    p.issueCertificate(
+      {
+        publicKey: key.publicKey,
+        issuer: name,
+        subject: name,
+        serial: 1,
+        ca: true,
+        extraExtensions: [extension],
+        ...options,
+      },
+      key.privateKey,
+    );
+  for (const [change, code] of [
+    [{ issuer: c.seq() }, 'CERTIFICATE_ISSUER_NAME'],
+    [{ subject: c.seq() }, 'CERTIFICATE_CA_SUBJECT_NAME'],
+    [{ extraExtensions: [extension, extension] }, 'DUPLICATE_EXTENSION'],
+    [
+      { extraExtensions: [p.extension('2.5.29.14', c.octet(Buffer.alloc(20)))] },
+      'DUPLICATE_EXTENSION',
+    ],
+  ]) {
+    const count = signing.mock.callCount();
+    assert.throws(() => issue(change), { code });
+    assert.equal(signing.mock.callCount(), count);
+    assert(Buffer.isBuffer(issue({})));
+  }
+  const count = signing.mock.callCount();
+  assert.throws(() => issue({ issuer: c.seq(), ca: false }), { code: 'CERTIFICATE_ISSUER_NAME' });
+  assert.equal(signing.mock.callCount(), count);
+  assert(Buffer.isBuffer(issue({ subject: c.seq(), ca: false })));
+});

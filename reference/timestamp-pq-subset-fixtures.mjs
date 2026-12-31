@@ -5,6 +5,7 @@ import { X509Certificate, generateKeyPairSync, sign as cryptoSign } from 'node:c
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { TimestampAuthority, timestampRequest, tokenFromResponse } from './timestamp.mjs';
+import { ALGORITHM_PROTECTION } from './cms-signer-attributes.mjs';
 import { classicalFixtureKey, fixtureKey } from './classical-fixtures.mjs';
 
 const bytes = (item) => {
@@ -72,7 +73,7 @@ export function rfc5035Token(
   return rewriteSigner(token, (fields) => {
     const attributes = c
       .parseDER(fields[3])
-      .children.filter((n) => c.oidText(n.children[0]) !== p.OID.ess)
+      .children.filter((n) => ![p.OID.ess, ALGORITHM_PROTECTION].includes(c.oidText(n.children[0])))
       .map((n) => n.raw);
     attributes.push(
       p.attribute(

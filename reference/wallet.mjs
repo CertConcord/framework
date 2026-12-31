@@ -1,5 +1,6 @@
+import { isDPoPResource, requestsDPoPNonce, responseDPoPNonce } from './dpop.mjs';
 import { createPublicKey } from 'node:crypto';
-import { b64u, unb64u, random, sha256, now, requireThat, equal } from './core.mjs';
+import { b64u, unb64u, random, sha256, now, requireThat, equal, spki } from './core.mjs';
 import { requestBytes, endpoint } from './transport.mjs';
 import { decodeJSON } from './json.mjs';
 import {
@@ -19,10 +20,11 @@ import { MDOC_CONFIG, verifyIssuerSigned, NAMESPACE } from './mdoc.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
 import { statusURIAllowed, statusListEndpoint } from './status-uri.mjs';
 import { StatusTokenCache, assessStatus } from './status-cache.mjs';
+import { requireGoodStatus } from './status-result.mjs';
 
 // Checks a received credential and its status, and returns the holder key.
 async function checkedCredential(wallet, credential, { configurationID, refreshStatus }, hold) {
-  let claims, holderJWK;
+  let claims, holderJWK, credentialHeader;
   if (configurationID === MDOC_CONFIG) {
     // Accepting a freshly issued credential is a live ISO 18013 flow: the named live-use
     // exception. The wallet does not retain this verification as evidence.
@@ -50,6 +52,7 @@ async function checkedCredential(wallet, credential, { configurationID, refreshS
     });
     claims = verified.claims;
     holderJWK = verified.holderJWK;
+    credentialHeader = verified.header;
   }
   requireThat(
     thumbprint(holderJWK) === thumbprint(publicJWK(wallet.holderPublicKey)),
@@ -64,6 +67,10 @@ async function checkedCredential(wallet, credential, { configurationID, refreshS
   requireThat(statusURIAllowed(status?.uri, wallet), 'CREDENTIAL_STATUS_URI');
   const statusEndpoint = statusListEndpoint(status.uri, wallet);
   requireThat(typeof statusEndpoint === 'string', 'STATUS_LIST_ENDPOINT');
+  if (credentialHeader && Object.hasOwn(credentialHeader, 'x5c')) {
+    const leaf = verifyX5C(credentialHeader, wallet.issuerRoots, undefined, hold);
+    requireThat(equal(spki(leaf.publicKey), spki(wallet.issuerPublicKey)), 'ISSUER_CERTIFICATE_KEY');
+  }
   const assessment = await assessStatus(wallet.statusCache, {
     issuer: wallet.issuer,
     uri: status.uri,
@@ -86,11 +93,13 @@ async function checkedCredential(wallet, credential, { configurationID, refreshS
       withheld: hasFaults(hold),
     }),
   });
-  requireThat(assessment.overall === 'VALID', assessment.reason);
+  requireGoodStatus(assessment);
   return holderJWK;
 }
 
 export class OpenIDWallet {
+  #dpopNonces = new Map();
+
   constructor({
     issuer,
     statusURI = issuer + '/status/1',
@@ -196,6 +205,10 @@ export class OpenIDWallet {
         endpoint(signed[field], { allowLoopback: this.allowLoopback });
         requireThat(new URL(signed[field]).origin === u.origin, 'ISSUER_ENDPOINT_ORIGIN');
       }
+      if (Object.hasOwn(signed, 'batch_credential_issuance')) {
+        const size = signed.batch_credential_issuance?.batch_size;
+        requireThat(Number.isInteger(size) && size >= 2, 'ISSUER_METADATA_BATCH');
+      }
       return { leaf, signed };
     });
     this.metadata = signed;
@@ -226,7 +239,12 @@ export class OpenIDWallet {
     };
   }
   async post(path, parameters, { accessToken, authenticate = false, form = false } = {}) {
-    const url = this.issuer + path;
+    const url = this.issuer + path,
+      resource = isDPoPResource(path),
+      // OpenID4VCI 1.0 section 7.2: the nonce endpoint supplies a nonce for the credential endpoint.
+      nonceKey = JSON.stringify([
+        this.issuer, resource || path === '/nonce' ? 'resource' : 'authorization',
+      ]);
     for (let attempt = 0; attempt < 2; attempt++) {
       const auth = authenticate ? await this.auth() : { parameters: {}, headers: {} },
         value = { ...parameters, ...auth.parameters },
@@ -237,7 +255,7 @@ export class OpenIDWallet {
             method: 'POST',
             url,
             accessToken,
-            nonce: this.dpopNonce,
+            nonce: this.#dpopNonces.get(nonceKey),
           }),
           ...(accessToken ? { authorization: 'DPoP ' + accessToken } : {}),
         };
@@ -247,12 +265,21 @@ export class OpenIDWallet {
         body: form ? new URLSearchParams(value).toString() : JSON.stringify(value),
         allowLoopback: this.allowLoopback,
       });
-      this.dpopNonce = response.headers.get('dpop-nonce') ?? this.dpopNonce;
-      const jwt = response.headers.get('content-type')?.split(';')[0] === 'application/jwt',
+      const nonce = responseDPoPNonce(response.headers);
+      if (nonce) this.#dpopNonces.set(nonceKey, nonce);
+      if (resource && response.status === 401 &&
+          requestsDPoPNonce(response.headers.get('www-authenticate'))) {
+        if (attempt !== 0 || !nonce) throw Error('use_dpop_nonce');
+        continue;
+      }
+      // OpenID4VCI 1.0 section 11.2: any 2xx acknowledges a notification, whatever its body is.
+      if (path === '/notification' && response.status < 300) return undefined;
+      const jwt = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() === 'application/jwt',
         body = jwt ? response.body.toString('utf8') : decodeJSON(response.body);
       if (response.status >= 400) {
-        if (body.error === 'use_dpop_nonce' && attempt === 0 && this.dpopNonce) continue;
-        throw Error(body.error ?? 'WALLET_HTTP');
+        if (response.status === 400 && body?.error === 'use_dpop_nonce' && attempt === 0 && nonce)
+          continue;
+        throw Error(body?.error ?? 'WALLET_HTTP');
       }
       return body;
     }
@@ -295,7 +322,7 @@ export class OpenIDWallet {
     const encryption = encryptionKey && {
       alg: 'ECDH-ES',
       enc: 'A256GCM',
-      jwk: publicJWK(createPublicKey(encryptionKey)),
+      jwk: { ...publicJWK(createPublicKey(encryptionKey)), alg: 'ECDH-ES' },
     };
     if (transactionID)
       response = await this.post(

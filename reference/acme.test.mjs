@@ -227,6 +227,46 @@ test('ACME finalization rejects any registered account key before invoking the R
   }
 });
 
+test('ACME finalization needs an extension request with one instance of each extension', async (t) => {
+  const denied = [],
+    f = fixture(t, {
+      verifyChallenge: async () => true,
+      authorizeFinalize: async ({ order }) => {
+        denied.push(order.identifiers);
+        return false;
+      },
+    }),
+    order = await f.post('/new-order', {
+      identifiers: [{ type: 'dns', value: 'document.example' }],
+      profile: 'synthetic-document',
+    }),
+    authorization = (await f.post(new URL(order.json.authorizations[0]).pathname, null)).json,
+    holder = generate(),
+    san = (host) => extension('2.5.29.17', seq(der(0x82, Buffer.from(host)))),
+    finalize = (list) =>
+      f.post(new URL(order.json.finalize).pathname, {
+        csr: b64u(
+          createCSR({
+            subject: name('Synthetic Subject'),
+            publicKey: holder.publicKey,
+            privateKey: holder.privateKey,
+            attributes: [attribute('1.2.840.113549.1.9.14', list)],
+          }),
+        ),
+      });
+  await f.post(new URL(authorization.challenges[0].url).pathname, {});
+  for (const list of [
+    seq(san('document.example'), san('other.example')),
+    seq(san('other.example'), san('document.example')),
+    der(4, seq(san('document.example'))),
+    der(5, Buffer.alloc(0)),
+    seq(der(5, Buffer.alloc(0))),
+  ])
+    await assert.rejects(finalize(list), { code: 'CSR_EXTENSION_REQUEST' });
+  assert.deepEqual(denied, []);
+  await assert.rejects(finalize(seq(san('document.example'))), { code: 'ACME_RA_DENIED' });
+  assert.equal(denied.length, 1);
+});
 test('ACME client rejects its account key before submitting a CSR', async () => {
   const account = classicalFixtureKey('ec'),
     client = new ACMEClient({
@@ -370,4 +410,32 @@ test('ACME client provisions DNS only for an identifier of the order', async () 
     /ACME_AUTHORIZATION_IDENTIFIER/,
   );
   assert.deepEqual(provisioned, []);
+});
+
+test('ACME valid authorizations and challenges expose UTC validation timing', async (t) => {
+  const at = 1_796_083_200;
+  t.mock.timers.enable({ apis: ['Date'], now: at * 1000 });
+  const f = fixture(t, { verifyChallenge: async () => true }),
+    order = await f.post('/new-order', {
+      identifiers: [{ type: 'dns', value: 'document.example' }],
+      profile: 'synthetic-document',
+    }),
+    authPath = new URL(order.json.authorizations[0]).pathname,
+    id = authPath.split('/').at(-1),
+    pending = (await f.post(authPath, null)).json;
+  assert.equal(pending.status, 'pending');
+  assert.equal(pending.expires, undefined);
+  assert.equal(pending.challenges[0].validated, undefined);
+  t.mock.timers.tick(5000);
+  const challenge = (await f.post(new URL(pending.challenges[0].url).pathname, {})).json,
+    validated = new Date((at + 5) * 1000).toISOString(),
+    saved = f.journal.get('acme-authorization', id);
+  assert.equal(challenge.validated, validated);
+  const valid = (await f.post(authPath, null)).json;
+  assert.equal(valid.expires, new Date(saved.value.expiresAt * 1000).toISOString());
+  assert.equal(valid.challenges[0].validated, validated);
+  const { validatedAt, ...oldChallenge } = saved.value.challenges[0];
+  assert.equal(validatedAt, at + 5);
+  f.journal.put('acme-authorization', id, { ...saved.value, challenges: [oldChallenge] }, saved.revision);
+  assert.equal((await f.post(authPath, null)).json.challenges[0].validated, undefined);
 });

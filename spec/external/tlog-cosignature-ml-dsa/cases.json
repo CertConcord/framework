@@ -23261,6 +23261,351 @@
       "id": "entry-file-faults-subtree-proof-1048577",
       "expected": "SUBTREE_REQUEST",
       "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "quorum-algorithm-parse-default",
+      "expected": "ADMITTED",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-parse-open",
+      "expected": "ADMITTED",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-parse-false",
+      "expected": "ADMITTED",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-parse-number",
+      "expected": "TLOG_POLICY_SETTINGS",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-parse-zero",
+      "expected": "TLOG_POLICY_SETTINGS",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-parse-string",
+      "expected": "TLOG_POLICY_SETTINGS",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-parse-null",
+      "expected": "TLOG_POLICY_SETTINGS",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-parse-array",
+      "expected": "TLOG_POLICY_SETTINGS",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-parse-object",
+      "expected": "TLOG_POLICY_SETTINGS",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-parse-invalid-setting-before-bytes",
+      "expected": "TLOG_POLICY_SETTINGS",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-parse-invalid-bytes",
+      "expected": "TLOG_POLICY_ENCODING",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-checkpoint-fresh-default",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-checkpoint-fresh-open",
+      "expected": "VALID",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-checkpoint-future-default",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-checkpoint-future-open",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-checkpoint-stale-default",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-checkpoint-stale-open",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-checkpoint-bad-default",
+      "expected": "TLOG_POLICY_WITNESS_SIGNATURE",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-checkpoint-bad-open",
+      "expected": "TLOG_POLICY_WITNESS_SIGNATURE",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-checkpoint-short-default",
+      "expected": "TLOG_POLICY_WITNESS_SIGNATURE",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-checkpoint-short-open",
+      "expected": "TLOG_POLICY_WITNESS_SIGNATURE",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-checkpoint-zero-default",
+      "expected": "TLOG_POLICY_WITNESS_SIGNATURE",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-checkpoint-zero-open",
+      "expected": "TLOG_POLICY_WITNESS_SIGNATURE",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-checkpoint-mixed-default",
+      "expected": "VALID",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-checkpoint-mixed-open",
+      "expected": "VALID",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-subtree-collect-default",
+      "expected": "NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-subtree-collect-open",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-subtree-verify-default",
+      "expected": "NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-subtree-verify-open",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-collect-default",
+      "expected": "NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-collect-open",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-collect-all-space-default",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-collect-all-space-open",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-collect-space-default",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-collect-space-open",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-collect-keep-space-default",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-collect-keep-space-open",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-publish-default",
+      "expected": "NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-publish-open",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-publish-larger-without-quorum-default",
+      "expected": "NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-publish-larger-without-quorum-open",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-publish-later-quorum-default",
+      "expected": "NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-publish-later-quorum-open",
+      "expected": "NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-publish-join-space-default",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-publish-join-space-open",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-intersection-unreachable-default",
+      "expected": "TLOG_POLICY_QUORUM_UNREACHABLE",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-intersection-unreachable-open",
+      "expected": "INTERSECTION",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-intersection-drop-group-default",
+      "expected": "INTERSECTION",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-intersection-drop-group-open",
+      "expected": "INTERSECTION",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-intersection-size-default",
+      "expected": "INTERSECTION",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-intersection-size-open",
+      "expected": "INTERSECTION",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-collect-space-shortest-default",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-collect-space-shortest-open",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-publish-join-unlisted-default",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-publish-join-unlisted-open",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-publish-join-order-default",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-publish-join-order-open",
+      "expected": "MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-intersection-none-default",
+      "expected": "INTERSECTION",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-intersection-none-open",
+      "expected": "INTERSECTION",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-compare-checkpoints-default",
+      "expected": "SAME",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-compare-checkpoints-open",
+      "expected": "SAME",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-compare-views-default",
+      "expected": "CONSISTENT",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-compare-views-open",
+      "expected": "CONSISTENT",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-proof-default",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-proof-open",
+      "expected": "VALID",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-renew-previous-default",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-renew-previous-open",
+      "expected": "RENEWED",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-renew-next-default",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/quorum-algorithm.json"
+    },
+    {
+      "id": "quorum-algorithm-renew-next-open",
+      "expected": "RENEWED",
+      "vector": "vectors/quorum-algorithm.json"
     }
   ]
 }

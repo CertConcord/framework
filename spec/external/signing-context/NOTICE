@@ -31,6 +31,8 @@ chain-cases.json contains certificates made on 2026-12-23 from the serial number
 
 signhash-result-cases.json contains signatures made on 2026-12-23 with the RFC 9881 Appendix C.1 test keys of private-key-cases.json and one signature copied from mu-cases.json; they were made with public test keys and prove nothing about a real signer.
 
+previewsign-cases.json contains public keys and signatures made on 2026-12-29 with the RFC 9881 Appendix C.1 test keys of private-key-cases.json; one stored key of it has one octet changed; they were made with public test keys and prove nothing about a real signer or authenticator.
+
 held-document-cases.json contains two signatures made on 2026-12-28 with the RFC 9881 Appendix C.1 ML-DSA-44 test key of private-key-cases.json; they were made with a public test key and prove nothing about a real signer.
 
 private-key-attribute-cases.json contains example private keys of RFC 9881 Appendix C.1 and C.4 from private-key-cases.json, published test keys that must never be used for real signatures, under the same license and notice; on 2026-12-24 each was given the fields after privateKey that its "changed" field names.

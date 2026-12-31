@@ -7,6 +7,21 @@ export const ALGORITHM_PROTECTION = '1.2.840.113549.1.9.16.2.52';
 export const LEGACY_ALGORITHM_PROTECTION = '1.2.840.113549.1.9.52';
 const protectionTypes = new Set([ALGORITHM_PROTECTION, LEGACY_ALGORITHM_PROTECTION]);
 
+const CONTENT_TYPE = '1.2.840.113549.1.9.3',
+  MESSAGE_DIGEST = '1.2.840.113549.1.9.4',
+  SIGNING_TIME = '1.2.840.113549.1.9.5',
+  COUNTERSIGNATURE = '1.2.840.113549.1.9.6',
+  TST_INFO = '1.2.840.113549.1.9.16.1.4',
+  // RFC 5652 sections 11.1 to 11.3 and RFC 5035 sections 3 and 5, SigningCertificateV2 and
+  // SigningCertificate.
+  onlySigned = new Set([
+    CONTENT_TYPE,
+    MESSAGE_DIGEST,
+    SIGNING_TIME,
+    '1.2.840.113549.1.9.16.2.47',
+    '1.2.840.113549.1.9.16.2.12',
+  ]);
+
 const NULL = Buffer.from('0500', 'hex');
 // Algorithms without parameters, for which NULL is not another form of the same identifier: DSA
 // and ECDSA (RFC 5758), SHA-3 (RFC 9688 section 2), SHAKE128 and SHAKE256 and the signatures with
@@ -88,7 +103,7 @@ export function checkUnsignedAttributes(field, { allowNoValues = false } = {}) {
   }
 }
 
-const protectionAttributes = (attributes = []) =>
+export const protectionAttributes = (attributes = []) =>
   attributes.filter(
     (attribute) =>
       attribute.children?.[0]?.tag === 0x06 && protectionTypes.has(oidText(attribute.children[0])),
@@ -124,5 +139,71 @@ export function checkAlgorithmProtection({
       'CMS_ALGORITHM_PROTECTION',
     );
     seen.add(id);
+  }
+}
+
+/**
+ * Reads the value of a signing-time attribute (RFC 5652 section 11.3): UTCTime with seconds for
+ * the years 1950 to 2049 and GeneralizedTime without a fraction for the others, both in UTC.
+ * Returns seconds, or undefined for another form.
+ */
+export function readSigningTime(value) {
+  const text = value.value.toString('latin1');
+  let full;
+  if (value.tag === 23 && /^\d{12}Z$/.test(text))
+    full = (Number(text.slice(0, 2)) >= 50 ? '19' : '20') + text;
+  else if (value.tag === 24 && /^\d{14}Z$/.test(text) && !/^(19[5-9]|20[0-4])/.test(text))
+    full = text;
+  else return undefined;
+  const time = new Date(full.replace(/(....)(..)(..)(..)(..)(..)Z/, '$1-$2-$3T$4:$5:$6Z'));
+  return Number.isFinite(time.getTime()) && time.toISOString().replace(/[-:T]|\.000/g, '') === full
+    ? time.getTime() / 1000
+    : undefined;
+}
+
+// A countersignature (RFC 5652 section 11.4) is a SignerInfo without a content-type attribute, and
+// with a message-digest attribute when it has signed attributes. It is not verified here.
+function isCountersignature(value) {
+  const fields = value.tag === 0x30 ? value.children : [],
+    signed = fields[3]?.tag === 0xa0 ? fields[3].children : undefined;
+  if (fields.length < (signed ? 6 : 5)) return false;
+  if (!signed) return true;
+  const ids = signed.map((attribute) =>
+    attribute.children?.[0]?.tag === 0x06 ? oidText(attribute.children[0]) : '',
+  );
+  return !ids.includes(CONTENT_TYPE) && ids.filter((id) => id === MESSAGE_DIGEST).length === 1;
+}
+
+/**
+ * Checks where the attributes of a SignerInfo are and the form of a signing time and of a
+ * countersignature. checkUnsignedAttributes has checked the structure of the unsigned attributes.
+ */
+export function checkAttributeRules({ signed = [], unsigned = [], contentType }) {
+  for (const attribute of signed) {
+    requireThat(
+      attribute.tag === 0x30 &&
+        attribute.children.length === 2 &&
+        attribute.children[1].tag === 0x31,
+      'CMS_ATTRIBUTE_STRUCTURE',
+    );
+    const id = oidText(attribute.children[0]);
+    requireThat(id !== COUNTERSIGNATURE, 'CMS_ATTRIBUTE_LOCATION');
+    if (id === SIGNING_TIME)
+      requireThat(
+        attribute.children[1].children.length === 1 &&
+          readSigningTime(attribute.children[1].children[0]) !== undefined,
+        'CMS_SIGNING_TIME',
+      );
+  }
+  for (const attribute of unsigned) {
+    const id = oidText(attribute.children[0]),
+      values = attribute.children[1].children;
+    requireThat(!onlySigned.has(id), 'CMS_ATTRIBUTE_LOCATION');
+    // RFC 3161 section 2.4.2: a token has no signature but that of the timestamp authority.
+    if (id === COUNTERSIGNATURE)
+      requireThat(
+        contentType !== TST_INFO && values.length > 0 && values.every(isCountersignature),
+        'CMS_COUNTERSIGNATURE',
+      );
   }
 }

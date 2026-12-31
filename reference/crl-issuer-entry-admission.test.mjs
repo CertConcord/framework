@@ -1,15 +1,68 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { verify as verifySignature } from 'node:crypto';
+import crypto, { verify as verifySignature } from 'node:crypto';
+import { syncBuiltinESMExports } from 'node:module';
 import { readFileSync } from 'node:fs';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
+import { carry, crlAuthority } from './embedded-crl-fixtures.mjs';
 import { issueCRL, verifyCRL } from './revocation.mjs';
+import { verifyExternalTimestampToken } from './timestamp.mjs';
 import { prepareCAdESSignature, verifyCAdES } from './cades.mjs';
 import { fixture, epoch, opensslAvailable } from './cades-fixtures.mjs';
 import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 const cases = JSON.parse(readFileSync(new URL('./vectors/crl-issuer-entry-admission.json', import.meta.url)));
+
+test('a list answers for a time before its issue while it is current at the knowledge time', (t) => {
+  // A default of the machine clock would answer GOOD here.
+  t.mock.method(Date, 'now', () => (epoch + 1) * 1000);
+  const key = classicalFixtureKey('ec'), issuer = p.name('Synthetic complete CRL issuer');
+  const raw = issueCRL({ issuer, privateKey: key.privateKey, number: 3, thisUpdate: epoch,
+    nextUpdate: epoch + 100, entries: [{ serial: 9, revokedAt: epoch - 5 }] });
+  const answer = (at, knowledgeTime, serial = 7) => {
+    const { status, reason } = verifyCRL(raw, { issuer, publicKey: key.publicKey, serial, at,
+      ...(knowledgeTime === undefined ? {} : { knowledgeTime }) });
+    return reason ? status + '/' + reason : status;
+  };
+  assert.equal(answer(epoch - 1), 'UNKNOWN/CRL_NOT_YET_KNOWN');
+  assert.equal(answer(epoch - 1, epoch - 1), 'UNKNOWN/CRL_NOT_YET_KNOWN');
+  for (const known of [epoch, epoch + 99]) assert.equal(answer(epoch - 1, known), 'GOOD');
+  assert.equal(answer(epoch - 1, epoch + 100), 'STALE/CRL_STALE');
+  assert.equal(answer(epoch - 6, epoch, 9), 'GOOD');
+  for (const known of [epoch, epoch + 100])
+    assert.equal(answer(epoch - 5, known, 9), 'REVOKED/CRL_REVOKED');
+});
+
+test('CRL issuance compares whole seconds and requires an issuer name', (t) => {
+  const key = classicalFixtureKey('ec'), issuer = p.name('Synthetic complete CRL issuer');
+  const settings = { issuer, privateKey: key.privateKey, number: 3 };
+  const last = 253402300799, day = 86400;
+  for (const changes of [{ thisUpdate: epoch + 0.1, nextUpdate: epoch + day + 0.9 },
+    { thisUpdate: last - 1, nextUpdate: last }, { thisUpdate: -1, nextUpdate: 0 }])
+    assert.equal(verifyCRL(issueCRL({ ...settings, ...changes }), { issuer, publicKey: key.publicKey,
+      serial: 17, at: Math.floor(changes.thisUpdate), knowledgeTime: Math.floor(changes.thisUpdate) }).status, 'GOOD');
+  const entries = (changes) => ({ thisUpdate: epoch, nextUpdate: epoch + 100,
+    entries: [{ serial: 1, revokedAt: epoch, ...changes }] });
+  assert(Buffer.isBuffer(issueCRL({ ...settings, ...entries({ invalidityDate: epoch - 1 }) })));
+  const good = issueCRL({ ...settings, thisUpdate: epoch + 0.8, nextUpdate: epoch + 1 });
+  assert.equal(verifyCRL(good, { issuer, publicKey: key.publicKey, serial: 17, at: epoch,
+    knowledgeTime: epoch }).status, 'GOOD');
+  const signing = t.mock.method(crypto, 'sign');
+  syncBuiltinESMExports();
+  t.after(() => { signing.mock.restore(); syncBuiltinESMExports(); });
+  for (const [changes, code] of [
+    [{ thisUpdate: epoch, nextUpdate: epoch + 0.2 }, 'CRL_INTERVAL'],
+    [{ thisUpdate: epoch, nextUpdate: epoch + day + 1 }, 'CRL_INTERVAL'],
+    [{ thisUpdate: last, nextUpdate: last + 1 }, 'CRL_INTERVAL'],
+    [{ thisUpdate: null, nextUpdate: 1 }, 'CRL_INTERVAL'],
+    ...[{ revokedAt: null }, { revokedAt: undefined }, { revokedAt: last + 1 }, { invalidityDate: null }]
+      .map((changes) => [entries(changes), 'CRL_ENTRY']),
+    [{ thisUpdate: epoch, nextUpdate: epoch + 100, issuer: c.seq() }, 'CRL_ISSUER_NAME'],
+    [{ thisUpdate: epoch, nextUpdate: epoch + 100, issuer: c.seq(c.set()) }, 'CRL_ISSUER_NAME'],
+  ]) assert.throws(() => issueCRL({ ...settings, ...changes }), { code });
+  assert.equal(signing.mock.callCount(), 0);
+});
 
 test('complete CRL issuer rejects removeFromCRL before signing and retains certificateHold', () => {
   const key = classicalFixtureKey('ec');
@@ -104,3 +157,67 @@ test('CAdES complete CRL entry admits noncritical invalidity dates on either sid
       assert.notEqual(criticalResult.verifiedLevel, 'B');
     } finally { f.close(); }
   });
+
+test('CRL issuance preserves explicit zero and omits an absent reason', (t) => {
+  const key = c.generate('ml-dsa-65'), issuer = p.name('Synthetic TSA issuer');
+  const settings = { issuer, privateKey: key.privateKey, number: 3, thisUpdate: epoch + 30 };
+  const entry = { serial: 17, revokedAt: epoch + 20 };
+  const algorithm = p.algID('ml-dsa-65');
+  const tsa = crlAuthority({
+    issuer: { name: issuer, publicKey: key.publicKey, algorithm,
+      signed: (tbs) => c.seq(tbs, algorithm, c.bit(c.sign(tbs, key.privateKey))) },
+    serial: entry.serial, notBefore: epoch - 100, notAfter: epoch + 100,
+  });
+  const imprint = c.sha512(Buffer.from('Timestamped document'));
+  const token = tsa.issue(imprint, { at: epoch, accuracy: 1 });
+  const verify = (value) => verifyExternalTimestampToken(value, { ...tsa.trust, imprint, at: epoch + 40 });
+  assert.equal(verify(token).poeUpperBound, epoch + 1);
+  const signing = t.mock.method(crypto, 'sign');
+  syncBuiltinESMExports();
+  t.after(() => {
+    signing.mock.restore();
+    syncBuiltinESMExports();
+  });
+  assert.throws(() => issueCRL({ ...settings, entries: [{ ...entry, reason: null }] }), {
+    code: 'CRL_ENTRY',
+  });
+  assert.equal(signing.mock.callCount(), 0);
+  for (const [item, extensions, failure] of [
+    [{ ...entry, reason: 0 }, ['2.5.29.21'], undefined],
+    [entry, [], 'TSA_REVOKED_NO_POE'],
+    [{ ...entry, reason: undefined }, [], 'TSA_REVOKED_NO_POE'],
+    [{ ...entry, invalidityDate: epoch + 15 }, ['2.5.29.24'], 'TSA_REVOKED_NO_POE'],
+  ]) {
+    const raw = issueCRL({ ...settings, entries: [item] });
+    const fields = c.parseDER(raw).children[0].children[5].children[0].children;
+    assert.deepEqual(fields[2]?.children.map((e) => c.oidText(e.children[0])) ?? [], extensions);
+    assert.equal(fields.length, extensions.length ? 3 : 2);
+    const withCRL = carry(token, [raw]);
+    if (failure) assert.throws(() => verify(withCRL), { code: failure });
+    else assert.equal(verify(withCRL).poeUpperBound, epoch + 1);
+  }
+  assert.equal(signing.mock.callCount(), 4);
+});
+
+test('CRL number limit counts the DER sign octet before signing', (t) => {
+  const key = c.generate('ml-dsa-65'), issuer = p.name('Synthetic CRL issuer');
+  const signing = t.mock.method(crypto, 'sign');
+  syncBuiltinESMExports();
+  t.after(() => {
+    signing.mock.restore();
+    syncBuiltinESMExports();
+  });
+  const issue = (number) => issueCRL({ issuer, privateKey: key.privateKey, number, thisUpdate: epoch });
+  const boundary = 1n << 159n;
+  for (const number of [boundary - 1n, 1n << 151n]) {
+    const raw = issue(number), tbs = c.parseDER(raw).children[0];
+    const value = c.parseDER(tbs.children.at(-1).children[0].children[0].children[1].value);
+    assert.equal(value.value.length, 20);
+    assert.equal(c.intValue(value), number);
+    assert.equal(verifyCRL(raw, { issuer, publicKey: key.publicKey, at: epoch }).number, number);
+  }
+  for (const number of [boundary, 1n << 160n]) {
+    assert.throws(() => issue(number), { code: 'CRL_NUMBER' });
+    assert.equal(signing.mock.callCount(), 2);
+  }
+});

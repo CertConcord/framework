@@ -79,7 +79,9 @@ test('path constraints: a wallet checks its whole presentation before the holder
     claim = (path) => (r) => r.dcql_query.credentials[0].claims.push({ id: 'other', path }),
     shared = [
       [(r) => delete r.client_metadata.jwks.keys[0].kid, 'INVALID/VP_ENCRYPTION_KEY'],
-      [(r) => delete r.client_metadata.jwks.keys[0].use, 'INVALID/VP_ENCRYPTION_KEY'],
+      // RFC 7517 section 4.2 makes use optional.
+      [(r) => delete r.client_metadata.jwks.keys[0].use, 'VALID'],
+      [(r) => (r.client_metadata.jwks.keys[0].use = 'sig'), 'INVALID/VP_ENCRYPTION_KEY'],
       [undefined, 'INVALID/TRANSACTION_CONSENT_REQUIRED', { approveTransaction: undefined }],
     ],
     entries = {

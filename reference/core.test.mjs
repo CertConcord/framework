@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from './core.mjs';
+import { cosignedMessage, decodeProof, encodeProof } from './mtc.mjs';
 import { trustAnchorID } from './pki.mjs';
 import { fixtureKey } from './classical-fixtures.mjs';
 
@@ -127,11 +128,12 @@ test('long integers and OID arcs have the value of an octet by octet conversion'
     for (const first of [1, 64, 127, 129, 255])
       for (const fill of [undefined, () => 0, () => 127]) {
         const arcs = [arc(length, first, fill), arc(1, 5), arc(length, first, fill)],
-          value = Buffer.from(arcs.flat());
-        assert.equal(
-          c.relativeOidText({ tag: 13, value }),
-          arcs.map((octets) => fold(octets, 7)).join('.'),
-        );
+          value = Buffer.from(arcs.flat()),
+          text = (octets) => {
+            const number = fold(octets, 7);
+            return number < 2n ** 256n ? `${number}` : `0x${number.toString(16)}`;
+          };
+        assert.equal(c.relativeOidText({ tag: 13, value }), arcs.map(text).join('.'));
       }
   assert.equal(c.oidText({ tag: 6, value: Buffer.from([0x88, 0x37]) }), '2.999');
   for (const [value, code] of [
@@ -150,8 +152,60 @@ test('the time to read a long OID arc does not grow with the square of its lengt
   const value = Buffer.alloc(1024 * 1024, 0xff),
     started = performance.now();
   value[value.length - 1] = 0x7f;
-  assert.equal(c.relativeOidText({ tag: 13, value }).length, 2_209_570);
+  assert.equal(c.relativeOidText({ tag: 13, value }), '0x' + 'f'.repeat((1024 * 1024 * 7) / 4));
   assert(performance.now() - started < 20_000);
+});
+
+test('an OID arc of more than 256 bits is written in hexadecimal digits', () => {
+  const bound = 2n ** 256n,
+    text = (value) => c.oidText(c.parseDER(c.oid(value)));
+  for (const [arc, expected] of [
+    [bound - 1n, `${bound - 1n}`],
+    [bound, `0x1${'0'.repeat(64)}`],
+    [bound + 1n, `0x1${'0'.repeat(63)}1`],
+  ])
+    for (const [before, after] of [
+      ['2.', ''],
+      ['2.', '.7'],
+      ['1.3.', ''],
+      ['1.3.', '.7'],
+    ]) {
+      assert.equal(text(before + arc + after), before + expected + after);
+      // The text can be read back.
+      assert.equal(text(before + expected + after), before + expected + after);
+    }
+  for (let i = 0; i < 500; i++) {
+    const arc = BigInt(`0x${c.random(1 + (i % 32)).toString('hex')}`);
+    assert.equal(text(`2.${arc}.${arc}`), `2.${arc}.${arc}`);
+  }
+  const relative = (octets) => c.relativeOidText({ tag: 13, value: Buffer.alloc(octets, 0xff).fill(0x7f, octets - 1) });
+  assert.equal(relative(36), `${2n ** 252n - 1n}`);
+  assert.equal(relative(37), `0x7${'f'.repeat(64)}`);
+});
+
+test('no decimal text is made of an OID arc of more than 256 bits', (t) => {
+  const made = [],
+    { toString } = BigInt.prototype;
+  t.mock.method(BigInt.prototype, 'toString', function (radix = 10) {
+    if (radix === 10) made.push(BigInt(this));
+    return toString.call(this, radix);
+  });
+  const value = Buffer.concat([Buffer.from([42]), Buffer.alloc(400, 0xff), Buffer.from([1, 5])]);
+  assert.match(c.oidText({ tag: 6, value }), /^1\.2\.0x[0-9a-f]+\.5$/);
+  assert.deepEqual(made, [1n, 2n, 5n]);
+});
+
+test('a trust anchor ID of 32 octets with one arc keeps its decimal text in the cosigned bytes', () => {
+  const id = `${2n ** 224n - 1n}`,
+    caID = '32473.1',
+    root = Buffer.alloc(32, 1),
+    signature = Buffer.alloc(8, 2),
+    proof = encodeProof({ start: 0, end: 4, inclusion: [root, root], signatures: [{ cosignerID: id, signature }] });
+  assert.equal(trustAnchorID(id).length, 32);
+  assert.deepEqual(decodeProof(proof).signatures, [{ cosignerID: id, signature }]);
+  const message = cosignedMessage({ cosignerID: id, caID, logNumber: 1, start: 0, end: 4, root });
+  assert(message.includes(`oid/1.3.6.1.4.1.${id}`));
+  assert.equal(c.sha256(message).toString('hex'), 'e7b7d7613d5ba6963c9c246ea4e65cfd75cdab76712329e1b72db07fb2f817bc');
 });
 
 test('the text of a trust anchor ID is limited before it is encoded', () => {

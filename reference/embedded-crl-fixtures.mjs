@@ -24,11 +24,11 @@ function compressedKey(key) {
     ),
   );
 }
-const issuerName = p.name('Synthetic embedded CRL issuer'),
+const defaultName = p.name('Synthetic embedded CRL issuer'),
   policy = '1.3.6.1.4.1.32473.91.2';
 
 /** An issuer of TSA certificates and CRLs, under an ml-dsa-87, ec or ed25519 key. */
-export function crlIssuer(type = 'ml-dsa-87') {
+export function crlIssuer(type = 'ml-dsa-87', issuerName = defaultName) {
   const { publicKey, privateKey } =
       type === 'ec'
         ? generateKeyPairSync('ec', { namedCurve: 'P-256' })
@@ -41,12 +41,12 @@ export function crlIssuer(type = 'ml-dsa-87') {
     algorithm,
     signed,
     /** Entries are { serial, revokedAt, reason, invalidity }. */
-    crl(entries, { thisUpdate, extensions = [], damage = false }) {
+    crl(entries, { thisUpdate, extensions = [], damage = false, name = issuerName }) {
       const raw = signed(
         c.seq(
           c.integer(1),
           algorithm,
-          issuerName,
+          name,
           p.generalizedTime(thisUpdate),
           p.generalizedTime(thisUpdate + 60),
           c.seq(
@@ -87,7 +87,8 @@ export function carry(token, records) {
 /**
  * An authority with its own ML-DSA-65 key, or with `key` under another certificate. The issuer
  * signs the certificate, so a classical issuer gives a classical certificate signature. With
- * `composite` its key is one that cannot be read, and its tokens have no signature to check. With
+ * `composite` its key is one that cannot be read, of that algorithm identifier when it is one, and
+ * its tokens have no signature to check. With
  * `compressed` the point of its P-256 key is in the compressed form.
  */
 export function crlAuthority({
@@ -99,7 +100,8 @@ export function crlAuthority({
   composite = false,
   compressed = false,
 }) {
-  const classical = CLASSICAL[key.publicKey.asymmetricKeyType];
+  const classical = CLASSICAL[key.publicKey.asymmetricKeyType],
+    unread = composite === true ? COMPOSITE : composite;
   const [version, number, , ...rest] = c
     .parseDER(
       p.issueCertificate(
@@ -118,7 +120,7 @@ export function crlAuthority({
     )
     .children[0].children.map((node) => node.raw);
   if (classical) rest[3] = compressed ? compressedKey(key.publicKey) : c.spki(key.publicKey);
-  if (composite) rest[3] = c.seq(COMPOSITE, c.bit(c.random()));
+  if (unread) rest[3] = c.seq(unread, c.bit(c.random()));
   const certificate = issuer.signed(c.seq(version, number, issuer.algorithm, ...rest)),
     parsed = p.parseCertificate(certificate, { deferUnsupported: true });
   let tokenSerial = 1;
@@ -144,9 +146,7 @@ export function crlAuthority({
         c.seq(parsed.issuer, c.integer(parsed.serial)),
         p.algID(p.OID.sha512),
         c.der(0xa0, c.parseDER(signed).value),
-        composite
-          ? COMPOSITE
-          : (classical ?? c.seq(c.oid(c.ALG[key.publicKey.asymmetricKeyType].oid))),
+        unread ? unread : (classical ?? c.seq(c.oid(c.ALG[key.publicKey.asymmetricKeyType].oid))),
         c.octet(sign(classical ? 'sha512' : null, signed, key.privateKey)),
       ),
       token = c.seq(

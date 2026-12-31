@@ -1,3 +1,4 @@
+import { types as utilTypes } from 'node:util';
 import { documentKeyRelation, hasPublicPoint } from './vendor/mdoc-signing/key-relation.mjs';
 import { prepareDocumentSignature, verifyDocumentSignature } from './vendor/mdoc-signing/base.mjs';
 import {
@@ -48,8 +49,10 @@ import { reportingFaults } from './no-revocation.mjs';
 import { readControl, validateActivation } from './state.mjs';
 import { evidenceLeaf, createEvidencePackage, verifyEvidencePackage } from './evidence-plan.mjs';
 import {
+  credentialLogAuthorityQuorums,
   credentialLogClassicalFailure,
   evaluateCredentialLog,
+  requireCountableThreshold,
   verifyCredentialLog,
 } from './credential-log.mjs';
 import {
@@ -216,8 +219,17 @@ export class PersonalMdocCA extends CredentialIssuer {
         'signer-mdoc.legacyIssuance',
         classicalExceptionOf(options.privateKey),
       );
+    const { issuer, statusURI, statusURIFor } = options;
+    let firstStatusURI = statusURI;
+    if (firstStatusURI === undefined)
+      firstStatusURI = statusURIFor === undefined ? issuer + '/status/1' : statusURIFor?.(1);
+    requireThat(canonicalStatusURI(firstStatusURI), 'MDOC_STATUS_REFERENCE');
     super({
       ...options,
+      statusURI: firstStatusURI,
+      ...(statusURI === undefined && statusURIFor !== undefined
+        ? { statusURIFor: (n) => (n === 1 ? firstStatusURI : statusURIFor(n)) }
+        : {}),
       mdocDocType: docType,
       mdocNamespace: SIGNER_NAMESPACE,
       mdocProofAlgorithms: [legacy ? 'ES256' : 'ML-DSA-65'],
@@ -230,7 +242,6 @@ export class PersonalMdocCA extends CredentialIssuer {
       authorizeRefresh: ({ offer }) => !!bindings.active(offer.claims.device_binding_id),
       mintCredential: (request) => this.mint(request),
     });
-    requireThat(canonicalStatusURI(this.status.uri), 'MDOC_STATUS_REFERENCE');
     const { uriFor } = this.status;
     if (uriFor)
       this.status.uriFor = (n) => {
@@ -242,6 +253,7 @@ export class PersonalMdocCA extends CredentialIssuer {
       credentialLog?.journal !== options.journal && credentialLog && credentialLogTrust,
       'CREDENTIAL_LOG_BOUNDARY',
     );
+    requireCountableThreshold(credentialLogTrust);
     requireThat(
       parseCertificate(sealCertificate).publicKey.asymmetricKeyType === 'ml-dsa-87' &&
         typeof additionalNamespaces === 'function',
@@ -282,7 +294,7 @@ export class PersonalMdocCA extends CredentialIssuer {
     m.credential_configurations_supported = {
       [MDOC_CONFIG]: m.credential_configurations_supported[MDOC_CONFIG],
     };
-    m.batch_credential_issuance = { batch_size: 1 };
+    delete m.batch_credential_issuance;
     return m;
   }
   offer({ csr, rar, bindingID, preAuthorized = false, txCode }) {
@@ -425,15 +437,21 @@ export class PersonalMdocCA extends CredentialIssuer {
   // Retention also covers the credential-log reservations: one is deleted once the issuer
   // journal holds the delivered result for its offer, or once the offer has expired.
   purge(options = {}) {
-    const result = super.purge(options);
+    const { limit = 1000 } = options,
+      result = super.purge(options),
+      left = Object.values(result.deleted).reduce((rest, count) => rest - count, limit - result.nonces);
     return {
       ...result,
-      reservations: this.credentialLog.purgeReservations({
-        ...options,
-        delivered: (reservation) =>
-          typeof reservation.offerID === 'string' &&
-          !!this.journal.get('credential-results', reservation.offerID),
-      }),
+      reservations:
+        left > 0
+          ? this.credentialLog.purgeReservations({
+              ...options,
+              limit: left,
+              delivered: (reservation) =>
+                typeof reservation.offerID === 'string' &&
+                !!this.journal.get('credential-results', reservation.offerID),
+            })
+          : 0,
     };
   }
   mint({ offer, offerID, holderJWK, status, configurationID }) {
@@ -551,16 +569,16 @@ export class PersonalMdocCA extends CredentialIssuer {
       ],
       [],
       [],
-      [
+      credentialLogAuthorityQuorums(
+        { result: verifiedLog },
         {
-          members: verifiedLog.verifiedMirrors,
           threshold: this.credentialLogTrust.threshold,
           role: 'MIRROR',
           scope: logScope,
           stateTime: issuedAt,
           knowledgeTime: issuedAt,
         },
-      ],
+      ),
     );
     const seal = signCMS(
       {
@@ -794,12 +812,7 @@ function inspectSelectedPersonalMdoc(
     );
   }
   validateAdmissionAssessment(claims.key_admission, holderPublicKey, at);
-  const {
-    result: verifiedLog,
-    subsetMirrors,
-    subsetFailure: logSubsetFailure,
-    classical: classicalLog,
-  } = evaluatedCheck(evaluation, 'transparency', () =>
+  const evaluatedLog = evaluatedCheck(evaluation, 'transparency', () =>
     evaluateCredentialLog(
       s.logProof,
       {
@@ -813,6 +826,7 @@ function inspectSelectedPersonalMdoc(
       { ...credentialLogTrust, knowledgeTime },
     ),
   );
+  const { result: verifiedLog, countFailure: logCountFailure, classical: classicalLog } = evaluatedLog;
   evaluationPhase(evaluation, 'status');
   const status = claims.status?.status_list;
   requireThat(
@@ -881,25 +895,20 @@ function inspectSelectedPersonalMdoc(
     stateTime: s.issuedAt,
     knowledgeTime,
   };
-  // Under the post-quantum subset the authority quorum over every verified mirror stays the
-  // algorithm-independent check; the ML-DSA-87 mirrors alone have to reach it again.
-  const authorityQuorums = [
-    { ...mirrorQuorum, members: verifiedLog.verifiedMirrors },
-    ...(subsetMirrors && !logSubsetFailure
-      ? [{ ...mirrorQuorum, members: subsetMirrors, postQuantumSubset: true }]
-      : []),
-  ];
+  const authorityQuorums = credentialLogAuthorityQuorums(evaluatedLog, mirrorQuorum);
   if (statusToken !== undefined && statusToken !== null) {
     const publishedAt = decodeJSON(decodeJWS(statusToken).payload).iat;
+    // Negative NumericDates have no authority state time in this profile. The
+    // revocation probe at the existence bound still applies.
     authorityQueries.push(...statusAuthorityQueries(issuerCertificate, scope, publishedAt,
-      knowledgeTime, statusExistenceUpperBound));
+      knowledgeTime, statusExistenceUpperBound).filter((query) => query.stateTime >= 0));
   }
   const authorityFailures =
     assessment.overall === 'UNSUPPORTED' ? [new AuthorityError(assessment)] : [];
-  if (logSubsetFailure) {
+  if (logCountFailure) {
     // Ranked by requireAuthorities after every INVALID and before INDETERMINATE.
-    evaluated(evaluation, 'transparency', logSubsetFailure.overall, logSubsetFailure.code);
-    authorityFailures.push(logSubsetFailure);
+    evaluated(evaluation, 'transparency', logCountFailure.overall, logCountFailure.code);
+    authorityFailures.push(logCountFailure);
   }
   if (unselected) {
     // Ranked by requireAuthorities after every INVALID and before INDETERMINATE.
@@ -1003,7 +1012,8 @@ function documentSignatureOptions({ credential, publicKey, context, simHash, pol
 /**
  * `credentialCheck` is required and goes to the mdoc component as it is: an object that selects the
  * check of the credential before the signature, or `'NOT_CHECKED'` when the caller has it checked
- * elsewhere or not at all.
+ * elsewhere or not at all. The members `grantedElement` and `namespace` are refused: the check of a
+ * whole document has no such selection, so it could refuse what is signed after a check with one.
  */
 export function prepareMdocDocument(
   document,
@@ -1018,6 +1028,14 @@ export function prepareMdocDocument(
       'signer-mdoc.prepareMdocDocument',
       classicalException ?? classicalExceptionOf(options.publicKey),
     );
+  if (
+    credentialCheck !== null &&
+    typeof credentialCheck === 'object' &&
+    // The component refuses a proxy without a call of its handler.
+    !utilTypes.isProxy(credentialCheck) &&
+    ('grantedElement' in credentialCheck || 'namespace' in credentialCheck)
+  )
+    throw new VerificationError('MDOC_CREDENTIAL_CHECK_OPTION', 'INVALID');
   const prepared = prepareDocumentSignature(document, { ...signatureOptions, credentialCheck });
   return {
     tbs: prepared.tbs,

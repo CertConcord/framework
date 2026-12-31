@@ -256,7 +256,8 @@ for (const [name, payload, accepted] of [
   ['a header with a comment before obj', '5 0 %x\r%y\nobj', '5 0 %x\r%y obj'],
   ['a header with a comment after the generation', '5 0%x\nobj', '5 0%x\n_\nobj'],
   ['a header in a comment', '5%x 0 obj', '5%x _ obj'],
-  ['a header after a digit in a comment', '%5\nobj', '%x\nobj'],
+  // The line before ends a comment that starts in the random bytes of the certificate.
+  ['a header after a digit in a comment', '\n_%5\nobj', '\n_%x\nobj'],
   ['a header after another number', '7 5 0 obj', '7 5 0 _ obj'],
   ['a header in a longer word', 'x5 0 object', 'x5 0 ob ject'],
   ['endobj', 'endobj', 'end obj'],

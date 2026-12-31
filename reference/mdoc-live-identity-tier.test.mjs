@@ -4,7 +4,7 @@ import { generate, now } from './core.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
 import { CLASSICAL_TIER_DEADLINES } from './classical-deadline.mjs';
 import { issueIACA, issueMdocCertificate } from './mdoc-pki.mjs';
-import { issueMdoc, verifyIssuerSigned } from './mdoc.mjs';
+import { inspectIssuerSigned, issueMdoc, verifyIssuerSigned } from './mdoc.mjs';
 import { publicJWK } from './jose.mjs';
 import { name } from './pki.mjs';
 
@@ -65,6 +65,20 @@ for (const [label, offset] of [
       (error) => error.code === 'MDOC_CLASSICAL_DEADLINE_NO_POE',
     );
   });
+
+test('partial disclosure is chosen with a Boolean', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: (A - 3600) * 1000 });
+  const { credential, ...options } = identity();
+  for (const read of [inspectIssuerSigned, verifyIssuerSigned]) {
+    for (const allowPartial of [true, false, undefined])
+      assert.equal(read(credential, { ...options, allowPartial }).issuerAlgorithm, -7);
+    for (const allowPartial of [1, 0, null, 'true'])
+      assert.throws(
+        () => read(credential, { ...options, allowPartial }),
+        (error) => error.code === 'MDOC_ALLOW_PARTIAL_OPTION' && error.overall === 'INVALID',
+      );
+  }
+});
 
 test('retained ISO identity verification before the tier A deadline needs no exception', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: (A - 3600) * 1000 });

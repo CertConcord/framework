@@ -73,6 +73,13 @@ function enforceAppendPolicy(doc) {
   }
 }
 
+// The strings of the parser hold one byte per character, so they are written as latin1. ISO 32000-1
+// section 14.4: the first identifier is permanent, the second one belongs to the revision.
+function changedID(id, chunks) {
+  if (!(id instanceof PDFArray) || id.size() !== 2) return id;
+  const latest = sha512(Buffer.concat(chunks)).subarray(0, 16).toString('hex');
+  return `[${id.get(0)} <${latest}>]`;
+}
 // An incremental update preserves every byte of the previous revision.
 export async function preparePDF(
   input,
@@ -141,7 +148,7 @@ export async function preparePDF(
     xref = [];
   for (const o of objects) {
     xref.push({ ...o, offset });
-    const chunk = Buffer.from(`${o.number} ${o.generation} obj\n${o.text}\nendobj\n`);
+    const chunk = Buffer.from(`${o.number} ${o.generation} obj\n${o.text}\nendobj\n`, 'latin1');
     chunks.push(chunk);
     offset += chunk.length;
   }
@@ -153,11 +160,12 @@ export async function preparePDF(
           `${o.number} 1\n${String(o.offset).padStart(10, '0')} ${String(o.generation).padStart(5, '0')} n \n`,
       )
       .join('');
-  const id = doc.context.trailerInfo.ID,
+  const id = changedID(doc.context.trailerInfo.ID, chunks),
     info = doc.context.trailerInfo.Info;
   chunks.push(
     Buffer.from(
       `xref\n${xrefText}trailer\n<< /Size ${first + 3} /Root ${root}${info ? ' /Info ' + info : ''}${id ? ' /ID ' + id : ''} /Prev ${previous[1]} >>\nstartxref\n${xrefOffset}\n%%EOF\n`,
+      'latin1',
     ),
   );
   const output = Buffer.concat(chunks),

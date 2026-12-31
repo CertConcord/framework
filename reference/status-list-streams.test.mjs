@@ -8,6 +8,7 @@ import { decodeJWS, signJWS } from './jose.mjs';
 import { MDOC_CONFIG, verifyMdocStatusList } from './mdoc.mjs';
 import { verifyPqMdocStatusList } from './mdoc-signing-pq.mjs';
 import { CONFIG_ID, verifyStatusList } from './openid.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 import {
   openIDIssuerFixture,
   presentationFixture,
@@ -95,7 +96,52 @@ for (const [name, read] of Object.entries(entries)) {
       ['INVALID', 'Z_DATA_ERROR'],
     );
     const longer = result(deflateSync(Buffer.alloc(1048577)));
-    assert.deepEqual([longer.overall, longer.reason], ['INVALID', 'ERR_BUFFER_TOO_LARGE']);
+    assert.deepEqual(
+      [longer.overall, longer.reason],
+      name === 'PQ mdoc'
+        ? ['INVALID', 'ERR_BUFFER_TOO_LARGE']
+        : ['UNSUPPORTED', 'STATUS_LIST_SIZE_UNSUPPORTED'],
+    );
+    assert.notEqual(longer.status, 'GOOD');
+  });
+}
+
+for (const type of ['ES256', 'ML-DSA-65']) {
+  test(`status list decompression limit is a profile limit under ${type}`, () => {
+    const key = type === 'ES256' ? classicalFixtureKey('ec') : generate('ml-dsa-65'),
+      encoded = (size, changes = {}) =>
+        signJWS(
+          {
+            iss: uri,
+            sub: uri,
+            iat: at - 1,
+            exp: at + 299,
+            ttl: 300,
+            status_list: { bits: 1, lst: b64u(deflateSync(Buffer.alloc(size))) },
+            ...changes,
+          },
+          key.privateKey,
+          { typ: 'statuslist+jwt' },
+        ),
+      options = { publicKey: key.publicKey, uri, index: 0, at },
+      reads = [
+        (token) => verifyStatusList(token, options),
+        (token) =>
+          verifyMdocStatusList(token, {
+            ...options,
+            evaluateStatusList: verifyStatusList,
+            allowLegacyClassical: type === 'ES256',
+          }),
+      ];
+    for (const read of reads) {
+      assert.equal(read(encoded(1048576)).overall, 'VALID');
+      assert.deepEqual(read(encoded(1048577)), {
+        status: 'UNSUPPORTED',
+        overall: 'UNSUPPORTED',
+        reason: 'STATUS_LIST_SIZE_UNSUPPORTED',
+      });
+      assert.equal(read(encoded(1048577, { sub: uri + '/other' })).reason, 'STATUS_LIST_CONTEXT');
+    }
   });
 }
 
@@ -138,6 +184,16 @@ async function presented(format, index, stream) {
 }
 const received = (configurationID, index, stream) =>
   outcomeOf(receiveWithWallet(configurationID, (f) => deliver(f, f.issuer.issuer, index, stream)));
+
+test('OpenID4VP advertises the accepted mdoc issuer and device signature suites', async (t) => {
+  const f = openIDIssuerFixture({ issuer: ISSUER }),
+    { openid4vp, present } = presentationFixture(f);
+  t.after(() => f.journal.close());
+  assert.equal(await outcomeOf(present.mso_mdoc(f.issue(MDOC_CONFIG))), 'ACCEPTED');
+  const { request } = openid4vp.request({ sessionID: 'algorithm-metadata' }),
+    suites = request.client_metadata.vp_formats_supported.mso_mdoc;
+  assert.deepEqual(suites, { issuerauth_alg_values: [-7, -49], deviceauth_alg_values: [-7, -49] });
+});
 
 const smallWindow = tokens.find(
     (entry) => entry.id === 'pqc-status-list-streams-window-256-after-16383',

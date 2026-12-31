@@ -111,3 +111,10 @@ test('v3 issuance refuses classical holder keys, DEVICE_KEY profiles and ISO cer
     code: 'PERSONAL_MDOC_SUITE',
   });
 });
+
+test('personal mdoc metadata omits batch issuance', () => {
+  const metadata = PersonalMdocCA.prototype.metadata.call({
+    issuer: 'https://issuer.example.invalid', mdocProofAlgorithms: ['ML-DSA-65'],
+  });
+  assert.equal(Object.hasOwn(metadata, 'batch_credential_issuance'), false);
+});

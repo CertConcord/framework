@@ -1,5 +1,5 @@
 import { types } from 'node:util';
-import { markHistoryFailure } from './authority-history.mjs';
+import { markHistoryFailure, revocationApplies } from './authority-history.mjs';
 import {
   dcbor,
   decodeCBOR,
@@ -8,6 +8,7 @@ import {
   keyID,
   parseDER,
   publicFromDER,
+  PublicKeyAlgorithmError,
   spki,
   sha256,
 } from './core.mjs';
@@ -35,7 +36,8 @@ import {
 const MiB = 1024 * 1024;
 const sources = new WeakMap();
 const instant = (value) => Number.isSafeInteger(value) && value >= 0;
-const oid = /^(?:0|1|2)(?:\.(?:0|[1-9][0-9]*))+$/;
+// An arc of more than 256 bits has the form of oidText.
+const oid = /^(?:0|1|2)(?:\.(?:0|[1-9][0-9]*|0x[1-9a-f][0-9a-f]{64,}))+$/;
 const need = (condition, code, overall = 'INVALID') => {
   if (!condition) throw new VerificationError(code, overall);
 };
@@ -77,7 +79,8 @@ function publicKey(raw) {
   let key;
   try {
     key = publicFromDER(raw);
-  } catch {
+  } catch (error) {
+    if (error instanceof PublicKeyAlgorithmError) throw error;
     need(false, 'ORG_HISTORY_SOURCE_PUBLIC_KEY');
   }
   need(key.type === 'public' && equal(spki(key), raw), 'ORG_HISTORY_SOURCE_PUBLIC_KEY');
@@ -382,7 +385,8 @@ function publicationAuthority(input, trustDomainID) {
       trustDomainID: Buffer.from(trustDomainID),
       authorities: value.authorities,
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof PublicKeyAlgorithmError) throw new PublicKeyAlgorithmError();
     return need(false, 'ORG_HISTORY_SOURCE_PUBLICATION_AUTHORITY');
   }
 }
@@ -724,7 +728,9 @@ class RetainedHistory {
           ? parseCertificate(query.certificate).publicKey
           : publicFromDER(query.publicKeyDER),
       ).toString('hex');
-    } catch {
+    } catch (error) {
+      if (error instanceof PublicKeyAlgorithmError)
+        return { overall: 'UNSUPPORTED', reason: 'PUBLIC_KEY_ALGORITHM_UNSUPPORTED' };
       return { overall: 'INVALID', reason: 'AUTHORITY_IDENTITY' };
     }
     for (const node of nodes) {
@@ -753,7 +759,7 @@ class RetainedHistory {
         if (
           key === requested &&
           status.status === 'REVOKED' &&
-          Math.min(status.effectiveTime, status.compromiseStart ?? Infinity) <= query.stateTime
+          revocationApplies(status, query)
         )
           return { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' };
       }

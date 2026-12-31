@@ -1,5 +1,5 @@
 import { types } from 'node:util';
-import { isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
+import { intrinsicUint8View, isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
 import { cwtListFormat, STATUS_LIST } from './pq-status-cwt.mjs';
 import { evaluateStatusToken, insist } from './pq-status-list.mjs';
 
@@ -20,7 +20,7 @@ const identifierListFormat = cwtListFormat({
   },
   // The copy keeps a policy callback from changing the identifier before the lookup.
   entry({ id }) {
-    insist(isNativeBuffer(id) && id.length > 0);
+    insist(isNativeBuffer(id) && intrinsicUint8View(id).byteLength > 0);
     return nativeUint8Copy(id);
   },
   // Presence alone revokes. The value of an entry has no selected meaning.

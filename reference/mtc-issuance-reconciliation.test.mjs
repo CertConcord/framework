@@ -83,6 +83,45 @@ test('an appended request completes after approval expiry from its stored commit
   }
 });
 
+// 60 seconds is within the 120-second approval, 121 is past it.
+for (const seconds of [60, 121]) {
+  test(`a first completion whose mirrors answer after ${seconds} seconds is certified`, async () => {
+    const f = await fixture();
+    try {
+      const first = await f.request('Slow mirror subject');
+      f.state.mirrorsUp = true;
+      const [slow] = f.issuer.mirrors;
+      f.issuer.mirrors[0] = { cosign: async (args) => {
+        f.advance(seconds);
+        return slow.cosign(args);
+      } };
+      const certificate = await f.issuer.issue(first);
+      assert.equal(f.rowFor(0).value.state, 'CERTIFIED');
+      assert.equal(verifyMTC(certificate, { ...f.trust, profileID: f.profileID }).mode, 'STANDALONE');
+    } finally {
+      f.close();
+    }
+  });
+}
+
+for (const [how, cosign] of [
+  ['rejects', async () => { throw Error('MIRROR_UNAVAILABLE'); }],
+  ['throws synchronously', () => { throw Error('MIRROR_UNAVAILABLE'); }],
+]) {
+  test(`a mirror that ${how} does not stop an issuance with a quorum`, async () => {
+    const f = await fixture();
+    try {
+      const first = await f.request('Failing mirror subject');
+      f.state.mirrorsUp = true;
+      f.issuer.mirrors[0] = { cosign };
+      const certificate = await f.issuer.issue(first);
+      assert.equal(verifyMTC(certificate, { ...f.trust, profileID: f.profileID }).mode, 'STANDALONE');
+    } finally {
+      f.close();
+    }
+  });
+}
+
 test('a voided appended request is revoked and cannot be completed later', async () => {
   const f = await fixture();
   try {

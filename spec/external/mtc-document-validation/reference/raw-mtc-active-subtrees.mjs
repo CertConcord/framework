@@ -119,7 +119,7 @@ function assessRawMtcActiveSubtreeSet_unchecked({policy, sourceAdmission,
           fail('MTC_ACTIVE_REPLAY');
       }
     }
-    const active = publication.rows.slice(0, -1);
+    const active = publication.rows.slice(0, publication.activeCount);
     if (!Array.isArray(subtreeProofs)) fail('MTC_ACTIVE_SUBTREES');
     if (acceptedHeadNumber === null) {
       if (subtreeProofs.length !== 0) fail('MTC_ACTIVE_SUBTREES');

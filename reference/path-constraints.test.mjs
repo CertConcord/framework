@@ -20,6 +20,7 @@ const c = await load('core.mjs'),
   { Journal } = await load('state.mjs'),
   { publicJWK, signJWS } = await load('jose.mjs'),
   openid = await load('openid.mjs'),
+  { issueUncheckedCertificateForTest } = await load('unchecked-certificate-fixtures.mjs'),
   { createEvidencePackage, evidenceLeaf } = await load('evidence-plan.mjs');
 
 const CODE = 'CERTIFICATE_CONSTRAINTS_UNSUPPORTED',
@@ -192,17 +193,23 @@ test('path constraints: no certificate of a signer is issued with policyConstrai
       await outcome(() => issue('policyConstraints', {}, critical)),
       'UNSUPPORTED/' + CODE,
     );
-  for (const [name, options] of [
-    ['nameConstraints', {}],
-    ['inhibitAnyPolicy', {}],
-    ['policyConstraints', { ca: true }],
-  ])
-    for (const critical of [false, true])
-      assert.equal(
-        p.parseCertificate(issue(name, options, critical)).extensions.get(values[name][0]).critical,
-        critical,
-        name,
-      );
+  for (const name of pathConstraints)
+    for (const critical of [false, true]) {
+      if (name !== 'policyConstraints')
+        assert.equal(
+          await outcome(() => issue(name, {}, critical)),
+          'INVALID/CERTIFICATE_EXTENSION_ROLE',
+          name,
+        );
+      const authority = () => issue(name, { ca: true }, critical);
+      if (critical)
+        assert.equal(
+          p.parseCertificate(authority()).extensions.get(values[name][0]).critical,
+          true,
+          name,
+        );
+      else assert.equal(await outcome(authority), 'INVALID/CERTIFICATE_EXTENSION_CRITICAL', name);
+    }
   // The certificate is read before it is signed, so a repeated extension is noticed.
   const twice = { extraExtensions: [extension('nameConstraints'), extension('nameConstraints')] };
   assert.equal(await outcome(() => issue('nameConstraints', twice)), 'INVALID/DUPLICATE_EXTENSION');
@@ -211,17 +218,19 @@ test('path constraints: no certificate of a signer is issued with policyConstrai
 test('path constraints: a critical one is refused as before', async () => {
   const root = c.generate('ml-dsa-87'),
     leaf = c.generate('ml-dsa-65'),
-    issue = (subject, key, options) =>
-      p.issueCertificate(
+    issue = (subject, key, options, make = p.issueCertificate) =>
+      make(
         { publicKey: key.publicKey, issuer: p.name('Root'), subject: p.name(subject), ...options },
         root.privateKey,
       ),
     roots = [new X509Certificate(issue('Root', root, { serial: 1, ca: true }))];
   for (const name of pathConstraints) {
-    // The issuance function refuses policyConstraints here, so the rule is off while it runs.
-    const raw = await making(
-      () => [],
-      () => issue('Leaf', leaf, { serial: 2, extraExtensions: [extension(name, true)] }),
+    // The issuance function refuses such a certificate.
+    const raw = issue(
+      'Leaf',
+      leaf,
+      { serial: 2, extraExtensions: [extension(name, true)] },
+      issueUncheckedCertificateForTest,
     );
     assert.equal(
       await outcome(() => openid.verifyX5C({ x5c: [raw.toString('base64')] }, roots)),
@@ -240,7 +249,7 @@ test('path constraints: the root that a sender adds is not read without a trust 
     ['Leaf', CODE],
   ]) {
     const x5c = ['Leaf', 'Root'].map((subject, i) =>
-      p.issueCertificate(
+      issueUncheckedCertificateForTest(
         {
           publicKey: (i ? root : leaf).publicKey,
           issuer: p.name('Root'),
@@ -423,7 +432,10 @@ test('path constraints: a revocation of another credential in a withheld token i
       { publicKey, subject } = p.parseCertificate(accepted.raw),
       key = c.generate('ml-dsa-65'),
       certify = (options) =>
-        p.issueCertificate({ issuer: p.name('Second root'), ca: true, ...options }, key.privateKey),
+        issueUncheckedCertificateForTest(
+          { issuer: p.name('Second root'), ca: true, ...options },
+          key.privateKey,
+        ),
       further = certify({
         publicKey,
         subject,
@@ -627,18 +639,25 @@ test('path constraints: a presentation request, with one signature and with more
       response_mode: 'dc_api.jwt',
       nonce: 'synthetic-nonce-0123456789',
       expected_origins: [origin],
+      dcql_query: {
+        credentials: [{ id: 'one', format: 'dc+sd-jwt', meta: { vct_values: ['urn:x'] } }],
+      },
     },
     typ = 'oauth-authz-req+jwt';
-  const single = (reader, at = origin) =>
+  const single = (reader, at = origin, changes = {}) =>
     outcome(() =>
       openid.parseVPRequest(
         {
           protocol: 'openid4vp-v1-signed',
           data: {
-            request: signJWS({ ...claims, client_id: clientID(reader) }, reader.privateKey, {
-              typ,
-              ...reader.header,
-            }),
+            request: signJWS(
+              { ...claims, client_id: clientID(reader), ...changes },
+              reader.privateKey,
+              {
+                typ,
+                ...reader.header,
+              },
+            ),
           },
         },
         { verifierRoots, origin: at },
@@ -647,6 +666,16 @@ test('path constraints: a presentation request, with one signature and with more
   assert.equal(await single(readers.plain), 'VALID');
   assert.equal(await single(readers.constrained), X5C);
   assert.equal(await single(readers.constrained, 'https://other.example'), 'INVALID/VP_DC_ORIGIN');
+  // OpenID4VP 1.0 section 5.1: either a dcql_query or a scope, and not both.
+  assert.equal(
+    await single(readers.plain, origin, { dcql_query: undefined }),
+    'INVALID/VP_REQUEST',
+  );
+  assert.equal(await single(readers.plain, origin, { scope: 'synthetic' }), 'INVALID/VP_REQUEST');
+  assert.equal(
+    await single(readers.plain, origin, { dcql_query: undefined, scope: 'synthetic' }),
+    'INVALID/VP_REQUEST',
+  );
   // A signature with the constraint does not count, and the next one is tried.
   const several = (...signers) => {
     const parts = signers.map((reader) =>

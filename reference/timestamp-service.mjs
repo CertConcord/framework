@@ -9,7 +9,7 @@ import {
   certificateFromDER,
   publicFromDER,
 } from './core.mjs';
-import { OID } from './pki.mjs';
+import { OID, certificateValidity } from './pki.mjs';
 import { classicalExceptionCovers } from './classical-exceptions.mjs';
 import {
   parseTimestampRequest,
@@ -472,10 +472,16 @@ function view(record, operationID) {
             : 'PENDING',
       responseDER: value.phase === 'COMPLETED' ? value.responseDER : undefined,
       verification: value.verification && restoredVerification(value.verification),
-      reason: value.reason,
+      // The reason of a wait does not describe the final response.
+      reason: value.phase === 'COMPLETED' ? undefined : value.reason,
     }),
   );
 }
+// The serial and the signing input are stored together, before the signer is called.
+const unreserved = (value) =>
+  value.phase === 'REQUESTED' ||
+  (value.phase === 'UNKNOWN_EXECUTION' && value.serial === undefined && value.tbs === undefined);
+
 class Store {
   constructor(journal, kind, identity) {
     check(
@@ -528,10 +534,11 @@ class Store {
       throw persistenceError(operationID);
     }
   }
-  complete(operationID, responseDER, verification) {
+  complete(operationID, responseDER, verification, mayHaveDispatched = true) {
     try {
       return this.journal.transaction(() => {
         const current = this.get(operationID);
+        if (!mayHaveDispatched && !unreserved(current.value)) return view(current, operationID);
         if (current.value.candidateResponse)
           check(equal(current.value.candidateResponse, responseDER), 'TSP_RESPONSE_CONFLICT');
         if (current.value.phase === 'COMPLETED') {
@@ -553,16 +560,21 @@ class Store {
       });
     } catch (error) {
       if (error.code === 'TSP_RESPONSE_CONFLICT') throw error;
-      // A commit can succeed before its acknowledgement fails. Only an exact
-      // durable readback can establish completion after such a failure.
+      // A commit can succeed before its acknowledgement fails. Only a
+      // durable readback can establish completion after such a failure, and after a signature or a
+      // dispatch only one of the same response.
       let current;
       try {
         current = this.get(operationID);
       } catch {}
       if (current?.value.phase === 'COMPLETED') {
-        check(equal(current.value.responseDER, responseDER), 'TSP_RESPONSE_CONFLICT');
+        check(
+          !mayHaveDispatched || equal(current.value.responseDER, responseDER),
+          'TSP_RESPONSE_CONFLICT',
+        );
         return view(current, operationID);
       }
+      if (!mayHaveDispatched) throw persistenceError(operationID);
       return this.uncertain(operationID, 'TSP_PERSISTENCE_OUTCOME_UNKNOWN');
     }
   }
@@ -724,29 +736,30 @@ export class TimestampService {
       certificates: this.#certificates,
       policyOID: this.#policyOID,
     });
-    if (!reserved.created && reserved.current.value.phase !== 'REQUESTED')
-      return view(reserved.current, operationID);
+    if (!unreserved(reserved.current.value)) return view(reserved.current, operationID);
     return this.#prepare(operationID);
   }
-  #reject(operationID, bit, error) {
+  #reject(operationID, bit, error, mayHaveDispatched = false) {
     const responseDER = encodeTimestampResponse({ status: 2, failureBits: [bit] });
     let current;
     try {
       current = this.#store.get(operationID);
     } catch {
+      if (!mayHaveDispatched) throw persistenceError(operationID);
       return this.#store.uncertain(operationID, 'TSP_PERSISTENCE_OUTCOME_UNKNOWN');
     }
     const verification = result([record(error)], {
       protocol: { status: 2, statusStrings: [], failureBits: [bit] },
       requestDER: current.value.requestDER,
     });
-    return this.#store.complete(operationID, responseDER, verification);
+    return this.#store.complete(operationID, responseDER, verification, mayHaveDispatched);
   }
   #pending(operationID, error) {
     try {
       return this.#store.journal.transaction(() => {
         const current = this.#store.get(operationID);
-        if (current.value.phase !== 'COMPLETED')
+        // Another host can have reserved or completed the operation in the meantime.
+        if (current.value.phase === 'REQUESTED')
           this.#store.update(
             operationID,
             {
@@ -764,13 +777,29 @@ export class TimestampService {
   }
   async #prepare(operationID) {
     let current = this.#store.get(operationID),
-      request;
-    if (current.value.phase !== 'REQUESTED') return view(current, operationID);
+      request,
+      reserved;
+    if (!unreserved(current.value)) return view(current, operationID);
     check(
       equal(current.value.certificate, this.#certificate) &&
         current.value.policyOID === this.#policyOID,
       'TSP_RESERVED_ISSUER_BINDING',
     );
+    if (current.value.phase === 'UNKNOWN_EXECUTION') {
+      try {
+        current = this.#store.journal.transaction(() => {
+          const latest = this.#store.get(operationID);
+          if (latest.value.phase === 'UNKNOWN_EXECUTION' && unreserved(latest.value)) {
+            const { reason, ...value } = latest.value;
+            this.#store.update(operationID, { ...value, phase: 'REQUESTED' }, latest.revision);
+          }
+          return this.#store.get(operationID);
+        });
+      } catch {
+        throw persistenceError(operationID);
+      }
+    }
+    if (current.value.phase !== 'REQUESTED') return view(current, operationID);
     try {
       request = parseTimestampRequest(current.value.requestDER);
     } catch (error) {
@@ -823,9 +852,7 @@ export class TimestampService {
       const lower = BigInt(reading.genTime) * MICRO - BigInt(reading.accuracyMicros),
         upper = BigInt(reading.genTime) * MICRO + BigInt(reading.accuracyMicros);
       for (const raw of material.usedCertificates) {
-        const cert = certificateFromDER(raw),
-          from = Math.floor(cert.validFromDate.getTime() / 1000),
-          until = Math.floor(cert.validToDate.getTime() / 1000);
+        const { notBefore: from, notAfter: until } = certificateValidity(raw);
         check(
           lower >= BigInt(from) * MICRO && upper < BigInt(until) * MICRO,
           'TSP_CERTIFICATE_INTERVAL',
@@ -865,9 +892,9 @@ export class TimestampService {
           if (decision.overall !== 'VALID') throw failure(decision.overall, decision.reason);
         }
       }
-      const created = this.#store.journal.transaction(() => {
+      reserved = this.#store.journal.transaction(() => {
         current = this.#store.get(operationID);
-        if (current.value.phase !== 'REQUESTED') return false;
+        if (current.value.phase !== 'REQUESTED') return undefined;
         const previousClock = this.#store.journal.get(this.#store.namespace, 'clock');
         check(
           !previousClock ||
@@ -954,9 +981,9 @@ export class TimestampService {
           },
           current.revision,
         );
-        return true;
+        return this.#store.get(operationID).value;
       });
-      if (!created) return view(this.#store.get(operationID), operationID);
+      if (!reserved) return view(this.#store.get(operationID), operationID);
     } catch (error) {
       const latest = this.#store.get(operationID);
       if (latest.value.phase !== 'REQUESTED') return view(latest, operationID);
@@ -973,9 +1000,9 @@ export class TimestampService {
         error,
       );
     }
+    // The signer gets what the transaction stored. Another read could fail with nothing signed.
     let signature;
     try {
-      const reserved = this.#store.get(operationID).value;
       signature = bytes(
         await this.#sign(Buffer.from(reserved.tbs), {
           operationID: Buffer.from(operationID),
@@ -992,7 +1019,7 @@ export class TimestampService {
       this.#attachSignature(operationID, signature);
     } catch (error) {
       if (error?.overall === 'INVALID')
-        return this.#reject(operationID, FAILURE_BITS.systemFailure, error);
+        return this.#reject(operationID, FAILURE_BITS.systemFailure, error, true);
       return this.#store.uncertain(operationID, 'TSP_PERSISTENCE_OUTCOME_UNKNOWN');
     }
     return this.#release(operationID);
@@ -1077,6 +1104,7 @@ export class TimestampService {
         operationID,
         FAILURE_BITS.badRequest,
         failure(verification.overall, verification.reason),
+        true,
       );
     try {
       return this.#store.journal.transaction(() => {
@@ -1113,7 +1141,7 @@ export class TimestampService {
         );
       return view(current, operationID);
     }
-    if (current.value.phase === 'REQUESTED') {
+    if (unreserved(current.value)) {
       check(signature === undefined, 'TSP_RESERVATION_MISSING');
       // No serial/TBS/signing dispatch exists yet. This explicit reconciliation
       // may perform the initial preparation; it is not a replay of a signed op.
@@ -1191,7 +1219,7 @@ export class TimestampClient {
           },
           current.revision,
         );
-        return true;
+        return current.value.requestDER;
       });
     } catch {
       throw persistenceError(operationID);
@@ -1200,7 +1228,7 @@ export class TimestampClient {
     let responseDER;
     try {
       responseDER = bytes(
-        await this.#send(Buffer.from(this.#store.get(operationID).value.requestDER), {
+        await this.#send(Buffer.from(dispatch), {
           operationID: Buffer.from(operationID),
         }),
         1048576,
@@ -1308,7 +1336,8 @@ export class TimestampClient {
             operationID,
             {
               ...current.value,
-              receivedKnowledgeTime: receipt,
+              // Another call can have stored the time in the meantime, and this one can have none.
+              receivedKnowledgeTime: current.value.receivedKnowledgeTime ?? receipt,
               verification: persistentVerification(verification),
               reason: verification.reason,
             },

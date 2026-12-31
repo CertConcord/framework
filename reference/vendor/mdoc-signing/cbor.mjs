@@ -69,9 +69,7 @@ function encodeValue(v, depth, maxBytes, budget) {
     const length = view.byteLength;
     const prefix = head(2, length);
     within(prefix.length + length);
-    const bytes = nativeUint8Copy(view);
-    requireThat(bytes.length === length, 'CBOR_SIZE');
-    return Buffer.concat([prefix, bytes], prefix.length + bytes.length);
+    return Buffer.concat([prefix, view], prefix.length + length);
   }
   if (typeof v === 'string') {
     const length = Buffer.byteLength(v);
@@ -152,7 +150,7 @@ export function encode(v, depth = 0) {
     return BigInt(v) >= 0n ? head(0, v) : head(1, -1n - BigInt(v));
   if (v instanceof Tag) return Buffer.concat([head(6, v.tag), e(v.value)]);
   if (types.isUint8Array(v)) {
-    const bytes = nativeUint8Copy(v);
+    const bytes = intrinsicUint8View(v);
     return Buffer.concat([head(2, bytes.length), bytes]);
   }
   if (typeof v === 'string') {
@@ -264,7 +262,12 @@ export function unembed(value) {
   return decode(value.value);
 }
 export function coseKey(jwk) {
-  if (jwk?.kty === 'AKP') {
+  return coseKeyForType(jwk, jwk?.kty);
+}
+
+export function coseKeyForType(jwk, kty) {
+  requireThat(jwk !== null && jwk !== undefined, 'COSE_KEY');
+  if (kty === 'AKP') {
     const name = jwk.alg;
     const algorithm = name === 'ML-DSA-65' ? -49 : name === 'ML-DSA-87' ? -50 : undefined;
     requireThat(algorithm, 'COSE_KEY');
@@ -277,7 +280,7 @@ export function coseKey(jwk) {
     requireThat(publicKey.asymmetricKeyType === name.toLowerCase(), 'COSE_KEY');
     return new Map([[1, 7], [3, algorithm], [-1, pub]]);
   }
-  requireThat(jwk?.kty === 'EC' && jwk.crv === 'P-256' && !jwk.d, 'COSE_KEY');
+  requireThat(kty === 'EC' && jwk.crv === 'P-256' && !jwk.d, 'COSE_KEY');
   const x = unb64u(jwk.x, 32, 'COSE_POINT'),
     y = unb64u(jwk.y, 32, 'COSE_POINT');
   // Validate the captured coordinates, not a second read of the caller's JWK.

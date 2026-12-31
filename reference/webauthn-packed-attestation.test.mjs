@@ -255,3 +255,40 @@ test('Signing key generation during an assertion needs a parent that the server 
     code: 'RAW_PARENT_REGISTRATION',
   });
 });
+
+test('passkey enrollment commits the offered parent credential algorithms', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: at * 1000 });
+  const row = corpus.creation.find(({ expected }) => expected.accepted);
+  const extensionID = rawExtension(version);
+  const { attestationPolicy } = make.creation(row, c.random(), version, extensionID);
+  const journal = new Journal(':memory:');
+  t.after(() => journal.close());
+  const registry = new PasskeySigningRegistry({
+    journal,
+    origin,
+    rpID,
+    attestationPolicy,
+    trustDomainID: c.random(),
+    policyHash: c.sha512(Buffer.from('synthetic policy')),
+    certificateVerifier: () => false,
+    classicalException: WEBAUTHN_EXTERNAL_AUTHENTICATOR,
+  });
+  const begin = (pubKeyCredParams) =>
+    registry.begin({
+      subjectID: c.random(),
+      subject: p.name('Synthetic'),
+      pubKeyCredParams,
+    });
+  assert.throws(() => begin([-7, -7]), { code: 'PASSKEY_ENROLLMENT_FIELDS' });
+  for (const other of [2 ** 53, -(2 ** 60), 1.5])
+    assert.throws(() => begin([-7, other]), { code: 'PASSKEY_ENROLLMENT_FIELDS' });
+  const stage = (pubKeyCredParams) => {
+    const { context, challenge } = begin(pubKeyCredParams);
+    assert.deepEqual(context.pubKeyCredParams, pubKeyCredParams);
+    assert.deepEqual(challenge, c.H('PasskeyKeyEnrollment', context));
+    const { input } = make.creation(row, challenge, version, extensionID);
+    return registry.stage({ requestID: context.requestID, ...input });
+  };
+  assert(stage([-7]));
+  assert.throws(() => stage([-49]), { code: 'WEBAUTHN_CREDENTIAL_ALGORITHM_NOT_OFFERED' });
+});

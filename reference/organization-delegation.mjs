@@ -35,6 +35,7 @@ import { evidenceLeaf, verifyEvidencePackage } from './evidence-plan.mjs';
 import { organizationEvidenceTypes, verifyRegistrationBinding } from './document-evidence.mjs';
 import { snapshotIssuanceScope } from './enrollment-scope.mjs';
 import { faultHold } from './no-revocation.mjs';
+import { ALGORITHM_PROTECTION } from './cms-signer-attributes.mjs';
 import {
   evaluateOrganizationRequest,
   verifyOrganizationApproval,
@@ -44,6 +45,8 @@ import {
 import {
   ORGANIZATION_PROFILE,
   ORGANIZATION_PLAN,
+  ORGANIZATION_DOCUMENT_LIMIT,
+  ORGANIZATION_CERTIFICATE_STATUS_LIMIT,
   OPERATION_NAMESPACE,
   OrganizationContext,
   OrganizationState,
@@ -59,6 +62,7 @@ import {
   orgError,
   record,
   rejected,
+  requireCompletionCapacity,
   requireChecks,
   snapshot,
 } from './organization-delegation-state.mjs';
@@ -223,15 +227,34 @@ function signatureContext(context) {
     adapterID: 'certconcord-cms-v1',
   };
 }
-function preparedCMS(context, document, sim) {
+function preparedCMS(context, document, sim, includeAlgorithmProtection = true) {
   return prepareCMS({
     content: document,
     certificate: context.credentialTrust.certificate,
     detached: true,
+    includeAlgorithmProtection,
     context: signatureContext(context),
     simHash: H('SIM', sim),
     policyHash: H('SignaturePolicy', context.policy),
   });
+}
+function restorePreparedCMS(context, operation) {
+  let includeAlgorithmProtection;
+  try {
+    includeAlgorithmProtection = parseDER(operation.tbs).children.some(
+      (node) => node.children?.[0]?.tag === 6 && oidText(node.children[0]) === ALGORITHM_PROTECTION,
+    );
+  } catch {
+    insist(false, 'ORG_PREPARATION_BINDING');
+  }
+  const prepared = preparedCMS(
+    context,
+    operation.document,
+    operation.sim,
+    includeAlgorithmProtection,
+  );
+  insist(equal(prepared.tbs, operation.tbs), 'ORG_PREPARATION_BINDING');
+  return prepared;
 }
 function sealBindings(context, document, sim) {
   organizationEvidenceTypes(context.policy, 'CMS');
@@ -476,6 +499,13 @@ function controlKey(input, context, purpose, type) {
 }
 function controlEnvelope(label, body, key) {
   return signCMS({ content: D(label, body), certificate: key.certificate }, key.privateKey);
+}
+function signatureLength(certificate) {
+  return ALG[parseCertificate(certificate).publicKey.asymmetricKeyType]?.signatureLength;
+}
+function controlEnvelopeBound(label, body, certificate) {
+  const prepared = prepareCMS({ content: D(label, body), certificate });
+  return Buffer.alloc(prepared.encodedSize(signatureLength(certificate)));
 }
 function member(cms, issuerCertificate) {
   return { cms, issuerCertificate };
@@ -750,6 +780,74 @@ export class OrganizationDelegationApplication {
       counterBaselines: counterBaselines(operation),
     });
   }
+  #bundle(context, operation, result, cms, statuses, certificateStatus) {
+    return dcbor(
+      createSignaturePackage({
+        document: operation.document,
+        certificate: context.credentialTrust.certificate,
+        registrationAuthorization: context.credentialTrust.registrationAuthorization,
+        sim: operation.sim,
+        policy: context.policy,
+        permit: operation.permit,
+        receipt: result.receipt,
+        status: certificateStatus,
+        cms,
+        executionEvidence: result.executionEvidence,
+        organizationEvidence: {
+          OrganizationAuthorization: operation.authorization,
+          OrganizationDelegationPath: operation.path,
+          OrganizationApprovalSet: operation.approvalSet,
+          OrganizationDelegationStatus: statuses,
+        },
+      }),
+    );
+  }
+  #requireCompletionCapacity(context, operation, statuses) {
+    const certificate = context.credentialTrust.certificate;
+    const length = signatureLength(certificate);
+    const hash = Buffer.alloc(64);
+    const receipt = {
+      schemaVersion: 1,
+      operationID: operation.operationID,
+      activationHash: hash,
+      permitHash: hash,
+      keyID: operation.sim.keyID,
+      tbsHash: hash,
+      signatureHash: hash,
+      executedAt: Number.MAX_SAFE_INTEGER,
+      dispatchedAt: Number.MAX_SAFE_INTEGER,
+      provider: execution.executionRequirement(context.policy).providerID,
+      executionProfile: execution.EXECUTION_BINDING_PROFILE,
+      enforcement: 'BROKER_ENFORCED',
+      executionBindingHash: hash,
+      executionRequestHash: hash,
+    };
+    const result = {
+      signature: Buffer.alloc(length),
+      receipt: controlEnvelopeBound(
+        'ExecutionReceipt',
+        receipt,
+        this.#execution.receiptCertificate,
+      ),
+      executionEvidence: { binding: this.#execution.binding },
+    };
+    const cms = Buffer.alloc(restorePreparedCMS(context, operation).encodedSize(length));
+    const bundle = this.#bundle(
+      context,
+      operation,
+      result,
+      cms,
+      statuses,
+      Buffer.alloc(ORGANIZATION_CERTIFICATE_STATUS_LIMIT),
+    );
+    requireCompletionCapacity({
+      ...operation,
+      serverNonceConsumed: true,
+      status: 'COMPLETED',
+      bundle,
+      result,
+    });
+  }
   prepare(input) {
     const current = run();
     try {
@@ -793,6 +891,7 @@ export class OrganizationDelegationApplication {
         );
         return finish(current, this.#preparedResult(operation));
       }
+      binary(frozen.document, 0, ORGANIZATION_DOCUMENT_LIMIT);
       const certificate = sealBindings(context, frozen.document, frozen.sim);
       const prepared = preparedCMS(context, frozen.document, frozen.sim);
       const activation = activationContext({
@@ -1060,6 +1159,52 @@ export class OrganizationDelegationApplication {
         expiresAt,
       };
       const before = statusPayload(context);
+      const body = {
+        schemaVersion: 1,
+        profile: PROFILE,
+        trustDomainID: context.trustDomainID,
+        organizationID: context.organizationID,
+        scope: 'ORGANIZATION_DELEGATION',
+        objectType: 'FINAL_AUTHORIZATION',
+        objectID: authorization.authorizationID,
+        objectHash: Buffer.alloc(64),
+        subjectKeyID: keyID(parseCertificate(this.#keys.authorization.certificate).publicKey),
+        epoch: 1,
+        status: 'GOOD',
+        publishedAt: issuedAt,
+        nextUpdate: expiresAt,
+      };
+      const permit = {
+        schemaVersion: 1,
+        activation: operation.activation,
+        activationEvidenceHash: body.objectHash,
+        proofMode: 'WORKLOAD',
+        issuedAt,
+        expiresAt,
+      };
+      const bound = {
+        ...operation,
+        authorization: controlEnvelopeBound(
+          'OrganizationAuthorization',
+          authorization,
+          this.#keys.authorization.certificate,
+        ),
+        authorizationStatus: controlEnvelopeBound(
+          'OrganizationDelegationStatus',
+          body,
+          this.#keys.status.certificate,
+        ),
+        permit: controlEnvelopeBound('OperationPermit', permit, this.#keys.permit.certificate),
+      };
+      const previousStatuses = canonical(before, 8 * 1024 * 1024);
+      bound.statusCollection = dcbor({
+        ...previousStatuses,
+        statements: [
+          ...previousStatuses.statements,
+          member(bound.authorizationStatus, this.#keys.status.certificate),
+        ],
+      });
+      this.#requireCompletionCapacity(context, bound, bound.statusCollection);
       this.#journal.transaction(() => {
         this.#state.guard(checked.currentGuard);
         this.#state.guard(this.#operationGuard(operation.operationID, row));
@@ -1076,21 +1221,7 @@ export class OrganizationDelegationApplication {
           authorization,
           this.#keys.authorization,
         );
-        const body = {
-          schemaVersion: 1,
-          profile: PROFILE,
-          trustDomainID: context.trustDomainID,
-          organizationID: context.organizationID,
-          scope: 'ORGANIZATION_DELEGATION',
-          objectType: 'FINAL_AUTHORIZATION',
-          objectID: authorization.authorizationID,
-          objectHash: sha512(operation.authorization),
-          subjectKeyID: keyID(parseCertificate(this.#keys.authorization.certificate).publicKey),
-          epoch: 1,
-          status: 'GOOD',
-          publishedAt: issuedAt,
-          nextUpdate: expiresAt,
-        };
+        body.objectHash = sha512(operation.authorization);
         operation.authorizationStatus = controlEnvelope(
           'OrganizationDelegationStatus',
           body,
@@ -1099,18 +1230,8 @@ export class OrganizationDelegationApplication {
         operation.statusCollection = statusPayload({ ...context, statusMaterial: [] }, before, [
           member(operation.authorizationStatus, this.#keys.status.certificate),
         ]);
-        operation.permit = controlEnvelope(
-          'OperationPermit',
-          {
-            schemaVersion: 1,
-            activation: operation.activation,
-            activationEvidenceHash: sha512(operation.authorization),
-            proofMode: 'WORKLOAD',
-            issuedAt,
-            expiresAt,
-          },
-          this.#keys.permit,
-        );
+        permit.activationEvidenceHash = body.objectHash;
+        operation.permit = controlEnvelope('OperationPermit', permit, this.#keys.permit);
         operation.serverNonceConsumed = true;
         operation.status = 'AUTHORIZED';
         const target = {
@@ -1195,6 +1316,13 @@ export class OrganizationDelegationApplication {
       );
       const checked = this.#full(current, context, operation);
       requireChecks(current.checks);
+      // The gateway returns a recorded result without a new signature, so that one is not refused.
+      if (frozen.stage === 'DISPATCH' && !this.#journal.result(b64u(operation.operationID)))
+        this.#requireCompletionCapacity(
+          context,
+          operation,
+          statusPayload(context, operation.statusCollection),
+        );
       return {
         overall: 'VALID',
         reason: 'ORG_CURRENT_ADMISSION',
@@ -1260,6 +1388,10 @@ export class OrganizationDelegationApplication {
           ),
         );
       const context = this.#read(current);
+      // A changed preparation is a finding beside the others: the current state is still observed.
+      addCheck(current.checks, 'retained-preparation', () =>
+        restorePreparedCMS(context, operation),
+      );
       this.#full(current, context, operation);
       requireChecks(current.checks);
       const gateway = this.#gatewayFor(context);
@@ -1292,31 +1424,18 @@ export class OrganizationDelegationApplication {
       const finalRow = this.#load(current.operationID),
         checked = this.#full(current, fresh, finalRow.value);
       requireChecks(current.checks);
-      const p = preparedCMS(fresh, operation.document, operation.sim);
-      insist(equal(p.tbs, operation.tbs), 'ORG_PREPARATION_BINDING');
+      const p = restorePreparedCMS(fresh, operation);
       const cms = p.finish(result.signature),
         statuses = statusPayload(fresh, operation.statusCollection);
       const bundle =
         finalRow.value.bundle ??
-        dcbor(
-          createSignaturePackage({
-            document: operation.document,
-            certificate: fresh.credentialTrust.certificate,
-            registrationAuthorization: fresh.credentialTrust.registrationAuthorization,
-            sim: operation.sim,
-            policy: fresh.policy,
-            permit: operation.permit,
-            receipt: result.receipt,
-            status: fresh.credentialTrust.currentCertificateStatus,
-            cms,
-            executionEvidence: result.executionEvidence,
-            organizationEvidence: {
-              OrganizationAuthorization: operation.authorization,
-              OrganizationDelegationPath: operation.path,
-              OrganizationApprovalSet: operation.approvalSet,
-              OrganizationDelegationStatus: statuses,
-            },
-          }),
+        this.#bundle(
+          fresh,
+          operation,
+          result,
+          cms,
+          statuses,
+          fresh.credentialTrust.currentCertificateStatus,
         );
       try {
         this.#journal.transaction(() => {
@@ -1362,8 +1481,8 @@ export class OrganizationDelegationApplication {
         putFailure(current, readError, 'execution-result');
         current.effectMayHaveOccurred ||= !!operation;
       }
-      completed ||= state?.status === 'COMPLETED';
-      current.effectMayHaveOccurred ||= !!state;
+      completed ||= state?.status === 'COMPLETED' || operation?.status === 'COMPLETED';
+      current.effectMayHaveOccurred ||= !!state || completed;
       return finish(
         current,
         {},

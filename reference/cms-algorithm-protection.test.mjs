@@ -1,12 +1,16 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { verify } from 'node:crypto';
+import crypto, { verify } from 'node:crypto';
+import { syncBuiltinESMExports } from 'node:module';
+import * as p from './pki.mjs';
+import { WEBAUTHN_EXTERNAL_AUTHENTICATOR } from './classical-exceptions.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 import * as c from './core.mjs';
 import * as api from './cades.mjs';
 import * as pades from './pades.mjs';
 import { inspectAdESSignature } from './ades-cms.mjs';
 import { TimestampResponseVerifier } from './timestamp-service.mjs';
-import { encodeTimestampResponse } from './timestamp-protocol.mjs';
+import { encodeTSTInfo, encodeTimestampResponse } from './timestamp-protocol.mjs';
 import { applicationFixture } from './timestamp-application-fixtures.mjs';
 import { O, fixture, attr, cmsView, resign, rewriteCMS, decision } from './cades-fixtures.mjs';
 import {
@@ -283,3 +287,167 @@ for (const [label, id] of [
     );
   }
 }
+
+test('ML-DSA CMS checks supplied algorithm protection before signing and adds it by default', (t) => {
+  const signing = t.mock.method(crypto, 'sign');
+  syncBuiltinESMExports();
+  t.after(() => {
+    signing.mock.restore();
+    syncBuiltinESMExports();
+  });
+  for (const algorithm of ['ml-dsa-65', 'ml-dsa-87']) {
+    const key = c.generate(algorithm),
+      name = p.name('Synthetic CMS signer'),
+      certificate = p.issueCertificate(
+        { publicKey: key.publicKey, issuer: name, subject: name, serial: 1 },
+        key.privateKey,
+      ),
+      options = { content: Buffer.from('signed content'), certificate };
+    const check = (attrs, protection) => {
+      const protectedAttrs = c
+        .parseDER(attrs)
+        .children.filter((a) => [registered, legacy].includes(c.oidText(a.children[0])));
+      assert.equal(protectedAttrs.length, protection ? 1 : 0);
+      if (protection) assert.equal(c.oidText(protectedAttrs[0].children[0]), registered);
+    };
+    const attribute = (digest, id = registered) =>
+      p.attribute(id, c.seq(p.algID(digest), c.der(0xa1, c.parseDER(p.algID(algorithm)).value)));
+    const good = attribute(p.OID.sha512);
+    const prepared = p.prepareCMS(options);
+    check(prepared.tbs, true);
+    const unprotected = p.prepareCMS({ ...options, includeAlgorithmProtection: false }).tbs;
+    check(unprotected, false);
+    assert.equal(c.parseDER(unprotected).children.length, 3);
+    for (const supplied of [good, attribute(p.OID.sha512, legacy)])
+      assert.deepEqual(
+        p.prepareCMS({ ...options, additionalAttributes: [supplied] }).tbs,
+        prepared.tbs,
+      );
+    // One that the caller supplies stays also when the automatic one is left out.
+    check(
+      p.prepareCMS({
+        ...options,
+        includeAlgorithmProtection: false,
+        additionalAttributes: [good],
+      }).tbs,
+      true,
+    );
+    const signature = c.sign(prepared.tbs, key.privateKey);
+    for (const unsigned of [good, attribute(p.OID.sha512, legacy)])
+      assert.throws(() => prepared.finish(signature, [unsigned]), {
+        code: 'CMS_ALGORITHM_PROTECTION',
+      });
+    assert(Buffer.isBuffer(prepared.finish(signature, [p.attribute('1.2.3', c.integer(1))])));
+    for (const [additionalAttributes, code] of [
+      [[attribute(p.OID.sha256)], 'CMS_ALGORITHM_PROTECTION'],
+      [[p.attribute(registered, c.seq())], 'CMS_ALGORITHM_PROTECTION'],
+      [
+        [
+          p.attribute(
+            registered,
+            c.seq(
+              c.seq(c.der(6, Buffer.from([128, 0]))),
+              c.der(0xa1, c.parseDER(p.algID(algorithm)).value),
+            ),
+          ),
+        ],
+        'CMS_ALGORITHM_PROTECTION',
+      ],
+      [[good, good], 'CMS_DUPLICATE_ATTRIBUTE'],
+      [[good, attribute(p.OID.sha512, legacy)], 'CMS_DUPLICATE_ATTRIBUTE'],
+    ]) {
+      const count = signing.mock.callCount();
+      assert.throws(() => p.signCMS({ ...options, additionalAttributes }, key.privateKey), {
+        code,
+      });
+      assert.equal(signing.mock.callCount(), count);
+    }
+    check(p.verifyCMS(p.signCMS(options, key.privateKey)).tbs, true);
+    check(
+      p.verifyCMS(p.signCMS({ ...options, includeAlgorithmProtection: false }, key.privateKey)).tbs,
+      false,
+    );
+  }
+});
+
+test('a classical passkey container gets no algorithm protection', () => {
+  const root = c.generate('ml-dsa-65'),
+    certificate = p.issueCertificate(
+      {
+        publicKey: classicalFixtureKey('ec').publicKey,
+        issuer: p.name('Synthetic CA'),
+        subject: p.name('Synthetic holder'),
+        serial: 2,
+        profileID: 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1',
+        extraExtensions: [
+          p.extension(p.RRA['id-pe-certconcordPasskeyBinding'], c.octet(Buffer.alloc(64, 1)), true),
+        ],
+      },
+      root.privateKey,
+    ),
+    { tbs } = p.prepareCMS({
+      content: Buffer.from('content'),
+      certificate,
+      classicalException: WEBAUTHN_EXTERNAL_AUTHENTICATOR,
+    });
+  assert.deepEqual(
+    c
+      .parseDER(tbs)
+      .children.map((node) => c.oidText(node.children[0]))
+      .toSorted(),
+    ['1.2.840.113549.1.9.3', '1.2.840.113549.1.9.4', '1.2.840.113549.1.9.16.2.47'].toSorted(),
+  );
+});
+
+test('algorithm protection fits at the timestamp response size boundary', () => {
+  const key = c.generate('ml-dsa-65'),
+    name = p.name('Synthetic TSA'),
+    certificate = p.issueCertificate(
+      {
+        publicKey: key.publicKey,
+        issuer: name,
+        subject: name,
+        serial: 1,
+        profileID: 'CERTCONCORD-TSA-v1',
+      },
+      key.privateKey,
+    );
+  const token = (length) =>
+    p.signCMS(
+      {
+        certificate,
+        contentType: p.OID.tstInfo,
+        content: c.seq(
+          ...c
+            .parseDER(
+              encodeTSTInfo({
+                policyOID: '1.2.3',
+                hashOID: '2.16.840.1.101.3.4.2.3',
+                imprint: Buffer.alloc(64),
+                serial: 1,
+                genTime: 1000,
+                accuracyMicros: 1000000,
+              }),
+            )
+            .children.map((field) => field.raw),
+          c.der(0xa0, c.der(0x86, Buffer.alloc(length, 'a'))),
+        ),
+      },
+      key.privateKey,
+    );
+  const length = 1000000,
+    limit = 1048576,
+    example = token(length);
+  const used = c.seq(c.seq(c.integer(0)), example).length,
+    edge = length + limit - used;
+  const good = token(edge);
+  assert(
+    c
+      .parseDER(p.verifyCMS(good, { expectedContentType: p.OID.tstInfo }).tbs)
+      .children.some((a) => c.oidText(a.children[0]) === registered),
+  );
+  assert.equal(encodeTimestampResponse({ status: 0, tokenDER: good }).length, limit);
+  assert.throws(() => encodeTimestampResponse({ status: 0, tokenDER: token(edge + 1) }), {
+    code: 'TSP_RESPONSE_LIMIT',
+  });
+});

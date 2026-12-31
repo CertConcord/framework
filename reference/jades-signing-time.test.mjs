@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from './core.mjs';
 import { issueCertificate, name } from './pki.mjs';
-import { signJAdES, signJWS, verifyJAdES, verifyJWS } from './jose.mjs';
+import { signJAdES, verifyJAdES, verifyJWS } from './jose.mjs';
 import { verificationOutcome } from './verification-result.mjs';
 
 // ETSI TS 119 182-1 V1.2.1: new signatures carry iat (clause 5.1.11) and not sigT (clause
@@ -42,7 +42,8 @@ function resigned(time, crit = bindings) {
   });
   const { iat, alg, ...rest } = header;
   assert(Number.isSafeInteger(iat) && alg);
-  return signJWS(payload, signer.privateKey, { ...rest, ...time, crit }, {});
+  const input = c.b64u(Buffer.from(JSON.stringify({ ...rest, ...time, crit, alg }))) + '.' + c.b64u(payload);
+  return input + '.' + c.b64u(c.sign(Buffer.from(input), signer.privateKey));
 }
 const legacy = [...bindings, 'sigT'];
 
@@ -89,4 +90,11 @@ test('a malformed signing time is reported before an unsupported certificate dig
     'UNSUPPORTED JADES_CERTIFICATE_DIGEST_UNSUPPORTED',
   );
   assert.equal(outcome(resigned({ iat: -1, ...unsupported })), 'INVALID JADES_SIGNING_TIME');
+});
+
+test('JAdES requires a canonical one-element x5c that matches the pinned certificate', () => {
+  const text = certificate.toString('base64');
+  assert.equal(outcome(resigned({ iat: 1, x5c: [text] })), 'VALID');
+  for (const x5c of ['x', { 0: text, length: 1 }, [], [text + '='], [Buffer.from([0]).toString('base64')]])
+    assert.equal(outcome(resigned({ iat: 1, x5c })), 'INVALID JADES_BINDING');
 });

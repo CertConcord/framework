@@ -13,6 +13,7 @@ import {
   verifyERS,
   verifyERSOriginalProof,
   verifyERSPreservation,
+  verifyTimestampToken,
   verifyXMLERS,
   verifyXMLERSPreservation,
 } from './archive.mjs';
@@ -179,6 +180,35 @@ test('doubts that begin at different times, at the bound of the proving layer', 
     ['the proving key is doubted at its proof', 'A0*50 T5 B10*80 A20 C80', NO_POE],
   ]));
 
+test('several CRLs: a doubt begins with the earliest effective time, whatever its reason', async () => {
+  // Superseded at 40 and compromised at 80. T has the key of A and no CRL.
+  const crls = [
+    listed(tsas.A, { reason: 4, revokedAt: T + 40 }),
+    listed(tsas.A, { reason: 1, revokedAt: T + 80 }),
+  ];
+  for (const functions of Object.values(formats))
+    for (const [told, at, expected] of [
+      [crls, 30, VALID],
+      [crls, 60, NO_POE],
+      [crls.toReversed(), 30, VALID],
+      [crls.toReversed(), 60, NO_POE],
+      // Without the earlier entry the proof at 60 is early enough, and without the later one the
+      // key is not in doubt.
+      [[crls[1]], 60, VALID],
+      [[crls[0]], 60, VALID],
+    ]) {
+      const record = await recordOf(functions, [
+        { tsa: tsas.A, at: T, crls: told },
+        { tsa: tsas.T, at: T + 10 },
+        { tsa: tsas.C, at: T + at },
+      ]);
+      assert.equal(
+        await outcome(() => functions[3](record, data, policyFor(Object.values(tsas)))),
+        expected,
+      );
+    }
+});
+
 test('a hold, and a revocation of another certificate of the same key', (t) =>
   preservationRows(t, [
     ['hold after the token, proof in time', 'A0h400 T50*100 C80', VALID],
@@ -197,6 +227,40 @@ test('a CRL in the last layer about the key of the first', (t) =>
     ['the last token at its effective time', 'A0 C50 T80*80', REVOKED],
   ]));
 
+test('a CRL under an issuer name that cannot be compared counts when the key of the issuer signed it', async () => {
+  const composed = p.name('Issuer a' + '\u0344'.repeat(20)),
+    decomposed = p.name('Issuer a' + '\u0308\u0301'.repeat(20)),
+    shorter = p.name('Issuer a' + '\u0344'.repeat(15)),
+    another = p.name('Another issuer'),
+    entry = { revokedAt: T - 10 };
+  for (const [own, name, expected] of [
+    [composed, composed, REVOKED],
+    [composed, decomposed, REVOKED],
+    [decomposed, composed, REVOKED],
+    // Neither name shows another issuer when one of them cannot be compared.
+    [composed, another, REVOKED],
+    [shorter, composed, REVOKED],
+    [shorter, p.name('ISSUER A' + '\u0308\u0301'.repeat(15)), REVOKED],
+    [shorter, another, VALID],
+  ]) {
+    const issuer = crlIssuer('ml-dsa-87', own),
+      tsa = authority({ issuer }),
+      clean = issuer.crl([{ ...entry, serial: 999 }], { thisUpdate: T + 1 }),
+      judged = (...crls) =>
+        outcome(() =>
+          verifyExternalTimestampToken(tsa.issue(c.sha512(data), { at: T, crls }), {
+            ...tsa.trust,
+            imprint: c.sha512(data),
+            at: NOW,
+          }),
+        ),
+      crl = (by, serial) => by.crl([{ ...entry, serial }], { thisUpdate: T + 1, name });
+    assert.equal(await judged(clean, crl(issuer, tsa.serial)), expected);
+    assert.equal(await judged(crl(issuer, tsa.serial), clean), expected);
+    assert.equal(await judged(crl(issuer, 998)), VALID);
+    assert.equal(await judged(crl(crlIssuer('ml-dsa-87', own), tsa.serial)), VALID, 'another key');
+  }
+});
 test('a CRL counts for the certificate of its own token only', (t) =>
   preservationRows(t, [
     ['lists its own certificate', 'A0*400 A50', NO_POE],
@@ -1523,4 +1587,451 @@ test('the document timestamp of a preserved document', needsLoopback, async (t) 
     },
   });
   assert(ran);
+});
+
+test('a refused renewal cannot hide a later invalid imprint', async () => {
+  for (const functions of Object.values(formats)) {
+    const [create, renew, verify, preserve] = functions;
+    const first = await create(data, { tsa: A.tsa({ at: T, accuracy: null }) });
+    const policy = policyFor([A]);
+    const good = await create(data, { tsa: A.tsa({ at: T }) });
+    const normal = await renew(good, data, { tsa: A.tsa({ at: T + 10 }) });
+    assert.equal(await outcome(() => preserve(normal, data, policy)), VALID);
+    assert.equal(await outcome(() => verify(normal, data, A.trust)), VALID);
+    const intact = await renew(first, data, { tsa: A.tsa({ at: T + 10 }) });
+    assert.equal(
+      await outcome(() => preserve(intact, data, policy)),
+      'INDETERMINATE/ERS_ACCURACY_REQUIRED',
+    );
+    const broken = await renew(first, data, {
+      tsa: (_, hashOID) =>
+        A.issue(c.sha512(Buffer.from('another document')), {
+          at: T + 10,
+          hashOID,
+        }),
+    });
+    const actual = await Promise.all([
+      outcome(() => preserve(broken, data, policy)),
+      outcome(() => verify(broken, data, { ...A.trust, at: NOW, revokedAt: END })),
+    ]);
+    assert.deepEqual(actual, Array(2).fill('INVALID/TSA_REQUEST_BINDING'));
+  }
+});
+
+test('complete preservation can leave an earlier classical CRL unproven', async () => {
+  const initial = authority({ issuer: crlIssuer('ed25519'), serial: 81 });
+  const second = authority({ issuer, serial: 82 });
+  const skipped = authority({ issuer, serial: 83 });
+  const last = authority({ issuer, serial: 84, key: second.key });
+  const layers = [
+    { tsa: initial, at: T, crls: [listed(initial, { reason: 4, revokedAt: T })] },
+    { tsa: second, at: T + 40, accuracy: 10 },
+    { tsa: skipped, at: T + 35 },
+    { tsa: last, at: T + 36, accuracy: null, crls: [listed(last, { revokedAt: T + 37 })] },
+  ];
+  const all = layers.map(({ tsa }) => tsa);
+  const results = [];
+  for (const [format, functions] of Object.entries(formats)) {
+    const record = await recordOf(functions, layers);
+    const preserve = functions[3];
+    const policy = policyFor(all, { at: DEADLINE, trust: { 2: { certificate: undefined } } });
+    results.push(await outcome(() => preserve(record, data, policy)));
+    if (format === 'DER')
+      results.push(await outcome(() => evaluateERSPreservation(record, data, policy)));
+  }
+  assert.deepEqual(results, Array(3).fill('INDETERMINATE/ERS_TSA_TRUST_REQUIRED'));
+});
+
+test('a timestamp subset failure outranks an unavailable accuracy bound', async () => {
+  const tsa = authority({ key: generateKeyPairSync('ec', { namedCurve: 'prime256v1' }) });
+  const imprint = c.sha512(data);
+  const options = { ...tsa.trust, imprint, at: NOW, revokedAt: END };
+  assert.equal(
+    await outcome(() => verifyTimestampToken(tsa.issue(imprint, { at: T }), options)),
+    VALID,
+  );
+  const token = tsa.issue(imprint, { at: T, accuracy: null });
+  assert.equal(
+    await outcome(() => verifyTimestampToken(token, options)),
+    'INDETERMINATE/TSA_ACCURACY_REQUIRED',
+  );
+  assert.equal(
+    await outcome(() =>
+      verifyTimestampToken(token, {
+        ...options,
+        postQuantumSubset: 'CERTCONCORD-PQ-SUBSET-v1',
+      }),
+    ),
+    'UNSUPPORTED/PQ_SUBSET_CLASSICAL_TIMESTAMP',
+  );
+});
+
+test('a kept layer can leave an intervening renewal open', async () => {
+  const [first, middle, last] = [A, tsas.B, tsas.C];
+  const layers = [
+    { tsa: first, at: T, accuracy: 20 },
+    { tsa: middle, at: T + 10 },
+    { tsa: last, at: T + 30 },
+  ];
+  const policy = policyFor([first, middle, last], { trust: { 0: { validUntil: T + 25 } } });
+  for (const functions of Object.values(formats)) {
+    const preserve = functions[3];
+    const full = await recordOf(functions, layers);
+    const kept = await recordOf(functions, [
+      layers[0],
+      { ...layers[1], accuracy: null },
+      layers[2],
+    ]);
+    const omitted = await recordOf(functions, [layers[0], layers[2]]);
+    assert.equal(await outcome(() => preserve(full, data, policy)), VALID);
+    assert.equal(
+      await outcome(() => preserve(kept, data, policy)),
+      'INDETERMINATE/ERS_ACCURACY_REQUIRED',
+    );
+    assert.equal(await outcome(() => preserve(omitted, data, policy)), 'INVALID/ERS_RENEWAL_LATE');
+  }
+});
+
+test('a bare TSA resolver failure is rethrown at each position', async () => {
+  const all = [A, tsas.B, tsas.C];
+  for (const functions of Object.values(formats)) {
+    const record = await recordOf(
+      functions,
+      all.map((tsa, index) => ({ tsa, at: T + 10 * index })),
+    );
+    const policy = policyFor(all);
+    for (const [index, tsa] of all.entries()) {
+      for (const thrown of [null, 'resolver failed']) {
+        assert.throws(
+          () =>
+            functions[3](record, data, {
+              ...policy,
+              resolveTimestamp(token) {
+                if (token.includes(tsa.certificate)) throw thrown;
+                if (index > 0 && token.includes(A.certificate)) return undefined;
+                return policy.resolveTimestamp(token);
+              },
+            }),
+          (error) => error === thrown,
+        );
+      }
+    }
+  }
+});
+
+test('an overlapping run before a kept timestamp does not end at a synthetic cutoff', async () => {
+  const all = [A, tsas.B, tsas.C];
+  const layers = [
+    { tsa: all[0], at: T, accuracy: 20 },
+    { tsa: all[1], at: T + 10 },
+    { tsa: all[2], at: T + 12 },
+  ];
+  const policy = policyFor(all, { at: T + 20, trust: { 1: { validUntil: T + 15 } } });
+  for (const functions of Object.values(formats)) {
+    const full = await recordOf(functions, layers);
+    const kept = await recordOf(functions, [
+      ...layers.slice(0, 2),
+      { ...layers[2], accuracy: null },
+    ]);
+    assert.equal(await outcome(() => functions[3](full, data, policy)), VALID);
+    assert.equal(
+      await outcome(() => functions[3](kept, data, policy)),
+      'INDETERMINATE/ERS_ACCURACY_REQUIRED',
+    );
+  }
+});
+
+test('a kept layer with a classical key covers nothing under the post-quantum subset', async () => {
+  const classical = (serial) =>
+      authority({ issuer, serial, key: generateKeyPairSync('ec', { namedCurve: 'prime256v1' }) }),
+    all = { E: classical(31), F: classical(32), P: tsas.B, Q: tsas.C },
+    SUBSET = 'UNSUPPORTED/PQ_SUBSET_CLASSICAL_TIMESTAMP',
+    selected = {
+      postQuantumSubset: 'CERTCONCORD-PQ-SUBSET-v1',
+      status: () => ({
+        overall: 'VALID',
+        reason: 'STATUS_GOOD',
+        evidenceAlgorithms: ['ML-DSA-65'],
+      }),
+    };
+  const check = async (text, subset = true) => {
+    const layers = text.split(' ').map((name, index) => ({
+        tsa: all[name[0]],
+        at: T + 10 * index,
+        accuracy: name[1] ? null : 0,
+      })),
+      trust = Object.values(all).map(() => (subset ? selected : {})),
+      results = [];
+    for (const functions of Object.values(formats)) {
+      const record = await recordOf(functions, layers);
+      results.push(
+        await outcome(() => functions[3](record, data, policyFor(Object.values(all), { trust }))),
+      );
+    }
+    assert.equal(results[0], results[1], text);
+    return results[0];
+  };
+  // A question mark is a layer without an accuracy, which is kept. E and F have classical keys.
+  for (const [layers, expected] of [
+    ['E P', VALID],
+    ['E F', SUBSET],
+    ['E F?', SUBSET],
+    ['P F?', SUBSET],
+    ['E P?', NO_ACCURACY],
+    ['E? P', NO_ACCURACY],
+    ['E F? P', NO_ACCURACY],
+    ['E F? P?', NO_ACCURACY],
+    ['E P? F?', SUBSET],
+    ['E P? F', SUBSET],
+    ['P E? Q?', NO_ACCURACY],
+  ])
+    assert.equal(await check(layers), expected, layers);
+  assert.equal(await check('E F?', false), NO_ACCURACY);
+  // The functions that check integrity only take one trust for every layer. A revocation time makes
+  // them need the accuracy.
+  for (const functions of Object.values(formats))
+    for (const [tsa, expected] of [
+      [all.E, SUBSET],
+      [all.P, 'INDETERMINATE/TSA_ACCURACY_REQUIRED'],
+    ])
+      for (const count of [1, 2]) {
+        const record = await recordOf(
+          functions,
+          [T, T + 10].slice(0, count).map((at) => ({ tsa, at, accuracy: null })),
+        );
+        const trust = { ...tsa.trust, at: NOW, revokedAt: END };
+        assert.equal(
+          await outcome(() => functions[2](record, data, { ...trust, ...selected })),
+          expected,
+        );
+        assert.equal(
+          await outcome(() => functions[2](record, data, trust)),
+          'INDETERMINATE/TSA_ACCURACY_REQUIRED',
+        );
+      }
+});
+
+test('an unknown TSA key is reported before a missing accuracy', async () => {
+  const unread = authority({ issuer, serial: 33, composite: true }),
+    KEY = 'UNSUPPORTED/CERTIFICATE_KEY_ALGORITHM_UNSUPPORTED';
+  for (const functions of Object.values(formats))
+    for (const [accuracy, expected] of [
+      [0, KEY],
+      [null, KEY],
+    ])
+      for (const order of [
+        [unread, tsas.B],
+        [tsas.B, unread],
+      ]) {
+        const record = await recordOf(
+          functions,
+          order.map((tsa, index) => ({
+            tsa,
+            at: T + 10 * index,
+            accuracy: tsa === unread ? accuracy : 0,
+          })),
+        );
+        assert.equal(
+          await outcome(() => functions[3](record, data, policyFor(order))),
+          expected,
+          `${accuracy} ${order[0] === unread}`,
+        );
+      }
+});
+
+test('a hash without a lifetime does not hide a lifetime that has ended', async () => {
+  const all = [A, tsas.B, tsas.C],
+    layers = all.map((tsa, index) => ({ tsa, at: T + 10 * index })),
+    REQUIRED = 'INDETERMINATE/ERS_HASH_LIFETIME_REQUIRED',
+    known = { [p.OID.sha256]: END, [p.OID.sha512]: END };
+  const ended = (index, validUntil) => ({ trust: { [index]: { validUntil } } });
+  for (const functions of Object.values(formats)) {
+    const record = await recordOf(functions, layers),
+      kept = await recordOf(functions, [...layers.slice(0, 2), { ...layers[2], accuracy: null }]);
+    const check = (raw, changes) => outcome(() => functions[3](raw, data, policyFor(all, changes)));
+    for (const [changes, withHash, withoutHash] of [
+      [{}, VALID, REQUIRED],
+      [ended(2, T + 200), ENDED, ENDED],
+      [ended(1, T + 15), 'INVALID/ERS_RENEWAL_LATE', 'INVALID/ERS_RENEWAL_LATE'],
+    ]) {
+      assert.equal(await check(record, { ...changes, hashValidUntil: known }), withHash);
+      // A lifetime that is no time is not given.
+      for (const until of [undefined, null, 'x', -1, 0])
+        assert.equal(
+          await check(record, { ...changes, hashValidUntil: { [p.OID.sha512]: until } }),
+          withoutHash,
+          String(until),
+        );
+      assert.equal(await check(record, { ...changes, hashValidUntil: {} }), withoutHash);
+    }
+    // A hash renewal: the first hash has its lifetime and the second one does not, or the reverse.
+    const [create, renew] = functions,
+      renewed = await renew(
+        await create(data, { tsa: A.tsa({ at: T }), hashOID: p.OID.sha256 }),
+        data,
+        { tsa: tsas.B.tsa({ at: T + 10 }), hashRenewal: true, hashOID: p.OID.sha512 },
+      );
+    for (const [first, second, expected] of [
+      [END, END, VALID],
+      [END, undefined, REQUIRED],
+      [undefined, END, REQUIRED],
+      [T + 5, END, 'INVALID/ERS_HASH_RENEWAL_LATE'],
+      [T + 5, undefined, 'INVALID/ERS_HASH_RENEWAL_LATE'],
+      [undefined, T + 100, 'INVALID/ERS_HASH_RENEWAL_LATE'],
+    ])
+      assert.equal(
+        await check(renewed, {
+          hashValidUntil: { [p.OID.sha256]: first, [p.OID.sha512]: second },
+        }),
+        expected,
+        `${first} ${second}`,
+      );
+    // Nor does it hide a key that has no classical deadline.
+    const other = authority({
+        issuer,
+        serial: 34,
+        key: generateKeyPairSync('ec', { namedCurve: 'secp256k1' }),
+      }),
+      own = await recordOf(functions, [{ tsa: other, at: T }]);
+    for (const hashValidUntil of [known, {}])
+      assert.equal(
+        await outcome(() => functions[3](own, data, policyFor([other], { hashValidUntil }))),
+        'UNSUPPORTED/CLASSICAL_ALGORITHM_UNSUPPORTED',
+      );
+    assert.equal(await check(kept, { hashValidUntil: known }), NO_ACCURACY);
+    assert.equal(
+      await check(kept, { ...ended(0, T + 5), hashValidUntil: known }),
+      'INVALID/ERS_RENEWAL_LATE',
+    );
+    assert.equal(
+      await check(kept, { ...ended(0, T + 5), hashValidUntil: {} }),
+      'INVALID/ERS_RENEWAL_LATE',
+    );
+  }
+});
+
+test('a hash whose lifetime ended is late also beside refused timestamps', async () => {
+  const LATE = 'INVALID/ERS_HASH_RENEWAL_LATE',
+    { sha256, sha512 } = p.OID;
+  for (const [create, renew, , preserve] of Object.values(formats)) {
+    // A question mark is a layer without an accuracy, which is refused, a number its accuracy and a
+    // bar a hash renewal.
+    const recordFor = async (text) => {
+      let record;
+      for (const [index, name] of text.split(' ').entries()) {
+        const [, renewal, key, accuracy] = /^(\|?)([A-D])(?:\?|\+(\d+))?$/.exec(name),
+          tsa = tsas[key].tsa({
+            at: T + 10 * index,
+            accuracy: name.endsWith('?') ? null : Number(accuracy ?? 0),
+          });
+        if (!record) record = await create(data, { tsa, hashOID: sha256 });
+        else
+          record = await renew(record, data, {
+            tsa,
+            ...(renewal ? { hashRenewal: true, hashOID: sha512 } : {}),
+          });
+      }
+      return record;
+    };
+    for (const [text, first, second, expected] of [
+      ['A B', END, END, VALID],
+      ['A B', T + 100, END, LATE],
+      ['A B?', END, END, NO_ACCURACY],
+      ['A B?', NOW + 1, END, NO_ACCURACY],
+      ['A B?', NOW, END, LATE],
+      ['A B?', T + 100, END, LATE],
+      ['A B?', T - 5, END, LATE],
+      ['A? B', T + 100, END, LATE],
+      ['A?', T + 100, END, LATE],
+      ['A?', END, END, NO_ACCURACY],
+      ['A? B?', T + 100, END, LATE],
+      // The first timestamp of the next chain is known.
+      ['A B? |C', T + 21, END, NO_ACCURACY],
+      ['A B? |C', T + 20, END, LATE],
+      ['A? |C', T + 11, END, NO_ACCURACY],
+      ['A? |C', T + 10, END, LATE],
+      ['A? |C D?', T + 11, T + 100, LATE],
+      // It is refused, so the time of the renewal is unknown, but not before the timestamps under it.
+      ['A |C?', T + 5, END, NO_ACCURACY],
+      ['A |C?', T, END, LATE],
+      ['A |C? D', T + 5, END, NO_ACCURACY],
+      ['A B |C?', T + 11, END, NO_ACCURACY],
+      ['A B |C?', T + 10, END, LATE],
+      ['A B? |C?', T + 5, END, NO_ACCURACY],
+      ['A+15 B |C?', T + 11, END, NO_ACCURACY],
+      ['A B+4 |C?', T + 7, END, NO_ACCURACY],
+      ['A B+4 |C?', T + 6, END, LATE],
+      ['A B+15 |C?', T + 1, END, NO_ACCURACY],
+      ['A B+15 |C?', T, END, LATE],
+      // Only the first timestamp of the next chain ends the need for a hash.
+      ['A B+15 |C', T + 21, END, VALID],
+      ['A B+15 |C', T + 20, END, LATE],
+      // Its whole accuracy interval counts.
+      ['A? |C+3', T + 14, END, NO_ACCURACY],
+      ['A? |C+3', T + 13, END, LATE],
+      ['A |C? D', T + 5, T + 100, LATE],
+      // A lifetime that is not given says nothing here.
+      ['A? B?', undefined, END, NO_ACCURACY],
+    ]) {
+      const record = await recordFor(text);
+      assert.equal(
+        await outcome(() =>
+          preserve(
+            record,
+            data,
+            policyFor(Object.values(tsas), {
+              hashValidUntil: { [sha256]: first, [sha512]: second },
+            }),
+          ),
+        ),
+        expected,
+        `${text} ${first - T} ${second - T}`,
+      );
+    }
+  }
+});
+
+test('the end of the data protection is not compared with a timestamp after a refused one', async () => {
+  for (const functions of Object.values(formats))
+    for (const [accuracy, dataValidUntil, expected] of [
+      [0, T + 5, VALID],
+      [null, T + 5, NO_ACCURACY],
+      [0, T, 'INVALID/ERS_INITIAL_PROTECTION_LATE'],
+    ]) {
+      const record = await recordOf(functions, [
+        { tsa: A, at: T, accuracy },
+        { tsa: tsas.B, at: T + 10 },
+      ]);
+      const policy = policyFor([A, tsas.B], { dataValidUntil });
+      assert.equal(await outcome(() => functions[3](record, data, policy)), expected);
+    }
+});
+
+test('the coverage source is not asked for a classical timestamp before a refused one', async () => {
+  const classical = authority({
+    issuer,
+    serial: 35,
+    key: generateKeyPairSync('ec', { namedCurve: 'prime256v1' }),
+  });
+  for (const functions of Object.values(formats))
+    for (const [accuracy, expected, count] of [
+      [0, VALID, 0],
+      [null, NO_ACCURACY, 0],
+      [undefined, 'INDETERMINATE/CLASSICAL_DEADLINE_NO_POE', 1],
+    ]) {
+      const record = await recordOf(functions, [
+        { tsa: classical, at: T },
+        ...(accuracy === undefined ? [] : [{ tsa: tsas.B, at: T + 10, accuracy }]),
+      ]);
+      let asked = 0;
+      const policy = policyFor([classical, tsas.B], {
+        at: DEADLINE + 10,
+        classicalCoverage() {
+          asked++;
+          return undefined;
+        },
+      });
+      assert.equal(await outcome(() => functions[3](record, data, policy)), expected);
+      assert.equal(asked, count, expected);
+    }
 });

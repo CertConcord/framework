@@ -9,7 +9,8 @@ import {
 } from './pki.mjs';
 import { reportingFaults } from './no-revocation.mjs';
 
-const ski = (key) =>
+/** The key identifier of RFC 5280 section 4.2.1.2 method 1, which RFC 6960 uses for a responder. */
+export const ski = (key) =>
   createHash('sha1')
     .update(parseDER(spki(key)).children[1].value.subarray(1))
     .digest();
@@ -96,6 +97,7 @@ export function issueMdocCertificate({
       subject,
       serial,
       issuer: issuer.subject,
+      issuerCertificate,
       profileID: roleProfile(certificateProfile, reader),
       notBefore,
       notAfter,

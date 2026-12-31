@@ -90,3 +90,72 @@ test('PostgreSQL RPC stale wakes share one monotonic timeout budget', (t) => {
   assert.throws(() => journal.rpc('consumeNonce'), { code: 'JOURNAL_UNAVAILABLE' });
   assert.equal(dispatches, 1);
 });
+
+// The worker returns at most one page, or RESPONSE_LIMIT when the page is larger than its memory.
+function listing(ids, limit) {
+  const calls = [];
+  const journal = Object.assign(Object.create(PostgresJournal.prototype), {
+    depth: 0,
+    rpc(op, args) {
+      calls.push(op === 'list' ? args[2] : op);
+      if (op !== 'list') return true;
+      const rows = ids.filter((id) => args[1] === null || id > args[1]).slice(0, args[2]);
+      if (rows.reduce((size, id) => size + id.length, 0) > limit)
+        throw Object.assign(Error('POSTGRES_RESPONSE_LIMIT'), { code: 'POSTGRES_RESPONSE_LIMIT' });
+      return { rows: rows.map((id) => ({ id })) };
+    },
+  });
+  return { journal, calls };
+}
+const identifiers = (count, length = 8) =>
+  Array.from({ length: count }, (_, n) => String(n).padStart(length, '0'));
+
+test('PostgreSQL list returns every identifier in pages', () => {
+  for (const [count, limit, expected] of [
+    [0, Infinity, [10000]],
+    [9999, Infinity, [10000]],
+    [10000, Infinity, [10000, 'begin', 10000, 10000, 'commit']],
+    [25000, Infinity, [10000, 'begin', 10000, 10000, 10000, 'commit']],
+    // One response holds 6000 identifiers.
+    [9000, 48000, [10000, 'begin', 10000, 5000, 5000, 'commit']],
+  ]) {
+    const ids = identifiers(count), { journal, calls } = listing(ids, limit);
+    assert.deepEqual(journal.list('pages').map(({ id }) => id), ids);
+    assert.deepEqual(calls, expected);
+  }
+  const { journal } = listing(['', ...identifiers(10000)], Infinity);
+  assert.equal(journal.list('pages')[0].id, '');
+});
+
+test('PostgreSQL list reports an identifier that is larger than a response', () => {
+  const { journal, calls } = listing(identifiers(2), 7);
+  assert.throws(() => journal.list('pages'), { code: 'POSTGRES_RESPONSE_LIMIT' });
+  assert.deepEqual(calls.slice(-3), [2, 1, 'rollback']);
+  // Another error is no reason to ask for less.
+  let reads = 0;
+  journal.rpc = () => { reads++; throw Object.assign(Error(), { code: 'POSTGRES_57014' }); };
+  assert.throws(() => journal.list('pages'), { code: 'POSTGRES_57014' });
+  assert.equal(reads, 1);
+});
+
+test('PostgreSQL list reads its pages in the transaction of the caller', () => {
+  const ids = identifiers(25000), { journal, calls } = listing(ids, Infinity);
+  assert.deepEqual(journal.transaction(() => journal.list('pages')).map(({ id }) => id), ids);
+  assert.deepEqual(calls, ['begin', 10000, 10000, 10000, 10000, 'commit']);
+  // As in PostgreSQL, a failed statement makes the server answer COMMIT with a rollback.
+  const failing = listing(ids, Infinity), { rpc } = failing.journal;
+  let failed = false;
+  failing.journal.rpc = function (op, args) {
+    if (op === 'list' && args[1] !== null) {
+      failed = true;
+      throw Object.assign(Error(), { code: 'POSTGRES_57014' });
+    }
+    if (op === 'commit' && failed) throw Object.assign(Error(), { code: 'POSTGRES_ROLLED_BACK' });
+    return rpc.call(this, op, args);
+  };
+  assert.throws(() => failing.journal.transaction(() => {
+    assert.throws(() => failing.journal.list('pages'), { code: 'POSTGRES_57014' });
+    return 'stored';
+  }), { code: 'POSTGRES_ROLLED_BACK' });
+  assert.equal(failing.calls.includes('savepoint'), false);
+});

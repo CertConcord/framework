@@ -7,6 +7,7 @@ import * as c from './core.mjs';
 import { Journal, TrustStore, assertRecoverySeparation, readControl } from './state.mjs';
 import { issueCertificate, signCMS, name } from './pki.mjs';
 import { EpochTransition, wrapperHeader, wrapRoot, unwrapRoot } from './protection.mjs';
+import { checkJournalWrites } from './journal-write-cases.mjs';
 
 test('signed control reader requires the selected draft domain revision', () => {
   const key = c.generate('ml-dsa-87');
@@ -197,5 +198,72 @@ test('wrapper verification and commit are atomic across write failure, restart a
   } finally {
     journal.close();
     rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('a transaction refuses asynchronous work and keeps nothing of it', async () => {
+  const j = new Journal();
+  let started = false, late;
+  const refused = { code: 'ASYNC_SQL_TRANSACTION' };
+  try {
+    // An async function is refused before it runs.
+    assert.throws(() => j.transaction(async () => { started = true; j.put('async', 'first', 1); }), refused);
+    assert.equal(started, false);
+    // Another function shows its promise only afterwards. What it does later has no transaction.
+    const later = async () => { j.put('async', 'first', 1); await null; j.put('async', 'second', 2); };
+    assert.throws(() => j.transaction(() => (late = later())), refused);
+    await assert.rejects(late, refused);
+    assert.throws(() => j.transaction(() => j.transaction(() => (late = later()))), refused);
+    await assert.rejects(late, refused);
+    // A transaction that the refused work starts later belongs to it.
+    const inner = async () => { await null; j.transaction(() => j.put('async', 'inner', 1)); };
+    assert.throws(() => j.transaction(() => (late = inner())), refused);
+    await assert.rejects(late, refused);
+    // Work started in a nested transaction belongs to the outer one that returns it.
+    assert.throws(() => j.transaction(() => { j.transaction(() => { late = later(); }); return late; }), refused);
+    await assert.rejects(late, refused);
+    // Any object with a then method is asynchronous work.
+    assert.throws(() => j.transaction(() => { j.put('async', 'first', 1); return { then() {} }; }), refused);
+    // The caller holds no promise here, so its rejection must not end as an unhandled one.
+    assert.throws(() => j.transaction(() => later()), refused);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(j.list('async'), []);
+    // A promise that is not returned belongs to its own work, and so do later calls.
+    j.transaction(() => { late = (async () => { await null; j.put('async', 'own', 3); })(); });
+    await late;
+    assert.equal(j.get('async', 'own').value, 3);
+    j.put('async', 'first', 1);
+    assert.equal(j.transaction(() => j.get('async', 'first').value), 1);
+  } finally {
+    j.close();
+  }
+});
+
+test('no method of a journal writes for a transaction function that was refused', async () => {
+  const names = await checkJournalWrites(() => new Journal());
+  // A new method is a new row of the table, or one that only reads.
+  const reads = ['constructor', 'close', 'get', 'list', 'result'];
+  assert.deepEqual(
+    Object.getOwnPropertyNames(Journal.prototype).filter((name) => !reads.includes(name)).sort(),
+    names.sort(),
+  );
+});
+
+test('a row is deleted only in the transaction that reads it', () => {
+  const j = new Journal();
+  try {
+    j.put('retention', 'row', { n: 1 });
+    const { revision } = j.get('retention', 'row');
+    const remove = () => j.delete('retention', 'row', j.get('retention', 'row').revision);
+    j.transaction(remove);
+    j.put('retention', 'row', { n: 2 });
+    // The new row has the revision of the one that was read before.
+    assert.throws(() => j.delete('retention', 'row', revision), { code: 'TRANSACTION_REQUIRED' });
+    assert.equal(j.get('retention', 'row').value.n, 2);
+    assert.throws(() => j.transaction(() => j.delete('retention', 'row', 1)), { code: 'CAS_CONFLICT' });
+    j.transaction(() => j.transaction(remove));
+    assert.equal(j.get('retention', 'row'), undefined);
+  } finally {
+    j.close();
   }
 });

@@ -8,9 +8,11 @@ import * as p from './pki.mjs';
 import * as j from './jose.mjs';
 import { Journal } from './state.mjs';
 import { CredentialIssuer, PresentationVerifier, CONFIG_ID } from './openid.mjs';
-import { createProtocolHandler } from './http.mjs';
+import { createProtocolHandler, requestParameters } from './http.mjs';
 import { OpenIDWallet } from './wallet.mjs';
 import { runFoundationDemo } from './foundation-demo.mjs';
+import { PersonalMdocCA } from './signer-mdoc.mjs';
+import { CredentialLog } from './credential-log.mjs';
 
 // OpenID4VCI and OAuth code, token and retention lifecycle (Labs A10, A18, F14, M20, the client
 // authentication method binding and research screens ae, ag, am, aq and as).
@@ -132,7 +134,7 @@ function fixture(t, { issuer: url = issuerURL, clients = [], ...options } = {}) 
       { ...clientAuth(), grant_type: 'refresh_token', refresh_token: refreshToken },
       { dpop: proof('/token') },
     );
-  const credential = (accessToken, options) =>
+  const credential = (accessToken, options, scheme = 'DPoP ') =>
     issuer.credential(
       {
         credential_configuration_id: CONFIG_ID,
@@ -146,7 +148,7 @@ function fixture(t, { issuer: url = issuerURL, clients = [], ...options } = {}) 
           ],
         },
       },
-      { authorization: 'DPoP ' + accessToken, dpop: proof('/credential', accessToken) },
+      { authorization: scheme + accessToken, dpop: proof('/credential', accessToken) },
       options,
     );
   const deferred = (accessToken, transactionID) =>
@@ -212,6 +214,80 @@ test('aq: a remembered credential result is returned only while its authorizatio
     allowed.value = false;
     assert.throws(() => f.credential(first.access_token), { code: 'CREDENTIAL_DEVICE_BINDING' });
   });
+});
+
+test('a deferral keeps the token of a request with another spelling of the scheme', (t) => {
+  const f = fixture(t),
+    token = f.redeem(f.authorizationCode()).access_token,
+    ack = f.credential(token, { defer: true }, 'dpop   ');
+  assert.equal(typeof f.journal.get('access', grantKey(token)).value.deferredExpiresAt, 'number');
+  assert.equal(f.deferred(token, ack.transaction_id).credentials.length, 1);
+});
+
+test('deferred collection keeps its DPoP token past ordinary expiry and retention', (t) => {
+  const f = fixture(t),
+    grant = f.redeem(f.authorizationCode()),
+    token = grant.access_token,
+    tokenID = grantKey(token);
+  f.advance(grant.expires_in - 1);
+  const ack = f.credential(token, { defer: true });
+  assert.equal(f.credential(token, { defer: true }).transaction_id, ack.transaction_id);
+  assert.throws(() => f.refresh(grant.refresh_token), { code: 'invalid_grant' });
+  f.advance(1);
+  assert.throws(() => f.credential(token, { defer: true }), { code: 'invalid_token' });
+  f.issuer.purge();
+  assert.ok(f.journal.get('access', tokenID));
+  assert.throws(() => f.issuer.deferred({ transaction_id: ack.transaction_id }, {
+    authorization: 'DPoP ' + token,
+    dpop: j.dpopProof(f.holder.privateKey, {
+      method: 'POST', url: issuerURL + '/deferred', accessToken: token,
+    }),
+  }), /DPOP/);
+  const { credentials, notification_id } = f.deferred(token, ack.transaction_id),
+    acknowledge = () => f.issuer.notification({ notification_id, event: 'credential_accepted' }, {
+      authorization: 'DPoP ' + token, dpop: f.proof('/notification', token),
+    });
+  assert.equal(credentials.length, 1);
+  assert.throws(() => f.issuer.notification({}, {
+    authorization: 'DPoP ' + token, dpop: f.proof('/notification', token),
+  }), { code: 'invalid_notification_id' });
+  assert.deepEqual(acknowledge(), {});
+  assert.equal(f.journal.get('notifications', notification_id).value.received, true);
+  assert.throws(() => f.credential(token, { defer: true }), { code: 'invalid_token' });
+  f.advance(299);
+  assert.throws(acknowledge, { code: 'invalid_token' });
+  assert.throws(() => f.deferred(token, ack.transaction_id), { code: 'invalid_token' });
+  f.issuer.purge();
+  assert.equal(f.journal.get('access', tokenID), undefined);
+});
+
+test('a wallet collects and acknowledges a deferred credential after its token expired', async (t) => {
+  const f = fixture(t),
+    grant = f.redeem(f.authorizationCode()),
+    token = grant.access_token;
+  f.advance(grant.expires_in - 1);
+  const ack = f.credential(token, { defer: true });
+  f.advance(1);
+  const wallet = new OpenIDWallet({
+      issuer: issuerURL, clientID, clientKey: c.generate('ml-dsa-65').privateKey,
+      holderKey: f.holder.privateKey, issuerCertificate: f.issuerChain.leaf,
+      issuerRoots: [new X509Certificate(f.issuerChain.root)],
+    }),
+    sent = [];
+  wallet.metadata = {};
+  wallet.issuerPublicKey = f.issuerChain.leafKey.publicKey;
+  t.mock.method(globalThis, 'fetch', async () => new Response(f.issuer.status.token()));
+  wallet.post = async (path, parameters, { accessToken }) => {
+    sent.push(path);
+    return f.issuer[path.slice(1)](parameters, {
+      authorization: 'DPoP ' + accessToken, dpop: f.proof(path, accessToken),
+    });
+  };
+  const received = await wallet.receive({
+    accessToken: token, transactionID: ack.transaction_id, configurationID: CONFIG_ID,
+  });
+  assert.deepEqual(sent, ['/deferred', '/notification']);
+  assert.equal(received.credential.split('~').length > 1, true);
 });
 
 test('aq: a deferred credential is delivered only while its authorization holds', async (t) => {
@@ -412,6 +488,39 @@ function call(handler, { method = 'POST', path, type, body }) {
   });
 }
 
+test('authorization rejects repeated query parameters before approval', async (t) => {
+  const f = fixture(t),
+    issuerState = f.offer().grants.authorization_code.issuer_state,
+    par = f.issuer.par({
+      ...f.clientAuth(),
+      response_type: 'code',
+      scope: CONFIG_ID,
+      code_challenge: c.b64u(c.sha256(Buffer.from(c.random()))),
+      code_challenge_method: 'S256',
+      redirect_uri: redirectURI,
+      state: c.b64u(c.random()),
+      issuer_state: issuerState,
+    }),
+    query = new URLSearchParams({ request_uri: par.request_uri, client_id: clientID });
+  let approvals = 0;
+  const handler = createProtocolHandler({
+    issuer: f.issuer,
+    approveAuthorization: () => {
+      approvals++;
+      return { approved: true, subjectID };
+    },
+  });
+  assert.deepEqual(await call(handler, {
+    method: 'GET', path: '/authorize?client%5fid=unexpected&' + query,
+  }), { status: 400, body: { error: 'HTTP_DUPLICATE_PARAMETER' } });
+  assert.deepEqual(await call(handler, {
+    method: 'GET', path: '/authorize?' + query + '&note=%FF',
+  }), { status: 400, body: { error: 'HTTP_FORM_ENCODING' } });
+  assert.equal(approvals, 0);
+  assert.equal((await call(handler, { method: 'GET', path: '/authorize?' + query })).status, 302);
+  assert.equal(approvals, 1);
+});
+
 test('as: the token and PAR endpoints take form encoding only', async (t) => {
   const f = fixture(t),
     handler = createProtocolHandler({ issuer: f.issuer }),
@@ -509,6 +618,24 @@ test('am: retention deletes expired grants, tokens, replay records and nonces on
   assert.throws(() => f.issuer.purge({ limit: 0 }), { code: 'RETENTION_PARAMETERS' });
 });
 
+test('am: one retention limit covers journal rows and then nonces', (t) => {
+  const f = fixture(t),
+    nonces = () => {
+      for (let i = 0; i < 3; i++) f.journal.issueNonce('oid4vci', -1);
+    };
+  f.offer({ expiresIn: 1 });
+  f.advance(1000);
+  nonces();
+  assert.deepEqual(f.issuer.purge({ limit: 1 }), { deleted: { offers: 1 }, nonces: 0 });
+  assert.deepEqual(f.issuer.purge({ limit: 2 }), { deleted: {}, nonces: 2 });
+  assert.deepEqual(f.issuer.purge(), { deleted: {}, nonces: 1 });
+  f.offer({ expiresIn: 1 });
+  f.advance(1000);
+  nonces();
+  assert.deepEqual(f.issuer.purge({ limit: 3 }), { deleted: { offers: 1 }, nonces: 2 });
+  assert.equal(f.journal.purgeNonces(), 1);
+});
+
 test('am, ag: an expired OpenID4VP row and its result are deleted', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: T0 * 1000 });
   const journal = new Journal(),
@@ -569,6 +696,24 @@ test('M20: a wallet skips omitted optional metadata endpoints and classifies bad
   }
 });
 
+test('am: reservations get only what is left of the retention limit', (t) => {
+  const f = fixture(t),
+    log = { scheme: 'mldsa87-log', name: 'example.org/credentials', ...c.generate('ml-dsa-87') },
+    ledger = new CredentialLog({ journal: f.journal, log, mirrors: [] });
+  // PersonalMdocCA.purge on this issuer: it uses the journal and the credential log only.
+  f.issuer.credentialLog = ledger;
+  const purge = (options) => PersonalMdocCA.prototype.purge.call(f.issuer, options);
+  for (const key of ['first', 'second'])
+    ledger.append({ subject: key }, { reservation: { key, value: { expiresAt: 0 } } });
+  const reservations = t.mock.method(ledger, 'purgeReservations');
+  f.journal.issueNonce('oid4vci', -1);
+  assert.deepEqual(purge({ limit: 1 }), { deleted: {}, nonces: 1, reservations: 0 });
+  assert.equal(reservations.mock.callCount(), 0);
+  f.journal.issueNonce('oid4vci', -1);
+  assert.deepEqual(purge({ limit: 2 }), { deleted: {}, nonces: 1, reservations: 1 });
+  assert.deepEqual(purge(), { deleted: {}, nonces: 0, reservations: 1 });
+});
+
 test('am: a credential-log reservation is released after delivery', async (t) => {
   // A fixed clock one day before the tier A classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
@@ -587,4 +732,44 @@ test('am: a credential-log reservation is released after delivery', async (t) =>
       assert.deepEqual(logJournal.list(ns), []);
     },
   });
+});
+
+test('the completion page of a presentation rejects a repeated response code', async (t) => {
+  const f = fixture(t), completed = [];
+  const handler = createProtocolHandler({
+    issuer: f.issuer,
+    verifier: { baseURL: 'https://verifier.example/vp', complete: (id, options) => completed.push([id, options]) },
+    sessionForRequest: () => 'session',
+  });
+  const path = '/vp/complete/one?response_code=first';
+  assert.deepEqual(await call(handler, { method: 'GET', path: path + '&response%5fcode=second' }),
+    { status: 400, body: { error: 'HTTP_DUPLICATE_PARAMETER' } });
+  assert.deepEqual(completed, []);
+  assert.equal((await call(handler, { method: 'GET', path })).status, 200);
+  assert.deepEqual(completed, [['one', { sessionID: 'session', responseCode: 'first' }]]);
+});
+
+test('repeated form parameters are refused after form decoding', async () => {
+  const parse = (body) => requestParameters(Object.assign(Readable.from([Buffer.from(body)]), {
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+  }));
+  assert.deepEqual(await parse('client_id=synthetic'), { client_id: 'synthetic' });
+  await assert.rejects(parse('client_id=synthetic&client%5fid=synthetic'),
+    { code: 'HTTP_DUPLICATE_PARAMETER' });
+});
+
+test('the completion handler passes an explicit null for an omitted code', async (t) => {
+  const f = fixture(t), observed = [];
+  const handler = createProtocolHandler({
+    issuer: f.issuer,
+    verifier: { baseURL: 'https://verifier.example/vp', complete: (id, options) => observed.push([id, options]) },
+    sessionForRequest: () => 'session',
+  });
+  const path = '/vp/complete/one';
+  assert.equal((await call(handler, { method: 'GET', path: path + '?response_code=x' })).status, 200);
+  assert.equal((await call(handler, { method: 'GET', path })).status, 200);
+  assert.deepEqual(observed, [
+    ['one', { sessionID: 'session', responseCode: 'x' }],
+    ['one', { sessionID: 'session', responseCode: null }],
+  ]);
 });

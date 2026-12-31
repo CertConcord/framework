@@ -1,3 +1,4 @@
+import { X509Certificate } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -16,20 +17,28 @@ const credentialID = 'synthetic-key',
 async function fixture(t) {
   const key = classicalFixtureKey('ec'),
     root = classicalFixtureKey('ec'),
+    rootName = p.name('Synthetic CSC issuer'),
+    rootCertificate = p.issueCertificate(
+      { publicKey: root.publicKey, issuer: rootName, subject: rootName, serial: 2, ca: true },
+      root.privateKey,
+    ),
     certificate = p.issueCertificate(
       {
         publicKey: key.publicKey,
-        issuer: p.name('Synthetic CSC issuer'),
+        issuer: rootName,
+        issuerCertificate: rootCertificate,
         subject: p.name('Synthetic CSC key'),
         serial: 1,
       },
       root.privateKey,
     ),
+    leaf = new X509Certificate(certificate),
     message = Buffer.from('CSC exact message'),
     f = { key, certificate, message, requests: [], transform: (path, value) => value },
     server = createServer(async (req, res) => {
       try {
         assert.equal(req.method, 'POST');
+        assert.equal(req.headers['content-type'], 'application/json');
         assert.equal(req.headers.authorization, 'Bearer synthetic-test-token');
         const body = JSON.parse((await readBody(req)).toString('utf8')),
           path = req.url.slice('/csc/v2/'.length);
@@ -38,13 +47,33 @@ async function fixture(t) {
         const responses = {
           info: {
             specs: '2.2.0.0',
+            name: 'Synthetic CSC',
+            logo: 'https://csc.example/logo.png',
+            region: 'CA',
+            lang: 'en-CA',
+            description: 'Synthetic synchronous signing service',
+            authType: ['oauth2client'],
+            oauth2: 'https://authorization.example/',
+            supportedHashTypes: ['document'],
+            signAlgorithms: { algos: [signAlgo] },
+            signature_formats: { formats: [], envelope_properties: [], allowMix: false },
+            conformance_levels: [],
             methods: ['credentials/info', 'credentials/authorize', 'signatures/signHash'],
           },
           'credentials/info': {
             key: { status: 'enabled', algo: [signAlgo], len: 256, curve: '1.2.840.10045.3.1.7' },
             cert: {
               status: 'valid',
-              certificates: [certificate.toString('base64')],
+              certificates: [certificate, rootCertificate].map((raw) => raw.toString('base64')),
+              issuerDN: leaf.issuer,
+              subjectDN: leaf.subject,
+              serialNumber: leaf.serialNumber,
+              validFrom: c
+                .parseDER(p.generalizedTime(Math.floor(+leaf.validFromDate / 1000)))
+                .value.toString(),
+              validTo: c
+                .parseDER(p.generalizedTime(Math.floor(+leaf.validToDate / 1000)))
+                .value.toString(),
               qcStatements: [],
             },
             auth: { mode: 'explicit', objects: [{ id: 'PIN', type: 'Password' }] },
@@ -58,7 +87,12 @@ async function fixture(t) {
         };
         assert(Object.hasOwn(responses, path));
         const response = f.transform(path, responses[path]);
-        sendJSON(res, f.status ?? 200, response);
+        sendJSON(
+          res,
+          f.status ?? 200,
+          response,
+          f.mediaType ? { 'content-type': f.mediaType } : {},
+        );
       } catch {
         sendJSON(res, 400, { error: 'invalid_request' });
       }
@@ -275,4 +309,42 @@ test('CSC 2.2 authorization cannot mutate the message retained for dispatch veri
   };
   const signature = await f.provider.sign(f.operation);
   assert(c.verify(f.message, signature, f.key.publicKey));
+});
+
+test('CSC compares JSON media types and still pins the leaf of the chain', async (t) => {
+  const f = await fixture(t);
+  for (const type of [
+    'Application/JSON ; charset=UTF-8',
+    'application/json; note="quoted, value"',
+    'application/json;;  ; charset=UTF-8 ;',
+  ]) {
+    f.mediaType = type;
+    assert(c.verify(f.message, await f.provider.sign(f.operation), f.key.publicKey));
+  }
+  for (const type of [
+    'text/json',
+    'application/json; charset=UTF-8, application/json',
+    'application/json; charset',
+    'application/json' + '; '.repeat(200) + 'x',
+    'application/json' + '; a=b'.repeat(200) + ' x',
+  ]) {
+    f.mediaType = type;
+    const before = f.requests.length;
+    await assert.rejects(f.provider.sign(f.operation), { code: 'CSC_MEDIA_TYPE' });
+    assert.deepEqual(f.requests.slice(before), [{ path: 'info', body: {} }]);
+  }
+  f.mediaType = 'Application/JSON';
+  f.transform = (path, response) =>
+    path === 'credentials/info'
+      ? {
+          ...response,
+          cert: { ...response.cert, certificates: response.cert.certificates.toReversed() },
+        }
+      : response;
+  const before = f.requests.length;
+  await assert.rejects(f.provider.sign(f.operation), { code: 'CSC_CERTIFICATE_PIN' });
+  assert.deepEqual(
+    f.requests.slice(before).map(({ path }) => path),
+    ['info', 'credentials/info'],
+  );
 });

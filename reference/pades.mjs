@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { ProtocolError, equal } from './core.mjs';
-import { OID } from './pki.mjs';
+import { OID, certificateValidity } from './pki.mjs';
 import { timestampRequest } from './timestamp.mjs';
 import {
   prepareAdESSignature,
@@ -8,7 +8,13 @@ import {
   inspectRFC3161Token,
   proofProtectionDeadline,
 } from './ades-cms.mjs';
-import { validateCAdESMaterial } from './cades-validation.mjs';
+import {
+  certificateStartUnproven,
+  knownOverlap,
+  signerCRLTooOld,
+  validateCAdESMaterial,
+  withFresherSignerCRL,
+} from './cades-validation.mjs';
 import { firstWithOutcome } from './verification-result.mjs';
 import { preparePAdESContainer, appendPAdESDSS, inspectPAdESContainer } from './pades-io.mjs';
 
@@ -141,20 +147,26 @@ function claimedTimeDecisions(approval, inspected, failures) {
     failures.push(result('INVALID', 'PADES_SIGNING_TIME_MISMATCH'));
 }
 function policyCheck(policy) {
+  const limit = policy.maximumRevocationFreshness;
+  check(
+    limit === undefined || (Number.isSafeInteger(limit) && limit >= 0),
+    'PADES_POLICY_REVOCATION_FRESHNESS',
+  );
+  check(
+    policy.scope == null ||
+      (Buffer.isBuffer(policy.scope.trustDomainID) &&
+        policy.scope.trustDomainID.length === 32 &&
+        typeof policy.scope.issuerID === 'string' &&
+        policy.scope.issuerID.length > 0 &&
+        policy.scope.representation === 'X509'),
+    'PADES_POLICY_SCOPE',
+  );
   check(
     Array.isArray(policy.trustedRoots) && policy.trustedRoots.length > 0,
     'PADES_TRUST_ROOTS_MISSING',
     'INDETERMINATE',
   );
-  check(
-    policy.scope &&
-      Buffer.isBuffer(policy.scope.trustDomainID) &&
-      policy.scope.trustDomainID.length === 32 &&
-      typeof policy.scope.issuerID === 'string' &&
-      policy.scope.issuerID.length > 0 &&
-      policy.scope.representation === 'X509',
-    'PADES_POLICY_SCOPE',
-  );
+  check(policy.scope != null, 'CADES_AUTHORITY_SCOPE_REQUIRED', 'INDETERMINATE');
   check(
     typeof policy.authorityResolver === 'function',
     'AUTHORITY_RESOLVER_REQUIRED',
@@ -221,6 +233,7 @@ function materialFor(
       purpose,
       stateTime,
       knowledgeTime: times.knowledgeTime,
+      ...(purpose === 'SIGNER' ? { signerProofTime: times.signerProofTime } : {}),
       ...(covered ? { evidenceTime: covered.time } : {}),
       ...(signatureEvidenceTime !== undefined ? { signatureEvidenceTime } : {}),
       otherCertificates: copy(current.certificates),
@@ -257,7 +270,11 @@ function materialFor(
         checked.usedCRLs.every((value) => includes(material.crls, value))
       )
     )
-      return result('INDETERMINATE', 'PADES_HISTORICAL_MATERIAL_NOT_COVERED');
+      return result('INDETERMINATE', 'PADES_HISTORICAL_MATERIAL_NOT_COVERED', {
+        ...(checked.signerRevocationStatus
+          ? { signerRevocationStatus: checked.signerRevocationStatus }
+          : {}),
+      });
     return checked;
   };
   let checked;
@@ -266,7 +283,8 @@ function materialFor(
   // object's bytes. An unavailable slice may be completed by a later proof.
   // Retain unsupported dependencies while still looking for an authenticated
   // known invalidity, which has stronger precedence than capability uncertainty.
-  for (const coverage of [...coverages, undefined]) {
+  const candidates = [...coverages, undefined];
+  for (const [index, coverage] of candidates.entries()) {
     const candidate = attempt(failures, () => evaluate(coverage));
     if (!candidate) continue;
     checked ??= candidate;
@@ -274,11 +292,9 @@ function materialFor(
     // revision but the proof missing after the end of a certificate, or a CRL not yet known.
     if (
       checked.overall === 'INDETERMINATE' &&
-      [
-        'CADES_ROOT_EXPIRED_NO_POE',
-        'CADES_TSA_EXPIRED_NO_POE',
-        'CADES_CRL_NOT_YET_KNOWN',
-      ].includes(candidate.reason)
+      ['CADES_ROOT_EXPIRED_NO_POE', 'CADES_TSA_EXPIRED_NO_POE', 'CADES_CRL_NOT_YET_KNOWN'].includes(
+        candidate.reason,
+      )
     )
       checked = candidate;
     if (candidate.overall === 'INVALID') {
@@ -288,10 +304,24 @@ function materialFor(
     if (candidate.overall === 'UNSUPPORTED') checked = candidate;
     if (candidate.overall === 'VALID' && checked.overall !== 'UNSUPPORTED') {
       checked = candidate;
+      for (
+        let later = index + 1;
+        later < candidates.length && signerCRLTooOld(checked, policy, times.signerProofTime);
+        later++
+      ) {
+        checked = withFresherSignerCRL(
+          checked,
+          attempt([], () => evaluate(candidates[later])),
+          policy,
+          times.signerProofTime,
+        );
+      }
       break;
     }
   }
   if (checked && checked.overall !== 'VALID') failures.push(checked);
+  if (signerCRLTooOld(checked, policy, times.signerProofTime))
+    failures.push(result('INDETERMINATE', 'CADES_REVOCATION_FRESHNESS'));
   return checked;
 }
 function materialClosure(material, embedded) {
@@ -373,7 +403,7 @@ export async function verifyPAdES(
 ) {
   const failures = [],
     materials = [];
-  let structure, linkage;
+  let structure, linkage, signerRevocationStatus;
   try {
     pdf = bytes(pdf, 'PADES_PDF_REQUIRED');
     originalPDF =
@@ -426,7 +456,7 @@ export async function verifyPAdES(
           );
           check(policy.timestampPolicies.includes(item.info.policy), 'PADES_TIMESTAMP_POLICY');
           check(
-            item.info.poeUpperBound <= knowledgeTime,
+            !instant(item.info.poeUpperBound) || item.info.poeUpperBound <= knowledgeTime,
             'PADES_TIMESTAMP_NOT_YET_KNOWN',
             'INDETERMINATE',
           );
@@ -480,8 +510,7 @@ export async function verifyPAdES(
       .filter((entry) => entry.kind === 'TIMESTAMP')
       .sort((a, b) => a.revisionIndex - b.revisionIndex);
     for (let index = 0; index < timestamps.length; index++) {
-      const item = timestamps[index],
-        previous = timestamps[index - 1];
+      const item = timestamps[index];
       attempt(failures, () =>
         check(
           item.revisionIndex > approval.revisionIndex &&
@@ -489,13 +518,9 @@ export async function verifyPAdES(
           'PADES_TIMESTAMP_COVERAGE',
         ),
       );
-      if (previous?.info && item.info)
-        attempt(failures, () =>
-          check(
-            previous.info.poeUpperBound <= item.info.poeLowerBound,
-            'PADES_TIMESTAMP_TIME_ORDER',
-          ),
-        );
+      attempt(failures, () =>
+        check(!knownOverlap(item, timestamps.slice(index + 1)), 'PADES_TIMESTAMP_TIME_ORDER'),
+      );
     }
     // A timestamp never authenticates its own TSU material. Establish current
     // trust for the newest proof, then follow byte-exact later coverage backwards.
@@ -548,8 +573,7 @@ export async function verifyPAdES(
       }
       item.authenticated =
         !!item.info && item.material?.overall === 'VALID' && outcome(local).overall === 'VALID';
-      item.sound =
-        !!item.info && !!item.signature && outcome(item.failures).overall === 'VALID';
+      item.sound = !!item.info && !!item.signature && outcome(item.failures).overall === 'VALID';
       item.failures = local;
       // All material/protection failures participate in the final aggregate.
       for (const decision of local) if (!failures.includes(decision)) failures.push(decision);
@@ -557,11 +581,15 @@ export async function verifyPAdES(
     const trusted = timestamps.find(
       (item) => item.authenticated && item.info.poeUpperBound <= validationTime,
     );
+    times.signerProofTime = timestamps.reduce(
+      (earliest, item) =>
+        covers(item, approval) ? Math.min(earliest, item.info.poeUpperBound) : earliest,
+      knowledgeTime,
+    );
     // As in CAdES, a sound timestamp whose TSA is not trusted now is no proof, and its own failure
     // excludes VALID. Its time only keeps the present from turning a later event into INVALID.
     const candidate =
-      trusted ??
-      timestamps.find((item) => item.sound && item.info.poeUpperBound <= validationTime);
+      trusted ?? timestamps.find((item) => item.sound && item.info.poeUpperBound <= validationTime);
     const stateTime = candidate?.info.poeUpperBound ?? validationTime;
     const signerCoverage = trusted
       ? timestamps
@@ -582,6 +610,7 @@ export async function verifyPAdES(
       signerCoverage,
       !candidate,
     );
+    signerRevocationStatus = signerMaterial?.signerRevocationStatus;
     materials.push(signerMaterial);
     // Without a POE the caller's validationTime is not evidence that the signature
     // predates a revocation already known at knowledgeTime (EN 319 102-1 REVOKED_NO_POE).
@@ -593,7 +622,16 @@ export async function verifyPAdES(
       (signerMaterial?.overall === 'VALID' || heldReleased) &&
       validationTime < knowledgeTime
     ) {
-      const known = materialFor(approval.signature, 'SIGNER', knowledgeTime, current, policy, times, [], []);
+      const known = materialFor(
+        approval.signature,
+        'SIGNER',
+        knowledgeTime,
+        current,
+        policy,
+        times,
+        [],
+        [],
+      );
       const knownReasons = [known?.reason, ...(known?.checks ?? []).map((item) => item.reason)];
       if (knownReasons.includes('CADES_CERTIFICATE_REVOKED'))
         failures.push(result('INDETERMINATE', 'PADES_SIGNER_REVOKED_NO_POE'));
@@ -621,6 +659,27 @@ export async function verifyPAdES(
             includes(approval.parsed.certificates, value),
           ),
           'PADES_BASELINE_CERTIFICATE_MISSING',
+          'INDETERMINATE',
+        ),
+      );
+    const signatureTimes = timestamps.map(({ info }) => info).filter(Boolean);
+    // As in CAdES, no other timestamp hides one that ends before the signer certificate starts.
+    if (approval.signature?.certificate)
+      attempt(failures, () => {
+        const { notBefore } = certificateValidity(approval.signature.certificate);
+        check(
+          !timestamps.some(
+            ({ sound, info }) =>
+              sound && instant(info.poeUpperBound) && info.poeUpperBound < notBefore,
+          ),
+          'CADES_CERTIFICATE_TIME',
+        );
+      });
+    if (approval.signature?.certificate)
+      attempt(failures, () =>
+        check(
+          !certificateStartUnproven(approval.signature.certificate, signatureTimes),
+          'CADES_CERTIFICATE_START_UNPROVEN',
           'INDETERMINATE',
         ),
       );
@@ -664,6 +723,7 @@ export async function verifyPAdES(
       ...(verifiedLevel ? { verifiedLevel } : {}),
       ...(linkage ? { originalPDFLinkage: linkage } : {}),
       ...(trusted ? { stateTime, poeUpperBound: stateTime } : {}),
+      ...(signerRevocationStatus ? { signerRevocationStatus } : {}),
       ...(latest?.authenticated ? { preservationTime: latest.info.poeUpperBound } : {}),
       modificationPolicy: copy(structure.modificationPolicy),
       failures: Object.freeze(failures.map((item) => result(item.overall, item.reason))),
@@ -673,6 +733,7 @@ export async function verifyPAdES(
     const final = outcome(failures);
     return result(final.overall, final.reason, {
       requestedLevel: minimumLevel,
+      ...(signerRevocationStatus ? { signerRevocationStatus } : {}),
       failures: Object.freeze(failures.map((item) => result(item.overall, item.reason))),
     });
   }
@@ -750,7 +811,8 @@ export async function preparePAdESAugmentation(
         knowledgeTime,
         policy: currentPolicy,
       });
-      if (checked.overall !== 'VALID') throw failure(checked.overall, checked.reason);
+      if (checked.overall !== 'VALID')
+        throw Object.assign(failure(checked.overall, checked.reason), { verification: checked });
       return Buffer.from(output);
     },
   });

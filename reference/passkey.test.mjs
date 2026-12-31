@@ -590,6 +590,55 @@ test('durable execution rejects duplicate dispatch, reconciles a response once, 
         status.number + 1n,
       );
       const stored = journal.get('passkey-crl', c.b64u(c.H('PasskeyCRLIssuer', issuer))).value;
+      // An empty reason is refused also when the list has a reason for the serial already.
+      assert.throws(
+        () =>
+          publishPasskeyCRL({
+            registry,
+            issuer,
+            privateKey: ca.privateKey,
+            existingEntries: [{ serial, reason: null, revokedAt: c.now() }],
+          }),
+        { code: 'CRL_ENTRY' },
+      );
+      assert.throws(
+        () =>
+          publishPasskeyCRL({
+            registry,
+            issuer,
+            privateKey: ca.privateKey,
+            existingEntries: [{ serial, reason: 7, revokedAt: c.now() }],
+          }),
+        { code: 'CRL_ENTRY' },
+      );
+      assert.deepEqual(
+        journal.get('passkey-crl', c.b64u(c.H('PasskeyCRLIssuer', issuer))).value,
+        stored,
+      );
+      const authorityKeyIdentifier = Buffer.from('custom identifier');
+      const identified = publishPasskeyCRL({
+        registry,
+        issuer,
+        privateKey: ca.privateKey,
+        authorityKeyIdentifier,
+        existingEntries: [],
+      });
+      assert(identified.includes(c.seq(c.der(0x80, authorityKeyIdentifier))));
+      // A later reason fills in a missing one, but a hold does not replace a revocation.
+      for (const [reason, kept] of [[undefined, undefined], [6, undefined], [0, 0], [1, 0]]) {
+        publishPasskeyCRL({
+          registry,
+          issuer,
+          privateKey: ca.privateKey,
+          existingEntries: [{ serial: 997, reason, revokedAt: c.now() - 1 }],
+        });
+        assert.equal(
+          journal
+            .get('passkey-crl', c.b64u(c.H('PasskeyCRLIssuer', issuer)))
+            .value.entries.find((e) => e.serial === '997').reason,
+          kept,
+        );
+      }
       assert.equal(stored.entries.find((e) => e.serial === String(serial)).reason, 1);
       assert(stored.entries.find((e) => e.serial === String(serial)).revokedAt <= c.now());
       assert.equal(

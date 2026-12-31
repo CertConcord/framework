@@ -8,8 +8,8 @@ import {
   issueMdocCertificate,
   MDOC_SIGNING_PQ_CERTIFICATE_PROFILE,
 } from './mdoc-pki.mjs';
-import { MDOC_CONFIG, annexCPresent } from './mdoc.mjs';
-import { dpopProof, publicJWK, signJWS, thumbprint } from './jose.mjs';
+import { MDOC_CONFIG, annexCPresent, issueMdoc } from './mdoc.mjs';
+import { decodeJWS, dpopProof, issueSDJWT, publicJWK, signJWS, thumbprint } from './jose.mjs';
 import { createCSR, verifyCSR } from './enrollment.mjs';
 import { assessKeyAttestation } from './key-attestation.mjs';
 import { CredentialLog } from './credential-log.mjs';
@@ -21,6 +21,7 @@ import {
   walletMdocPresentation,
   walletPresentation,
   CONFIG_ID,
+  VC_TYPE,
 } from './openid.mjs';
 import { AnnexCVerifier } from './annex-verifier.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
@@ -502,4 +503,38 @@ export async function receiveWithWallet(configurationID, prepare = () => {}) {
     await new Promise((resolve) => server.close(resolve));
     f.journal.close();
   }
+}
+
+export function uncheckedCredentialStatus({ issuer }, change) {
+  issuer.mintCredential = ({ offer, holderJWK, status, configurationID }) => {
+    if (configurationID === MDOC_CONFIG)
+      return {
+        credential: c.b64u(
+          issueMdoc({
+            claims: { ...offer.claims, issuer: issuer.issuer, status: change(status) },
+            holderJWK,
+            privateKey: issuer.privateKey,
+            certificate: issuer.certificate,
+            docType: issuer.mdocDocType,
+            namespace: issuer.mdocNamespace,
+          }),
+        ),
+      };
+    const issued = issueSDJWT(
+      {
+        claims: offer.claims,
+        issuer: issuer.issuer,
+        holderJWK,
+        status,
+        vct: VC_TYPE,
+      },
+      issuer.privateKey,
+      { x5c: [issuer.certificate.toString('base64')] },
+    );
+    const [jwt, ...disclosures] = issued.credential.split('~'),
+      { header, payload } = decodeJWS(jwt),
+      claims = JSON.parse(payload);
+    claims.status = change(status);
+    return { credential: [signJWS(claims, issuer.privateKey, header), ...disclosures].join('~') };
+  };
 }

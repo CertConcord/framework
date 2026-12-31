@@ -571,6 +571,77 @@ test('a CRL outside the selected profile gives the same result inside and outsid
   }
 });
 
+test('a CRL with a long algorithm identifier is judged without its decimal text', (t) => {
+  const f = fixture();
+  t.after(() => f.close());
+  const made = [],
+    { toString } = BigInt.prototype,
+    named = `2.25.0x1${'0'.repeat(400)}`,
+    evaluate = (crls) =>
+      summary(
+        validateCAdESMaterial({
+          certificate: f.signer.der,
+          certificates: f.material().certificates,
+          crls,
+          purpose: 'SIGNER',
+          stateTime: at,
+          knowledgeTime: at,
+          policy: f.policy({ currentMaterial: undefined }),
+        }),
+      ),
+    crl = otherAlgorithm(f, revoking(f, 'signer', f.root), named);
+  t.mock.method(BigInt.prototype, 'toString', function (radix = 10) {
+    made.push([radix, BigInt(this)]);
+    return toString.call(this, radix);
+  });
+  assert.equal(
+    evaluate([f.material().crls[0], crl]),
+    'UNSUPPORTED/CADES_CRL_ALGORITHM_UNSUPPORTED',
+  );
+  assert(made.some(([radix, value]) => radix === 16 && value === 2n ** 1600n));
+  assert(made.every(([radix, value]) => radix === 16 || value < 2n ** 256n));
+});
+
+test('a root or a CRL whose name cannot be compared gives no positive result', (t) => {
+  const pairs = (count) => ['\u0344'.repeat(count), '\u0308\u0301'.repeat(count)];
+  for (const [count, accepted] of [
+    [15, true],
+    [16, false],
+  ])
+    for (const [own, other] of [pairs(count), pairs(count).reverse()]) {
+      const f = fixture({ rootName: 'Root a' + own });
+      t.after(() => f.close());
+      const [attribute] = c.parseDER(f.root.cert.subject).children[0].children,
+        spelled = c.seq(
+          c.set(c.seq(attribute.children[0].raw, c.der(0x0c, Buffer.from('Root a' + other)))),
+        ),
+        issuer = { ...f.root, cert: { ...f.root.cert, subject: spelled } },
+        good = f.crl(),
+        evaluate = (...crls) =>
+          validateCAdESMaterial({
+            certificate: f.signer.der,
+            certificates: f.material().certificates,
+            crls,
+            purpose: 'SIGNER',
+            stateTime: at,
+            knowledgeTime: at,
+            policy: f.policy({ currentMaterial: undefined }),
+          });
+      assert.equal(evaluate(good).overall === 'VALID', accepted);
+      assert.equal(evaluate(good, f.crl({ issuer, number: 2 })).overall === 'VALID', accepted);
+      for (const same of [f.root, issuer])
+        for (const order of [
+          [0, 1],
+          [1, 0],
+        ]) {
+          const crls = [good, revoking(f, 'signer', same)],
+            result = evaluate(...order.map((index) => crls[index]));
+          assert.equal(result.overall, 'INVALID');
+          if (accepted) assert.equal(result.reason, 'CADES_CERTIFICATE_REVOKED');
+        }
+    }
+});
+
 test('a CRL under another algorithm hides no revocation that a CRL under the selected one shows', (t) => {
   const f = fixture();
   t.after(() => f.close());
@@ -694,6 +765,7 @@ test('a timestamp on its own: CRLs under an equivalent name count, the token hel
       [g.tsa.cert.serial.toString(), { status: 'REVOKED', revokedAt: epoch, reason: 1 }],
     ]),
     thisUpdate: epoch,
+    clock: { read: () => ({ genTime: epoch }) },
   });
   assert.equal(
     verifyOCSP(response, { request, issuerPublicKey: g.root.publicKey, at }).status,

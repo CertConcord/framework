@@ -49,10 +49,10 @@ async function laboratory() {
     try {
       if (req.method === 'GET' && req.url === '/directory')
         return sendJSON(res, 200, service.directory());
-      if (req.method === 'HEAD' && req.url === '/new-nonce') {
-        res.writeHead(200, { 'replay-nonce': service.nonce() });
-        return res.end();
-      }
+      if (['GET', 'HEAD'].includes(req.method) && req.url === '/new-nonce')
+        return sendJSON(res, req.method === 'GET' ? 204 : 200, undefined, {
+          'replay-nonce': service.nonce(),
+        });
       const r = await service.handle(req.url, parseJSON((await readBody(req)).toString('utf8')));
       if (r.body) {
         res.writeHead(r.status, r.headers);

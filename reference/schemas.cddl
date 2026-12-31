@@ -157,7 +157,7 @@ note-signer-fields = (name: tstr, publicKeyDER: bstr, scheme: note-scheme)
 credential-log-trust = {
   log: {note-signer-fields},
   members: [+ {note-signer-fields, operatorID: tstr}],
-  threshold: uint
+  threshold: uint, ? countMlDsa44: bool
 }
 ; 1 <= threshold <= number of members.
 evidence-leaf = {
@@ -197,8 +197,13 @@ authority-scope = {
 authority-status = {
   authorityID: hash64, trustDomainID: id32, scope: "AUTHORITY",
   status: "GOOD" / "REVOKED" / "UNKNOWN", publishedAt: time, nextUpdate: time,
-  ? effectiveTime: time, ? compromiseStart: time, ? critical: [* tstr]
+  ? effectiveTime: time, ? compromiseStart: time, ? reason: authority-revocation-reason,
+  ? critical: [* tstr]
 }
+; Only with REVOKED. The RFC 5280 section 5.3.1 names without certificateHold and removeFromCRL.
+authority-revocation-reason = "unspecified" / "keyCompromise" / "cACompromise" /
+  "affiliationChanged" / "superseded" / "cessationOfOperation" / "privilegeWithdrawn" /
+  "aACompromise"
 authority-appointment-fields = (
   mode: "CERTIFICATE" / "RAW_KEY", ? certificate: bstr, ? publicKeyDER: bstr,
   knownAt: time, validFrom: time, validUntil: time, ? algorithmValidUntil: time,

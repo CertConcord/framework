@@ -6,7 +6,8 @@ import { issueSDJWT, verifySDJWT, signJWS, publicJWK } from './jose.mjs';
 import { VC_TYPE } from './openid.mjs';
 
 // OpenID4VP 1.0 B.3.3.1: a KB-JWT may omit transaction_data_hashes_alg, which then means
-// sha-256. When the request lists algorithms, the hash function must be one of them.
+// sha-256, only when the request lists no algorithms. When it does, the hash function must be one of
+// them and the KB-JWT must name it.
 const issuerKey = c.generate('ml-dsa-65'),
   holder = c.generate('ml-dsa-65'),
   issuer = 'https://issuer.example.invalid',
@@ -80,13 +81,13 @@ const cases = [
     'request lists sha-256, alg omitted',
     ['sha-256'],
     (d) => ({ transaction_data_hashes: sha256Hashes(d) }),
-    'ACCEPTED',
+    'SD_TRANSACTION_BINDING',
   ],
   [
     'request lists sha-384 and sha-256, alg omitted',
     ['sha-384', 'sha-256'],
     (d) => ({ transaction_data_hashes: sha256Hashes(d) }),
-    'ACCEPTED',
+    'SD_TRANSACTION_BINDING',
   ],
   [
     'request lists only sha-384, alg omitted',
@@ -134,3 +135,27 @@ for (const [name, list, tx, expected] of cases)
     console.log('kb-jwt-alg ' + JSON.stringify({ name, expected, actual }));
     assert.equal(actual, expected);
   });
+
+test('one transaction data object that lists algorithms requires the KB-JWT to name one', () => {
+  const omitted = (d) => ({ transaction_data_hashes: sha256Hashes(d) }),
+    named = (d) => ({ transaction_data_hashes_alg: 'sha-256', ...omitted(d) });
+  for (const lists of [
+    [undefined, ['sha-256']],
+    [['sha-256'], undefined],
+  ]) {
+    assert.equal(present(lists.map(transaction), omitted), 'SD_TRANSACTION_BINDING');
+    assert.equal(present(lists.map(transaction), named), 'ACCEPTED');
+  }
+  assert.equal(present([undefined, undefined].map(transaction), omitted), 'ACCEPTED');
+});
+
+test('the transaction algorithms of a request are a non-empty array of strings', () => {
+  const response = (d) => ({
+    transaction_data_hashes_alg: 'sha-256', transaction_data_hashes: sha256Hashes(d),
+  });
+  assert.equal(present([transaction(['sha-256'])], response), 'ACCEPTED');
+  for (const list of [[], ['sha-256', 1], { 0: 'sha-256', length: 1 }])
+    assert.equal(present([transaction(list)], response), 'SD_TRANSACTION_BINDING');
+  assert.equal(present([transaction(['sha-256', 1])],
+    (d) => ({ ...response(d), nonce: 'wrong-nonce' })), 'SD_KEY_BINDING');
+});

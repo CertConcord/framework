@@ -1,11 +1,11 @@
 import {createHash} from 'node:crypto';
-import {DerError, children, expect, node, one, raw} from './der.mjs';
+import {DerError, byteKeys, children, expect, hasRepeat, node, one, raw} from './der.mjs';
 import {MTC_ISSUANCE_OPEN} from './raw-mtc-issuance.mjs';
 import {RESPONDER_KEY_CERTIFICATE_UNDECIDED} from './raw-status.mjs';
 import {STATUS_AFTER_EXPIRY, assertStatusCovered, assessCadesForPdf, assertEvaluationTime, assessLongTermValues} from './cades-mtc.mjs';
 import {captureMtcSignerRelative} from './raw-mtc-relative.mjs';
 import {assertSignerCovered, assertTimestampDelay, certificate, classicalEntry} from './cert-der.mjs';
-import {assertTsaCertificatesCovered, chainTsaStatus, heldArchiveOutcome} from './archive-tsa-status.mjs';
+import {assertTsaCertificatesCovered, chainTsaStatus, heldArchiveOutcome, heldSignerOutcome} from './archive-tsa-status.mjs';
 import {archiveAuthorities, assessRawTimestampTokenHeld, selectTimestampAuthority, tokenImprintAlgorithm} from './raw-timestamp.mjs';
 
 const fail = code => { throw new DerError(code); };
@@ -52,7 +52,7 @@ class Reader {
     const token = this.word();
     if (token === 'true' || token === 'false') return {bool: token === 'true'};
     if (token === 'null') return {null: true};
-    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(token)) fail('PADES_SYNTAX');
+    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(token)) fail('PADES_SYNTAX');
     if (/^\d+$/.test(token)) {
       const save = this.at;
       const gen = this.word();
@@ -188,11 +188,19 @@ function revisions(bytes) {
   let start = 0;
   for (const section of sections) {
     if (section.offset < start || section.end <= section.offset) fail('PADES_XREF');
-    const objects = new Map();
-    for (const [number, at] of section.entries) {
-      if (at < start || at >= section.offset) fail('PADES_XREF');
-      objects.set(number, indirect(bytes, at, number));
+    // The objects are read in the order of their offsets, one that several entries name once, and none reaches over the
+    // next one or into the cross-reference section of its revision.
+    const objects = new Map(), read = new Map();
+    let end = start;
+    for (const [number, at] of [...section.entries].sort((a, b) => a[1] - b[1])) {
+      if (read.get(at)?.number === number) continue;
+      if (at < end || at >= section.offset) fail('PADES_XREF');
+      const object = indirect(bytes, at, number);
+      end = object.end;
+      if (end > section.offset) fail('PADES_XREF');
+      read.set(at, {number, object});
     }
+    for (const [number, at] of section.entries) objects.set(number, read.get(at).object);
     // A later revision is exactly its listed objects in offset order, separated
     // by whitespace only, up to its cross-reference section.
     if (list.length) {
@@ -394,7 +402,7 @@ function pdfDateSeconds(m) {
 // (profile section P1.2.19).
 function assessPadesMtcSignature_unchecked(input) {
   const held = {form: null};
-  return heldArchiveOutcome(padesSignature(input, held), held.form);
+  return heldArchiveOutcome(heldSignerOutcome(padesSignature(input, held), held.signer), held.form);
 }
 
 function padesSignature({pdfBytes, certificateDer, mtcPolicy, relative, timestamp, lt, archive,
@@ -433,15 +441,15 @@ function padesSignature({pdfBytes, certificateDer, mtcPolicy, relative, timestam
       if (!dss) fail('PADES_DSS_MISSING');
       // Every DSS certificate appears once. (A status record may repeat, as in an
       // update that appends the same response again.)
-      if (dss.certificates.some((b, i) => dss.certificates.findIndex(c => c.equals(b)) !== i)) fail('PADES_DSS');
+      if (hasRepeat(dss.certificates)) fail('PADES_DSS');
       // With document timestamps, the section 6.2 certificate set is the DSS at the
       // first one; a status record added later is checked when the MTC CA issued it.
       const base = atFirst ?? dss;
       const records = d => [...d.crls.map(bytes => ({kind: 'CRL', bytes})), ...d.ocsps.map(bytes => ({kind: 'OCSP', bytes}))];
-      const initial = records(base);
+      const key = byteKeys(), initial = records(base), initialBytes = new Set(initial.map(i => key(i.bytes)));
       longTerm = assessLongTermValues({carried: base.certificates, records: initial,
-        laterRecords: records(dss).filter(r => !initial.some(i => i.bytes.equals(r.bytes))),
-        lt, timestamp, certificateDer, stamp: cades.timestamp});
+        laterRecords: records(dss).filter(r => !initialBytes.has(key(r.bytes))),
+        lt, timestamp, certificateDer, stamp: cades.timestamp}, held);
     } else if (dss) fail('PADES_DSS_UNADMITTED');
     // Each document timestamp covers the earlier revisions, so its upper bound must not precede the
     // previous timestamp's lower bound.
@@ -472,7 +480,7 @@ function padesSignature({pdfBytes, certificateDer, mtcPolicy, relative, timestam
     if (archive !== undefined && !documentTimestamps.length) fail('PADES_DOC_TIMESTAMP_MISSING');
     // TSA revocation evidence among the DSS CRLs and OCSP responses, used only negatively and for its time;
     // the signature timestamp heads the chain.
-    const tsaCheck = documentTimestamps.length ? chainTsaStatus({stamps: timing, admitted, crls: dss.crls, ocsps: dss.ocsps,
+    const tsaCheck = documentTimestamps.length ? chainTsaStatus({evaluatedAt: lt.evaluatedAt, stamps: timing, admitted, crls: dss.crls, ocsps: dss.ocsps,
       signature: {...timestamp, lowerMicros: BigInt(cades.timestamp.genTimeMicros) - BigInt(cades.timestamp.accuracyMicros),
         upperMicros: BigInt(cades.timestamp.claimedUpperBoundMicros)}}) : null;
     if (tsaCheck?.failure?.decision === 'REJECTED') fail(tsaCheck.failure.code);
@@ -518,8 +526,8 @@ const OPEN_CODES = [...MTC_ISSUANCE_OPEN, RESPONDER_KEY_CERTIFICATE_UNDECIDED, '
 export const padesDecisionOf = code => code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : OPEN_CODES.includes(code) ? 'INDETERMINATE' : 'REJECTED';
 
 // The PAdES entry before its held outcome (profile section P1.2.19), for tests of the steps: a held document timestamp TSA form
-// fault is in held.form, and the result is the one the entry would give without that report. Its result is not a conclusion; no
-// module imports it.
+// fault is in held.form and a held name constraints fault of the signer in held.signer, and the result is the one the entry would
+// give without that report. Its result is not a conclusion; no module imports it.
 export function assessPadesMtcSignatureHeld(input, held) {
   if (!held || typeof held !== 'object') throw new TypeError('assessPadesMtcSignatureHeld needs a held object');
   return classicalEntry('PADES', input?.lt?.evaluatedAt, input, () => padesSignature(input, held));

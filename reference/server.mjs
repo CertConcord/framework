@@ -1,7 +1,9 @@
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 import { runFoundationDemo } from './foundation-demo.mjs';
 import { sendJSON, readBody } from './transport.mjs';
+import { DEMONSTRATION_TIME, useDemonstrationClock } from './demonstration-clock.mjs';
 
 const port = Number(process.env.PORT ?? 8787),
   token = randomBytes(32).toString('base64url');
@@ -9,7 +11,7 @@ let running = false;
 if (!Number.isInteger(port) || port < 1024 || port > 65535)
   throw Error('PORT must be an integer from 1024 through 65535');
 const origin = 'http://127.0.0.1:' + port;
-const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CertConcord Document Signing Example</title><link rel="stylesheet" href="/style.css"><main><p>CertConcord · Document Trust Infrastructure 1.0</p><h1>Credential issuance and document signing</h1><p>Follow a sample identity through verification, signing-credential issuance, wallet presentation and approval of a document signature.</p><ol><li>Verify a sample identity credential and obtain registration-authority approval</li><li>Issue a personal signer mdoc and deliver it through OpenID4VCI</li><li>Present the credential through OpenID4VP for the requested document</li><li>Authorize the operation and create an ML-DSA document signature</li><li>Verify the signature, credential and evidence package</li></ol><button id="run">Run example</button><pre id="result" aria-live="polite">Ready.</pre><p>Each run generates its own sample identity, document and software keys. The result lists the signing mode and verification assertions.</p></main><script src="/client.js"></script></html>`;
+const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CertConcord Document Signing Example</title><link rel="stylesheet" href="/style.css"><main><p>CertConcord · Document Trust Infrastructure 1.0</p><h1>Credential issuance and document signing</h1><p>Follow a sample identity through verification, signing-credential issuance, wallet presentation and approval of a document signature.</p><ol><li>Verify a sample identity credential and obtain registration-authority approval</li><li>Issue a personal signer mdoc and deliver it through OpenID4VCI</li><li>Present the credential through OpenID4VP for the requested document</li><li>Authorize the operation and create an ML-DSA document signature</li><li>Verify the signature, credential and evidence package</li></ol><button id="run">Run example</button><pre id="result" aria-live="polite">Ready.</pre><p>Each run uses a fixed demonstration time and generates its own sample identity, document and software keys. The result lists the signing mode and verification assertions.</p></main><script src="/client.js"></script></html>`;
 const server = createServer(async (req, res) => {
   if (req.headers.host !== new URL(origin).host) {
     res.writeHead(400);
@@ -45,7 +47,7 @@ const server = createServer(async (req, res) => {
     try {
       await readBody(req, { maxBytes: 0 });
       const r = await runFoundationDemo();
-      return sendJSON(res, 200, r.summary);
+      return sendJSON(res, 200, { demonstrationTime: DEMONSTRATION_TIME, ...r.summary });
     } catch (e) {
       return sendJSON(res, 500, { error: e.code ?? 'EXCHANGE_FAILED' });
     } finally {
@@ -54,4 +56,9 @@ const server = createServer(async (req, res) => {
   }
   sendJSON(res, 404, { error: 'not_found' });
 });
-server.listen(port, '127.0.0.1', () => console.log('CertConcord document signing example: ' + origin));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  useDemonstrationClock();
+  server.listen(port, '127.0.0.1', () =>
+    console.log('CertConcord document signing example at a fixed demonstration time: ' + origin),
+  );
+}

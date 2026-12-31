@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { listenLoopback } from './example-network.mjs';
-import { X509Certificate } from 'node:crypto';
+import { X509Certificate, generateKeyPairSync } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { useDemonstrationClock } from './demonstration-clock.mjs';
 import * as c from './core.mjs';
@@ -79,6 +79,10 @@ export async function runFoundationDemo({
   // Credential-log mirror cosignature schemes: CERTCONCORD-MLDSA87-SUBTREE-v1 or, for tests of
   // classical mirrors, ed25519-cosign.
   mirrorSchemes = Array(3).fill('CERTCONCORD-MLDSA87-SUBTREE-v1'),
+  // Whether the credential-log trust of issuer and verifier counts mldsa44-cosign mirrors.
+  countMlDsa44,
+  // Replaces the decision on one authority: called with the query and the decision of the example.
+  authorityDecision = (query, decision) => decision,
   // Only the test-fixture exception covers these paths: tests name it to build historical v2
   // and classical-mirror material for the retained verification.
   classicalException,
@@ -158,12 +162,14 @@ export async function runFoundationDemo({
     members = mirrorJournals.map((_, i) => ({
       ...(mirrorSchemes[i] === 'ed25519-cosign'
         ? c.generate('ed25519', { classicalException })
-        : c.generate('ml-dsa-87')),
+        : mirrorSchemes[i] === 'mldsa44-cosign'
+          ? generateKeyPairSync('ml-dsa-44')
+          : c.generate('ml-dsa-87')),
       name: 'synthetic-mirror-' + i,
       operatorID: 'synthetic-operator-' + i,
       scheme: mirrorSchemes[i],
     })),
-    credentialLogTrust = { log, members, threshold: 2 },
+    credentialLogTrust = { log, members, threshold: 2, countMlDsa44 },
     credentialLog = new CredentialLog({
       journal: logJournal,
       log,
@@ -408,11 +414,15 @@ export async function runFoundationDemo({
           ? [{ certificate: timestamp.trust.certificate, roles: ['TIMESTAMP_AUTHORITY'] }]
           : []),
       ],
-    authorityResolver = exampleAuthorityResolver({ trustDomainID, authorities });
+    exampleResolver = exampleAuthorityResolver({ trustDomainID, authorities }),
+    authorityResolver = (query) => authorityDecision(query, exampleResolver(query));
   try {
     const crl = issueCRL({
         issuer: p.parseCertificate(root).subject,
         privateKey: rootKey.privateKey,
+        authorityKeyIdentifier: c.parseDER(
+          p.parseCertificate(root).extensions.get('2.5.29.14').value,
+        ).value,
         number: 1,
       }),
       identityRegistry = new Map([

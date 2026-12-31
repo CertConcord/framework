@@ -629,6 +629,10 @@
    "presented-pq-wrong-anchor / presentation"
   ]
  },
+ "pqc-presented-grant": {
+  "judged": 8,
+  "outside": []
+ },
  "pqc-refused-credentials": {
   "judged": 49,
   "outside": [
@@ -687,17 +691,9 @@
   ]
  },
  "pqc-certificate-keys": {
-  "judged": 30,
+  "judged": 38,
   "outside": [
-   "pqc-certificate-key-issuer-ml-dsa-65-short / issuer",
-   "pqc-certificate-key-issuer-p256-off-curve / issuer",
-   "pqc-certificate-key-issuer-ec-no-curve / issuer",
-   "pqc-certificate-key-issuer-ml-dsa-87-short / issuer",
-   "pqc-certificate-key-issuer-ml-dsa-65-long-length / issuer",
-   "pqc-certificate-key-issuer-p256-long-length / issuer",
    "pqc-certificate-key-issuer-unknown-expired / issuer",
-   "pqc-certificate-key-issuer-unknown-long-length / issuer",
-   "pqc-certificate-key-issuer-unknown-info-length / issuer",
    "pqc-certificate-key-intermediate-unknown / credential",
    "pqc-certificate-key-intermediate-ml-dsa-44 / credential",
    "pqc-certificate-key-intermediate-slh-dsa / credential",

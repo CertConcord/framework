@@ -668,6 +668,8 @@ export async function runDemo({
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv.includes('--annex-c'))
+    throw Error('--annex-c requires runDemo with HUMAN_MDOC activation');
   // The ES256 WebAuthn activation is retained evidence without post-quantum cover.
   useDemonstrationClock();
   const r = await runDemo({
@@ -676,7 +678,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     trustedTime: process.argv.includes('--trusted-time'),
     // HUMAN_WEBAUTHN is the activation whose retained body is verified; `--passkey` names it.
     activationMode: 'HUMAN_WEBAUTHN',
-    presentationTransport: process.argv.includes('--annex-c') ? 'annex-c' : 'openid4vp',
     grantType: process.argv.includes('--authorization-code')
       ? 'authorization-code'
       : 'pre-authorized',

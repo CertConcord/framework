@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, sign, verify } from 'node:crypto';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
+import { ALGORITHM_PROTECTION, LEGACY_ALGORITHM_PROTECTION } from './cms-signer-attributes.mjs';
 
 const SHA3_512 = '2.16.840.1.101.3.4.2.10',
   NULL = Buffer.from('0500', 'hex'),
@@ -131,10 +132,18 @@ export function resignCMS(cms, { kind, certificate, privateKey, publicKey, conte
       [p.OID.messageDigest]: c.octet(createHash(kind.digest).update(content).digest()),
     },
     attributes = c.set(
-      ...c.parseDER(signer[3]).children.map((node) => {
-        const id = c.oidText(node.children[0]);
-        return values[id] ? p.attribute(id, values[id]) : node.raw;
-      }),
+      ...c
+        .parseDER(signer[3])
+        .children.filter(
+          (node) =>
+            ![ALGORITHM_PROTECTION, LEGACY_ALGORITHM_PROTECTION].includes(
+              c.oidText(node.children[0]),
+            ),
+        )
+        .map((node) => {
+          const id = c.oidText(node.children[0]);
+          return values[id] ? p.attribute(id, values[id]) : node.raw;
+        }),
     ),
     signature = sign(kind.hash, attributes, privateKey);
   if (wrong) signature[signature.length - 1] ^= 1;

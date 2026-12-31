@@ -1,7 +1,7 @@
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { X509Certificate } from 'node:crypto';
+import * as crypto from 'node:crypto';
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,7 +12,7 @@ import { CSC_REMOTE_SIGNING, OPENID_TRANSPORT } from './classical-exceptions.mjs
 import { b64u, generate, now, sha256 } from './core.mjs';
 import { byteDigest, openRegister } from './governance/registry.mjs';
 import { requestParameters } from './http.mjs';
-import { decodeJSON } from './json.mjs';
+import { decodeJSON, parseJSON } from './json.mjs';
 import {
   decodeJWS,
   decryptJWE,
@@ -547,7 +547,7 @@ const metadata = JSON.parse(
       dpopKey: holder.privateKey,
       holderPublicKey: holder.publicKey,
       issuerCertificate: certificate(envelope.pinnedLeaf),
-      issuerRoots: [new X509Certificate(certificate(envelope.trustedRoot))],
+      issuerRoots: [new crypto.X509Certificate(certificate(envelope.trustedRoot))],
     });
 reader(
   'issuer metadata envelope',
@@ -738,4 +738,206 @@ test('JSON encoding: the contribution check reads GitHub answers and a proposed 
     assert.notEqual(run.status, 0);
     assert.match(run.stderr, new RegExp('Error: ' + message));
   }
+});
+
+test('an integer that binary64 does not have is refused', () => {
+  const max = (2n ** 1024n - 2n ** 971n).toString();
+  for (const text of [
+    '0',
+    '-0',
+    '9007199254740991',
+    '9007199254740992',
+    '-9007199254740992',
+    '9007199254740994',
+    '1' + '0'.repeat(22),
+    max,
+    // The text that JSON.stringify writes for a number of binary64.
+    ...[2 ** 60, 2 ** 63, 2 ** 64, -(2 ** 64), 2 ** 69].map((value) => JSON.stringify(value)),
+  ])
+    assert.equal(parseJSON(text), Number(text), text.slice(0, 30));
+  for (const text of [
+    '9007199254740993',
+    '-9007199254740993',
+    '18446744073709552001',
+    '18446744073709551000',
+    '1' + '0'.repeat(23),
+    max.slice(0, -1) + '9',
+    '1' + '0'.repeat(400),
+  ])
+    for (const place of [text, `[${text}]`, `{"a":${text}}`])
+      assert.throws(() => parseJSON(place), { message: 'JSON_NUMBER' }, place.slice(0, 30));
+  // The nearest value stands for a fraction and for a number with an exponent.
+  assert.equal(parseJSON('0.1'), 0.1);
+  assert.equal(parseJSON('9007199254740993.0'), 9007199254740992);
+  assert.equal(parseJSON('9007199254740993e0'), 9007199254740992);
+});
+
+/** An ECDH-ES message under any header, made with the primitives of Node.js. */
+function messageUnder(change) {
+  const recipient = classicalFixtureKey('ec'),
+    ephemeral = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }),
+    header = change({
+      alg: 'ECDH-ES',
+      enc: 'A256GCM',
+      epk: ephemeral.publicKey.export({ format: 'jwk' }),
+    }),
+    encoded = Buffer.from(JSON.stringify(header)).toString('base64url'),
+    size = (n) => {
+      const b = Buffer.alloc(4);
+      b.writeUInt32BE(n);
+      return b;
+    },
+    field = (value) => {
+      const b = typeof value === 'string' ? Buffer.from(value, 'base64url') : Buffer.alloc(0);
+      return Buffer.concat([size(b.length), b]);
+    },
+    shared = crypto.diffieHellman({
+      privateKey: ephemeral.privateKey,
+      publicKey: recipient.publicKey,
+    }),
+    key = crypto
+      .createHash('sha256')
+      .update(
+        Buffer.concat([
+          size(1),
+          shared,
+          size(7),
+          Buffer.from('A256GCM'),
+          field(header?.apu),
+          field(header?.apv),
+          size(256),
+        ]),
+      )
+      .digest(),
+    iv = Buffer.alloc(12, 1),
+    cipher = crypto.createCipheriv('aes-256-gcm', key, iv).setAAD(Buffer.from(encoded)),
+    text = Buffer.concat([cipher.update('{"state":"synthetic"}'), cipher.final()]);
+  return () =>
+    decryptJWE(
+      [
+        encoded,
+        '',
+        iv.toString('base64url'),
+        text.toString('base64url'),
+        cipher.getAuthTag().toString('base64url'),
+      ].join('.'),
+      recipient.privateKey,
+    );
+}
+test('decryptJWE checks the members of the header by presence and type', () => {
+  assert.equal(messageUnder((h) => h)().state, 'synthetic');
+  for (const [name, good] of Object.entries({
+    kid: 'key',
+    typ: 'JWT',
+    cty: 'json',
+    apu: 'c3ludGhldGlj',
+    apv: 'c3ludGhldGlj',
+  })) {
+    for (const value of [good, ''])
+      assert.equal(messageUnder((h) => ({ ...h, [name]: value }))().state, 'synthetic', name);
+    for (const value of [null, false, 0, 7, [], {}])
+      assert.throws(
+        messageUnder((h) => ({ ...h, [name]: value })),
+        { code: 'JWE_HEADER' },
+        name + ' ' + JSON.stringify(value),
+      );
+  }
+  for (const name of ['zip', 'crit'])
+    for (const value of [null, false, 0, '', [], 'DEF'])
+      assert.throws(
+        messageUnder((h) => ({ ...h, [name]: value })),
+        { code: 'JWE_HEADER' },
+        name + ' ' + JSON.stringify(value),
+      );
+  // A member that is not registered is ignored.
+  assert.equal(messageUnder((h) => ({ ...h, other: null }))().state, 'synthetic');
+  for (const header of [null, false, 7, 'text', []])
+    assert.throws(
+      messageUnder(() => header),
+      { code: 'JWE_HEADER' },
+      JSON.stringify(header),
+    );
+});
+
+test('personal mdoc status authority queries retain zero and omit negative state times', () => {
+  const f = personalMdocFixture({ issuer: 'https://issuer.example' });
+  try {
+    const issued = f.grant()(),
+      trust = f.trust(issued),
+      knowledgeTime = now();
+    const verify = (iat) => {
+      const queried = [],
+        status = statusToken({ iat }, f.identity.privateKey, {
+          x5c: [f.identity.certificate.toString('base64')],
+        });
+      const run = () =>
+        verifyPersonalMdoc(Buffer.from(issued.credential, 'base64url'), {
+          ...trust,
+          statusURI: uri,
+          statusToken: status,
+          knowledgeTime,
+          authorityResolver: (query) => {
+            if (query.role === 'STATUS_AUTHORITY') {
+              queried.push(query.stateTime);
+              if (query.stateTime === 0) return { overall: 'VALID' };
+            }
+            return trust.authorityResolver(query);
+          },
+        });
+      return { run, queried };
+    };
+    assert.equal(verify(knowledgeTime).run().statusAssessment.overall, 'VALID');
+    const zero = verify(0);
+    assert.throws(zero.run, { code: 'STATUS_LIST_WINDOW_UNSUPPORTED' });
+    assert(zero.queried.includes(0));
+    const negative = verify(-1);
+    assert.throws(negative.run, { code: 'STATUS_LIST_IAT_NEGATIVE' });
+    assert(!negative.queried.includes(-1));
+  } finally {
+    f.close();
+  }
+});
+
+test('HTTP form parameters require valid UTF-8 in raw and escaped values', async () => {
+  const read = (body) =>
+    requestParameters(
+      Object.assign(
+        (async function* () {
+          yield body;
+        })(),
+        { headers: { 'content-type': 'application/x-www-form-urlencoded' } },
+      ),
+    );
+  const results = [];
+  for (const [accepted, refused] of [
+    [Buffer.from('a=x'), Buffer.from([0x61, 0x3d, 0xff])],
+    [Buffer.from('a=%78'), Buffer.from('a=%FF')],
+  ]) {
+    assert.deepEqual(await read(accepted), { a: 'x' });
+    results.push(await read(refused).catch(({ code }) => code));
+  }
+  assert.deepEqual(results, ['HTTP_FORM_ENCODING', 'HTTP_FORM_ENCODING']);
+});
+
+test('HTTP form values preserve literal percent signs beside valid escapes', async () => {
+  const read = (value) =>
+    requestParameters(
+      Object.assign(
+        (async function* () {
+          yield Buffer.from('a=' + value);
+        })(),
+        { headers: { 'content-type': 'application/x-www-form-urlencoded' } },
+      ),
+    );
+  assert.deepEqual(await read('%25done%20'), { a: '%done ' });
+  assert.deepEqual(await read('%done%20'), { a: '%done ' });
+  // A percent sign that begins no escape, beside a character outside ASCII and beside an escape.
+  for (const [text, value] of [
+    ['é%20%', 'é %'],
+    ['%é', '%é'],
+    ['%%20', '% '],
+    ['%2', '%2'],
+    ['%zz%C3%A9', '%zzé'],
+  ])
+    assert.deepEqual(await read(text), { a: value }, text);
 });

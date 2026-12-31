@@ -21,6 +21,7 @@ function fixture() {
     privateKey: key.privateKey,
     records: new Map([['41', { status: 'GOOD' }]]),
     thisUpdate: at - 30,
+    clock: { read: () => ({ genTime: at - 30 }) },
     nextUpdate: at + 300,
   });
   const options = { request: request.raw, issuerPublicKey: key.publicKey, at, knowledgeTime: at };
@@ -80,6 +81,7 @@ test('OCSP admits the signature of the issuer only, not of a delegated responder
       privateKey: key.privateKey,
       records: new Map([['41', { status: 'GOOD' }]]),
       thisUpdate: at - 30,
+      clock: { read: () => ({ genTime: at - 30 }) },
       nextUpdate: at + 300,
     }),
     options = { request, issuerPublicKey: key.publicKey, at, knowledgeTime: at };
@@ -138,6 +140,7 @@ test('verifyCRL and verifyOCSP apply no classical signature deadline', () => {
       privateKey,
       records,
       ...interval,
+      clock: { read: () => ({ genTime: interval.thisUpdate }) },
     }),
     crl = issueCRL({ issuer, privateKey, number: 1n, ...interval });
   assert.equal(verifyOCSP(ocsp, { request, issuerPublicKey: publicKey, at }).status, 'GOOD');

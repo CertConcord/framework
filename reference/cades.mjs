@@ -22,7 +22,13 @@ import {
   inspectRFC3161Token,
   proofProtectionDeadline,
 } from './ades-cms.mjs';
-import { validateCAdESMaterial } from './cades-validation.mjs';
+import {
+  certificateStartUnproven,
+  knownOverlap,
+  signerCRLTooOld,
+  validateCAdESMaterial,
+  withFresherSignerCRL,
+} from './cades-validation.mjs';
 import { firstWithOutcome } from './verification-result.mjs';
 
 // EN 319 122-1 V1.3.1, clauses 5.5.2 and 5.5.3. These are standard CMS
@@ -222,20 +228,26 @@ function protection(signature, policy, failures, imprintHash) {
   return checked.validUntil;
 }
 function policyCheck(policy) {
+  const limit = policy?.maximumRevocationFreshness;
+  check(
+    limit === undefined || (Number.isSafeInteger(limit) && limit >= 0),
+    'CADES_POLICY_REVOCATION_FRESHNESS',
+  );
+  check(
+    policy?.scope == null ||
+      (Buffer.isBuffer(policy.scope.trustDomainID) &&
+        policy.scope.trustDomainID.length === 32 &&
+        typeof policy.scope.issuerID === 'string' &&
+        policy.scope.issuerID.length > 0 &&
+        policy.scope.representation === 'X509'),
+    'CADES_POLICY_SCOPE',
+  );
   check(
     policy && Array.isArray(policy.trustedRoots) && policy.trustedRoots.length > 0,
     'CADES_TRUST_ROOTS_MISSING',
     'INDETERMINATE',
   );
-  check(
-    policy.scope &&
-      Buffer.isBuffer(policy.scope.trustDomainID) &&
-      policy.scope.trustDomainID.length === 32 &&
-      typeof policy.scope.issuerID === 'string' &&
-      policy.scope.issuerID.length > 0 &&
-      policy.scope.representation === 'X509',
-    'CADES_POLICY_SCOPE',
-  );
+  check(policy.scope != null, 'CADES_AUTHORITY_SCOPE_REQUIRED', 'INDETERMINATE');
   check(
     typeof policy.authorityResolver === 'function',
     'AUTHORITY_RESOLVER_REQUIRED',
@@ -306,7 +318,8 @@ function originalLink(parsed, originalCMS, content, failures) {
       prior = inspectSignature(original, priorFailures);
     failures.push(...priorFailures);
     check(
-      equal(original.content, parsed.content) &&
+      // Content that was not given shows no difference.
+      (!original.content || !parsed.content || equal(original.content, parsed.content)) &&
         original.contentType === parsed.contentType &&
         original.core.every((raw, i) => equal(raw, parsed.core[i])),
       'CADES_ORIGINAL_SIGNATURE_MISMATCH',
@@ -331,7 +344,7 @@ function originalLink(parsed, originalCMS, content, failures) {
       }),
       'CADES_ORIGINAL_UNSIGNED_ATTRIBUTE_MISMATCH',
     );
-    return prior && current ? 'MATCHED' : undefined;
+    return prior && current && original.content && parsed.content ? 'MATCHED' : undefined;
   });
 }
 function materialFor(
@@ -342,11 +355,12 @@ function materialFor(
   policy,
   times,
   failures,
-  coverage,
+  coverages,
   unprovenSignerTime = false,
 ) {
   if (!signature?.certificate || !instant(stateTime) || stateTime > times.knowledgeTime)
     return undefined;
+  const coverage = coverages[0];
   const evaluate = (covered) => {
     // Preserve all original CMS Choice TLVs for ATS coverage, but do not hand
     // recognized unselected choices to the X.509/full-CRL material parser.
@@ -362,6 +376,7 @@ function materialFor(
       purpose,
       stateTime,
       knowledgeTime: times.knowledgeTime,
+      ...(purpose === 'SIGNER' ? { signerProofTime: times.signerProofTime } : {}),
       ...(covered ? { evidenceTime: covered.time } : {}),
       ...(purpose === 'TSA' && coverage ? { signatureEvidenceTime: coverage.time } : {}),
       otherCertificates: copy(parsed.certificates.filter((b) => b[0] === 0x30)),
@@ -401,7 +416,11 @@ function materialFor(
         response.usedCRLs.every((b) => includes(crls, b))
       )
     )
-      return result('INDETERMINATE', 'CADES_HISTORICAL_MATERIAL_NOT_COVERED');
+      return result('INDETERMINATE', 'CADES_HISTORICAL_MATERIAL_NOT_COVERED', {
+        ...(response.signerRevocationStatus
+          ? { signerRevocationStatus: response.signerRevocationStatus }
+          : {}),
+      });
     return response;
   };
   let response = attempt(failures, () => evaluate(coverage));
@@ -410,8 +429,25 @@ function materialFor(
   if (coverage && response?.overall === 'INDETERMINATE') {
     const current = attempt(failures, () => evaluate(undefined));
     if (current && current.overall !== 'INDETERMINATE') response = current;
+  } else if (coverage && response?.overall === 'UNSUPPORTED') {
+    const currentFailures = [];
+    const current = attempt(currentFailures, () => evaluate(undefined)) ?? currentFailures[0];
+    if (current?.overall === 'INVALID') response = current;
+  }
+  if (coverage && response?.overall === 'VALID') {
+    for (const later of [...coverages.slice(1), undefined]) {
+      if (!signerCRLTooOld(response, policy, times.signerProofTime)) break;
+      response = withFresherSignerCRL(
+        response,
+        attempt([], () => evaluate(later)),
+        policy,
+        times.signerProofTime,
+      );
+    }
   }
   if (response && response.overall !== 'VALID') failures.push(response);
+  if (signerCRLTooOld(response, policy, times.signerProofTime))
+    failures.push(result('INDETERMINATE', 'CADES_REVOCATION_FRESHNESS'));
   return response;
 }
 function coveredBy(item, next) {
@@ -421,6 +457,11 @@ function coveredBy(item, next) {
 }
 function coveringArchive(item, archives) {
   return archives.find((archive) => coveredBy(item, archive));
+}
+function signerCoverages(item, archives, limit) {
+  if (!item) return [];
+  if (limit === undefined) return [coveredBy(item, coveringArchive(item, archives))];
+  return archives.map((archive) => coveredBy(item, archive)).filter(Boolean);
 }
 function materialClosure(material, parsed) {
   return (
@@ -441,7 +482,8 @@ export function verifyCAdES(
     signer,
     timestamps = [],
     archives = [],
-    linkage;
+    linkage,
+    signerRevocationStatus;
   try {
     check(LEVELS.includes(minimumLevel), 'CADES_LEVEL_UNSUPPORTED', 'UNSUPPORTED');
     check(
@@ -497,13 +539,11 @@ export function verifyCAdES(
     // knowledgeTime, even when the requested signature validation is historical.
     for (let i = archives.length - 1; i >= 0; i--) {
       const item = archives[i],
-        next = archives[i + 1],
+        later = archives.slice(i + 1),
+        next = later[0],
         local = [];
       const coverage = coveredBy(item, next);
-      if (next && item.info && next.info)
-        attempt(local, () =>
-          check(item.info.poeUpperBound <= next.info.poeLowerBound, 'CADES_ARCHIVE_TIME_ORDER'),
-        );
+      attempt(local, () => check(!knownOverlap(item, later), 'CADES_ARCHIVE_TIME_ORDER'));
       if (item.info && item.signature?.certificate) {
         const low = materialFor(
           item.signature,
@@ -513,7 +553,7 @@ export function verifyCAdES(
           policy,
           times,
           local,
-          coverage,
+          [coverage],
         );
         const high = materialFor(
           item.signature,
@@ -523,7 +563,7 @@ export function verifyCAdES(
           policy,
           times,
           local,
-          coverage,
+          [coverage],
         );
         item.material = high;
         materials.push(low, high);
@@ -569,7 +609,7 @@ export function verifyCAdES(
           policy,
           times,
           local,
-          coverage,
+          [coverage],
         );
         const high = materialFor(
           item.signature,
@@ -579,17 +619,17 @@ export function verifyCAdES(
           policy,
           times,
           local,
-          coverage,
+          [coverage],
         );
         item.material = high;
         materials.push(low, high);
         if (high?.overall === 'VALID' && instant(item.validUntil))
           item.validUntil = Math.min(item.validUntil, high.validUntil);
       }
-      if (nextArchive?.info && item.info)
+      if (nextArchive)
         attempt(local, () =>
           check(
-            item.info.poeUpperBound <= nextArchive.info.poeLowerBound,
+            !knownOverlap(item, archives.slice(archives.indexOf(nextArchive))),
             'CADES_TIMESTAMP_TIME_ORDER',
           ),
         );
@@ -605,6 +645,12 @@ export function verifyCAdES(
       failures.push(...local);
     }
     const trustedTimestamp = timestamps.find((t) => t.authenticated);
+    // An archive timestamp covers the signature too, and may be the only proof of it.
+    times.signerProofTime = [...timestamps, ...archives].reduce(
+      (earliest, item) =>
+        item.authenticated ? Math.min(earliest, item.info.poeUpperBound) : earliest,
+      knowledgeTime,
+    );
     // A mathematically valid but currently unavailable timestamp is not a POE.
     // Its candidate time is used only to discover other known failures; its
     // accumulated availability failure still prevents any VALID result. Falling
@@ -620,8 +666,6 @@ export function verifyCAdES(
           outcome(t.failures).overall === 'VALID',
       );
     const stateTime = candidateTimestamp?.info.poeUpperBound ?? validationTime;
-    const signerCoverage =
-      trustedTimestamp && coveredBy(trustedTimestamp, coveringArchive(trustedTimestamp, archives));
     const signerMaterial = materialFor(
       signer,
       'SIGNER',
@@ -630,9 +674,10 @@ export function verifyCAdES(
       policy,
       times,
       failures,
-      signerCoverage,
+      signerCoverages(trustedTimestamp, archives, policy.maximumRevocationFreshness),
       !candidateTimestamp,
     );
+    signerRevocationStatus = signerMaterial?.signerRevocationStatus;
     materials.push(signerMaterial);
     // Without a POE the caller's validationTime is not evidence that the signature
     // predates a revocation already known at knowledgeTime (EN 319 102-1 REVOKED_NO_POE).
@@ -644,7 +689,16 @@ export function verifyCAdES(
       (signerMaterial?.overall === 'VALID' || heldReleased) &&
       validationTime < knowledgeTime
     ) {
-      const known = materialFor(signer, 'SIGNER', knowledgeTime, currentParsed, policy, times, [], undefined);
+      const known = materialFor(
+        signer,
+        'SIGNER',
+        knowledgeTime,
+        currentParsed,
+        policy,
+        times,
+        [],
+        [],
+      );
       const knownReasons = [known?.reason, ...(known?.checks ?? []).map((item) => item.reason)];
       if (knownReasons.includes('CADES_CERTIFICATE_REVOKED'))
         failures.push(result('INDETERMINATE', 'CADES_SIGNER_REVOKED_NO_POE'));
@@ -665,16 +719,19 @@ export function verifyCAdES(
         policy,
         times,
         failures,
-        coveredBy(item, coveringArchive(item, archives)),
+        signerCoverages(item, archives, policy.maximumRevocationFreshness),
       );
       materials.push(material);
     }
     const signerDeadline = protection(signer, policy, failures);
-    if (instant(signerDeadline) && signerMaterial?.overall === 'VALID')
+    const signerHorizons = [
+      signerDeadline,
+      signerMaterial?.overall === 'VALID' ? signerMaterial.validUntil : undefined,
+    ].filter(instant);
+    if (signerHorizons.length)
       attempt(failures, () =>
         check(
-          (trustedTimestamp ? stateTime : knowledgeTime) <
-            Math.min(signerDeadline, signerMaterial.validUntil),
+          (trustedTimestamp ? stateTime : knowledgeTime) < Math.min(...signerHorizons),
           'CADES_SIGNER_PROTECTION_GAP',
         ),
       );
@@ -685,6 +742,15 @@ export function verifyCAdES(
         check(
           signerMaterial.usedCertificates.every((b) => includes(parsed.certificates, b)),
           'CADES_BASELINE_CERTIFICATE_MISSING',
+          'INDETERMINATE',
+        ),
+      );
+    const signatureTimes = timestamps.map(({ info }) => info).filter(Boolean);
+    if (signer?.certificate)
+      attempt(failures, () =>
+        check(
+          !certificateStartUnproven(signer.certificate, signatureTimes),
+          'CADES_CERTIFICATE_START_UNPROVEN',
           'INDETERMINATE',
         ),
       );
@@ -727,6 +793,7 @@ export function verifyCAdES(
       ...(verifiedLevel ? { verifiedLevel } : {}),
       ...(linkage ? { originalCMSLinkage: linkage } : {}),
       ...(trustedTimestamp ? { stateTime, poeUpperBound: stateTime } : {}),
+      ...(signerRevocationStatus ? { signerRevocationStatus } : {}),
       ...(newest?.authenticated ? { preservationTime: newest.info.poeUpperBound } : {}),
       failures: Object.freeze(failures.map((f) => result(f.overall, f.reason))),
     });
@@ -737,6 +804,7 @@ export function verifyCAdES(
     const final = outcome(failures);
     return result(final.overall, final.reason, {
       requestedLevel: minimumLevel,
+      ...(signerRevocationStatus ? { signerRevocationStatus } : {}),
       failures: Object.freeze(failures.map((f) => result(f.overall, f.reason))),
     });
   }
@@ -831,7 +899,8 @@ export function prepareCAdESAugmentation(
         knowledgeTime,
         policy: updatedPolicy === undefined ? policy : copy(updatedPolicy),
       });
-      if (verified.overall !== 'VALID') throw failure(verified.overall, verified.reason);
+      if (verified.overall !== 'VALID')
+        throw Object.assign(failure(verified.overall, verified.reason), { verification: verified });
       return Buffer.from(augmented);
     },
   });

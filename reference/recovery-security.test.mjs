@@ -435,6 +435,42 @@ test('recovery completion failure stays uncertain after restart and never reload
   assert.equal(calls, 1);
 });
 
+test('a recovery reports its first failure also when the journal cannot record it', async (t) => {
+  const f = fixture(t, { durable: true }),
+    service = f.open(async () => Buffer.from(f.root));
+  const calls = [];
+  for (const name of ['complete', 'uncertain'])
+    f.journal()[name] = () => {
+      calls.push(name);
+      throw Error(`injected ${name} failure`);
+    };
+  await assert.rejects(f.recover(service), /injected complete failure/);
+  assert.deepEqual(calls, ['complete', 'uncertain']);
+  assert.equal(f.journal().result(f.operationID).status, 'UNKNOWN_EXECUTION');
+});
+
+for (const root of [{}, null, 'root', new Uint8Array(32).fill(1)])
+  test(`a recovery refuses a loaded root of another type: ${root?.constructor.name}`, async (t) => {
+    const f = fixture(t);
+    await assert.rejects(f.recover(f.open(async () => root)), { code: 'RECOVERY_ROOT' });
+    if (root instanceof Uint8Array) assert.deepEqual(root, new Uint8Array(32));
+  });
+
+test('a recovery refuses a loaded root whose memory was transferred', async (t) => {
+  const f = fixture(t),
+    root = new Uint8Array(32);
+  structuredClone(root, { transfer: [root.buffer] });
+  await assert.rejects(f.recover(f.open(async () => root)), { code: 'RECOVERY_ROOT' });
+});
+
+test('a recovery refuses a loaded root whose memory was shrunk', async (t) => {
+  const f = fixture(t),
+    memory = new ArrayBuffer(33, { maxByteLength: 64 }),
+    root = new DataView(memory, 1, 32);
+  memory.resize(0);
+  await assert.rejects(f.recover(f.open(async () => root)), { code: 'RECOVERY_ROOT' });
+});
+
 for (const index of [0, 2])
   test(`recovery rejects the wrong role for ${index === 0 ? 'an approver' : 'the result signer'} before loading a root`, async (t) => {
     const f = fixture(t);

@@ -2222,7 +2222,7 @@
    "records": [
     "crl-a-250-1-group"
    ],
-   "expected": "INDETERMINATE CRL_REVOKED_GROUP_TIME_UNKNOWN"
+   "expected": "REJECTED ARCHIVE_TSA_KEY_COMPROMISE"
   },
   {
    "id": "jades: s a b, crl-a-250-1-group",
@@ -2236,7 +2236,7 @@
    "records": [
     "crl-a-250-1-group"
    ],
-   "expected": "INDETERMINATE CRL_REVOKED_GROUP_TIME_UNKNOWN"
+   "expected": "REJECTED ARCHIVE_TSA_KEY_COMPROMISE"
   },
   {
    "id": "pades: s a b, crl-a-250-1-group",
@@ -2250,7 +2250,7 @@
    "records": [
     "crl-a-250-1-group"
    ],
-   "expected": "INDETERMINATE CRL_REVOKED_GROUP_TIME_UNKNOWN"
+   "expected": "REJECTED ARCHIVE_TSA_KEY_COMPROMISE"
   },
   {
    "id": "ers: s a b, crl-a-250-1-group",
@@ -2264,7 +2264,7 @@
    "records": [
     "crl-a-250-1-group"
    ],
-   "expected": "INDETERMINATE CRL_REVOKED_GROUP_TIME_UNKNOWN"
+   "expected": "REJECTED ARCHIVE_TSA_KEY_COMPROMISE"
   },
   {
    "id": "cades: s a2 b [a2 b a], crl-a-group-1",

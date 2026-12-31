@@ -139,6 +139,7 @@
     "vectors/tlog-proof-renewal.json": "e5e75e31fa84f9118b887b34f2c40a1d7c08252d7373617babe74277935a9835",
     "vectors/line-limit-quorum.json": "86a8c3766727bcb6860b0357f24ecb99d6782c87fe92a84c1875d159e25213f7",
     "vectors/evidence-after-fault.json": "c2921a0e4fe6eb5b113a79496207171ed357ceb10367940dea5ac55da127c72e",
-    "vectors/entry-file-faults.json": "9a5558e8cd5f5be6baa4100c54c93ecd00c9e8f74b4a845f767ce3b9d7d87602"
+    "vectors/entry-file-faults.json": "9a5558e8cd5f5be6baa4100c54c93ecd00c9e8f74b4a845f767ce3b9d7d87602",
+    "vectors/quorum-algorithm.json": "82e8284165ea072249a1fe96e70c90edbc00f0130016eb091a20f081b2805bb0"
   }
 }

@@ -1,20 +1,21 @@
-import { issueIACA, issueMdocCertificate } from './mdoc-pki.mjs';
+import { issueIACA, issueMdocCertificate, MDOC_SIGNING_PQ_CERTIFICATE_PROFILE } from './mdoc-pki.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Encoder, decode as externalDecode } from 'cbor-x';
 import { generate, random, sha256, equal, b64u, unb64u } from './core.mjs';
-import { publicJWK } from './jose.mjs';
+import { decryptJWE, publicJWK } from './jose.mjs';
 import { encode, decode, Tag, get, unembed, sign1 } from './cose.mjs';
 import { issueCertificate, name } from './pki.mjs';
 import * as baseM from './mdoc.mjs';
 import { identityProfiles } from './identity-profiles.mjs';
-import { X509Certificate } from 'node:crypto';
+import { createPrivateKey, X509Certificate } from 'node:crypto';
 import { Journal } from './state.mjs';
 import { CredentialIssuer, PresentationVerifier, walletMdocPresentation } from './openid.mjs';
 import { signJWS, dpopProof } from './jose.mjs';
 import { now } from './core.mjs';
 import { classicalFixtureKey } from './classical-fixtures.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
+import { issuerIdentity } from './status-list-fixtures.mjs';
 const profile = identityProfiles.mdl;
 const IDENTITY_NAMESPACE = profile.namespace;
 // Bind every direct fixture operation to the named ISO identity profile. Its verifications are
@@ -150,6 +151,62 @@ test('shortened mdoc credential validity excludes its endpoint before certificat
     issuerKey: f.issuer.publicKey, certificate: f.cert, at: validUntil,
   }), { code: 'MDOC_EXPIRED' });
 });
+test('mdoc presentation defaults to the certificate profile of the issuer key', async () => {
+  const issuer = issuerIdentity(),
+    holder = generate('ml-dsa-65'),
+    credential = m.issueMdoc({
+      claims: { family_name: 'Example' },
+      holderJWK: publicJWK(holder.publicKey),
+      certificate: issuer.certificate,
+      privateKey: issuer.privateKey,
+    }),
+    requested = new Map([[IDENTITY_NAMESPACE, ['family_name']]]),
+    sessionTranscript = [null, null, ['Synthetic', random()]],
+    response = await m.presentMdoc(credential, {
+      holderKey: holder.privateKey, sessionTranscript, requested,
+    }),
+    options = { issuerKey: issuer.publicKey, certificate: issuer.certificate, sessionTranscript, requested };
+  assert.equal(m.verifyMdoc(response, {
+    ...options, certificateProfile: MDOC_SIGNING_PQ_CERTIFICATE_PROFILE,
+  }).claims.get(IDENTITY_NAMESPACE).get('family_name'), 'Example');
+  assert.equal(m.verifyMdoc(response, options).claims.get(IDENTITY_NAMESPACE).get('family_name'), 'Example');
+});
+
+test('OpenID4VP mdoc omits unrequested data and checks claims before device signing', async (t) => {
+  const f = fixture(), journal = new Journal(),
+    origin = 'https://reader.example',
+    roots = [new X509Certificate(f.root)],
+    verifier = new PresentationVerifier({
+      baseURL: origin, journal, privateKey: f.reader.privateKey, certificate: f.readerCert,
+      issuerRegistry: new Map(), trustRoots: roots,
+    }),
+    { id, request } = verifier.request({ sessionID: 'synthetic', docType: profile.docType,
+      namespace: IDENTITY_NAMESPACE }),
+    stored = journal.get('vp', id).value,
+    decryptionKey = createPrivateKey({ key: stored.privateKey, format: 'der', type: 'pkcs8' }),
+    send = async (claims, signer, extra) => {
+      const [query] = request.dcql_query.credentials,
+        signed = signJWS({ ...request, dcql_query: { credentials: [{ ...query, claims, ...extra }] } },
+          f.reader.privateKey, { typ: 'oauth-authz-req+jwt', x5c: [f.readerCert.toString('base64')] }),
+        { response } = await walletMdocPresentation(signed, {
+          credential: b64u(f.credential), holderKey: f.holder.privateKey, signer,
+          verifierRoots: roots, expectedResponseOrigin: origin,
+          docType: profile.docType, namespace: IDENTITY_NAMESPACE,
+        }),
+        [presentation] = decryptJWE(response, decryptionKey).vp_token.qualification,
+        [document] = get(decode(unb64u(presentation)), 'documents');
+      return get(get(document, 'issuerSigned'), 'nameSpaces');
+    };
+  t.after(() => journal.close());
+  assert.equal((await send([{ path: [IDENTITY_NAMESPACE, 'family_name'] }])).size, 1);
+  assert.equal((await send(undefined)).size, 0);
+  await assert.rejects(send([{ path: [IDENTITY_NAMESPACE, 'missing'] }],
+    () => assert.fail('device signer called')), { code: 'MDOC_REQUESTED_CLAIM' });
+  for (const value of [null, false, 0, ''])
+    await assert.rejects(send(undefined, () => assert.fail('device signer called'),
+      { trusted_authorities: value }), { code: 'DCQL_TRUSTED_AUTHORITY' }, JSON.stringify(value));
+});
+
 test('mdoc issuer digest, selective disclosure and OpenID4VP device binding', async () => {
   const f = fixture(),
     recipient = classicalFixtureKey('ec'),

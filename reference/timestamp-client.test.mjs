@@ -161,7 +161,10 @@ test('waiting is a retained interim observation and explicit reconciliation acce
     operationID: op,
     responseDER: f.response(requestDER),
   });
+  assert.equal(pending.reason, 'TSP_WAITING');
   assertVerdict(terminal.verification, 'VALID');
+  assert.equal(terminal.reason, undefined);
+  assert.equal(h.client.result(op).reason, undefined);
   assert.equal(h.state.sends, 1);
 });
 
@@ -478,4 +481,98 @@ test('a pre-dispatch persistence failure is typed unavailable with the original 
     'VALID',
   );
   assert.equal(h.state.sends, 1);
+});
+
+for (const fault of ['write', 'acknowledgement']) {
+  test(`client retains the durable dispatch phase after a failed ${fault}`, async (t) => {
+    const h = harness(t);
+    const op = operation(97),
+      key = op.toString('hex'),
+      requestDER = f.request();
+    const put = h.journal.put.bind(h.journal);
+    const transaction = h.journal.transaction.bind(h.journal);
+    let armed = true,
+      dispatchStored = false;
+    h.journal.put = (namespace, id, value, revision) => {
+      if (armed && value.phase === 'DISPATCHED') {
+        if (fault === 'write') {
+          armed = false;
+          throw Error('write unavailable');
+        }
+        dispatchStored = true;
+      }
+      return put(namespace, id, value, revision);
+    };
+    h.journal.transaction = (work) => {
+      const outer = h.journal.depth === 0;
+      const result = transaction(work);
+      if (outer && armed && dispatchStored) {
+        armed = false;
+        throw Error('acknowledgement unavailable');
+      }
+      return result;
+    };
+    await assert.rejects(h.client.request({ operationID: op, requestDER }), {
+      code: 'TSP_PERSISTENCE_UNAVAILABLE',
+      overall: 'INDETERMINATE',
+      operationID: op,
+    });
+    assert.equal(h.state.sends, 0);
+    assert.equal(
+      h.journal.db.prepare('SELECT status FROM operations WHERE id LIKE ?').get('%/' + key).status,
+      'DISPATCHED',
+    );
+    const state = fault === 'write' ? 'PENDING' : 'UNKNOWN_EXECUTION';
+    assert.equal(h.client.result(op).state, state);
+    const repeated = await h.client.request({ operationID: op, requestDER });
+    assert.equal(repeated.state, fault === 'write' ? 'COMPLETED' : 'UNKNOWN_EXECUTION');
+    assert.equal(h.state.sends, fault === 'write' ? 1 : 0);
+  });
+}
+
+test('client sends the retained request without a new read after marking dispatch', async (t) => {
+  const h = harness(t);
+  const operationID = operation(96),
+    key = operationID.toString('hex');
+  const requestDER = f.request();
+  const get = h.journal.get.bind(h.journal);
+  h.journal.get = (namespace, id) => {
+    const row = get(namespace, id);
+    if (id === key && h.journal.depth === 0 && row?.value.phase === 'DISPATCHED')
+      throw Error('dispatch read unavailable');
+    return row;
+  };
+  const result = await h.client.request({ operationID, requestDER });
+  assert.equal(result.state, 'COMPLETED');
+  assert.equal(h.state.sends, 1);
+});
+
+test('a call without a context keeps the receipt time that another call stored', async (t) => {
+  const waiting = encodeTimestampResponse({ status: 3 }),
+    stalled = deferred(),
+    entered = deferred();
+  const h = harness(t, {
+    send: async () => waiting,
+    readContext: (state) => {
+      // The first read precedes the dispatch and the second follows the response.
+      if (state.contexts !== 2) return state.context;
+      entered.resolve();
+      return stalled.promise;
+    },
+  });
+  const op = operation(95),
+    key = op.toString('hex');
+  const received = () => {
+    const row = h.journal.db.prepare('SELECT namespace FROM state WHERE id=?').get(key);
+    return h.journal.get(row.namespace, key).value.receivedKnowledgeTime;
+  };
+  const first = h.client.request({ operationID: op, requestDER: f.request() });
+  await entered.promise;
+  assert.equal(received(), undefined);
+  const second = await h.client.reconcile({ operationID: op, responseDER: waiting });
+  assert.equal(second.state, 'PENDING');
+  assert.equal(received(), epoch + 20);
+  stalled.reject(Error('context unavailable'));
+  assert.equal((await first).state, 'PENDING');
+  assert.equal(received(), epoch + 20);
 });

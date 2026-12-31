@@ -10,7 +10,7 @@ import { MDOC_CONFIG } from './mdoc.mjs';
 import { OpenIDWallet } from './wallet.mjs';
 import { createProtocolHandler } from './http.mjs';
 import { listenLoopback } from './example-network.mjs';
-import { statusURIAllowed, statusListEndpoint } from './status-uri.mjs';
+import { isStatusListURI, statusURIAllowed, statusListEndpoint } from './status-uri.mjs';
 import { publicJWK } from './jose.mjs';
 import { verifyPersonalMdoc } from './signer-mdoc.mjs';
 import { MDOC_SIGNING_PQ_CERTIFICATE_PROFILE } from './mdoc-pki.mjs';
@@ -29,6 +29,7 @@ import {
   openIDIssuerFixture,
   personalMdocFixture,
   presentationFixture,
+  uncheckedCredentialStatus,
   walletIdentity,
 } from './status-list-fixtures.mjs';
 
@@ -134,8 +135,22 @@ test('tokens, revocation and reassignment refuse a list the issuer does not have
   }
 });
 
+// The result of the verifier for a presentation with that status.
+async function presented(change) {
+  const f = openIDIssuerFixture({ issuer: ISSUER }),
+    v = presentationFixture(f);
+  if (change) uncheckedCredentialStatus(f, change);
+  try {
+    await v.present['dc+sd-jwt'](f.issue(v.configuration['dc+sd-jwt']));
+    return 'PRESENTED';
+  } catch (error) {
+    return error.code ?? error.message;
+  } finally {
+    f.journal.close();
+  }
+}
 // One loopback issuer whose credentials name `statusURI`. Every status request is recorded.
-async function walletExchange(statusURI, walletOptions = {}) {
+async function walletExchange(statusURI, walletOptions = {}, change) {
   let handler;
   const requests = [],
     server = createServer((req, res) => {
@@ -147,7 +162,12 @@ async function walletExchange(statusURI, walletOptions = {}) {
     });
   await listenLoopback(server);
   const url = 'http://127.0.0.1:' + server.address().port,
-    f = openIDIssuerFixture({ issuer: url, statusURI: statusURI(url) });
+    uri = statusURI(url),
+    validURI = isStatusListURI(uri),
+    f = openIDIssuerFixture({ issuer: url, ...(validURI ? { statusURI: uri } : {}) });
+  if (!validURI)
+    uncheckedCredentialStatus(f, ({ status_list }) => ({ status_list: { ...status_list, uri } }));
+  else if (change) uncheckedCredentialStatus(f, change);
   handler = createProtocolHandler({ issuer: f.issuer });
   const holder = c.generate('ml-dsa-65'),
     wallet = new OpenIDWallet({
@@ -199,6 +219,21 @@ test('the wallet fetches a further list at its own URI and requests nothing for 
     );
 });
 
+test('a status without its uri or idx is refused and is not the absence of a status', async () => {
+  const change = (member) => (status) => {
+    const { [member]: removed, ...rest } = status.status_list;
+    return { status_list: rest };
+  };
+  for (const [member, wallet, verifier] of [
+    ['uri', 'CREDENTIAL_STATUS_URI', 'CREDENTIAL_STATUS'],
+    ['idx', 'STATUS_LIST_CONTEXT', 'STATUS_LIST_CONTEXT'],
+  ]) {
+    assert.equal(await presented(), 'PRESENTED');
+    assert.equal((await walletExchange((url) => url + '/status/1', {}, change(member))).outcome, wallet);
+    assert.equal(await presented(change(member)), verifier);
+  }
+});
+
 test('a wallet with a separate endpoint needs an endpoint rule for a further list', async () => {
   const second = () => 'https://status.example/lists/2',
     separate = {
@@ -228,7 +263,8 @@ for (const transport of ['dc+sd-jwt', 'mso_mdoc', 'annex-c'])
   test(`${transport}: the verifier admits a further list and never asks for a refused one`, async () => {
     const refusal = transport === 'annex-c' ? 'ANNEX_C_ISSUER_STATUS' : 'CREDENTIAL_STATUS',
       run = async (statusURI, entry) => {
-        const f = openIDIssuerFixture({ issuer: ISSUER, statusURI }),
+        const validURI = isStatusListURI(statusURI),
+          f = openIDIssuerFixture({ issuer: ISSUER, ...(validURI ? { statusURI } : {}) }),
           asked = [],
           v = presentationFixture(f, {
             fetchStatus: async (uri) => {
@@ -237,6 +273,10 @@ for (const transport of ['dc+sd-jwt', 'mso_mdoc', 'annex-c'])
             },
             ...entry?.(f),
           });
+        if (!validURI)
+          uncheckedCredentialStatus(f, ({ status_list }) => ({
+            status_list: { ...status_list, uri: statusURI },
+          }));
         try {
           const issued = f.issue(v.configuration[transport]);
           try {

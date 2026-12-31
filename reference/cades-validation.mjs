@@ -1,3 +1,7 @@
+import {
+  DIRECTORY_STRING_TAGS, directoryString, readAccessDescriptions, readCertificatePolicies,
+  readDistributionPoints, generalNameTags as GENERAL_NAME_TAGS,
+} from './certificate-extension-syntax.mjs';
 import { isIP } from 'node:net';
 import { domainToASCII, domainToUnicode } from 'node:url';
 import {
@@ -18,20 +22,20 @@ import {
 } from './core.mjs';
 import {
   certificateSignedBy,
+  certificateValidity,
   parseCertificate,
   validateKeyUsage,
   generalizedTime,
 } from './pki.mjs';
 import { noRevocationFault } from './no-revocation.mjs';
 import { checkSignature } from './signature-algorithms.mjs';
+import { VerificationError } from './verification-result.mjs';
 import { sameDistinguishedName } from './x509-name.mjs';
 
 const ES256 = '1.2.840.10045.4.3.2';
 const SHA256 = '2.16.840.1.101.3.4.2.1';
 const TSA_EKU = '1.3.6.1.5.5.7.3.8';
 const SMTP_UTF8_NAME = '1.3.6.1.5.5.7.8.9';
-const GENERAL_NAME_TAGS = new Set([0xa0, 0x81, 0x82, 0xa3, 0xa4, 0xa5, 0x86, 0x87, 0x88]);
-const DIRECTORY_STRING_TAGS = new Set([0x0c, 0x13, 0x14, 0x1c, 0x1e]);
 const CRL_DIRECTORY_NAME_OIDS = new Set([
   '2.5.4.3', '2.5.4.4', '2.5.4.7', '2.5.4.8', '2.5.4.9',
   '2.5.4.10', '2.5.4.11', '2.5.4.12', '2.5.4.41',
@@ -126,7 +130,7 @@ function p256(key) {
 
 function certificate(raw) {
   requireThat(Buffer.isBuffer(raw), 'CADES_CERTIFICATE_STRUCTURE');
-  const parsed = parseCertificate(raw),
+  const parsed = parseCertificate(raw, { deferUnsupported: true }),
     native = certificateFromDER(raw);
   if (parsed.serial === 0n)
     throw Object.assign(new ProtocolError('CADES_CERTIFICATE_SERIAL_UNSUPPORTED'), {
@@ -165,40 +169,12 @@ function sanLexicalName(name) {
       !sanHasInteriorEmptyLabel(name.value) &&
       sanDNSLabelBoundaries(name.value);
   if (name.tag === 0x81) {
+    if (!name.value.every((byte) => byte < 128)) return false;
     const domainStart = name.value.lastIndexOf(0x40) + 1;
     return domainStart === 0 || name.value[domainStart] === 0x5b ||
       !sanHasInteriorEmptyLabel(name.value, domainStart);
   }
   return true;
-}
-
-function directoryString(wrapper) {
-  const node = wrapper.children?.length === 1 ? wrapper.children[0] : null;
-  if (!node || !DIRECTORY_STRING_TAGS.has(node.tag) || !node.value.length) return false;
-  if (node.tag === 0x13)
-    return /^[A-Za-z0-9 '()+,\-./:=?]+$/.test(node.value.toString('latin1'));
-  if (node.tag === 0x0c) {
-    try { new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(node.value); }
-    catch { return false; }
-    return true;
-  }
-  if (node.tag === 0x1e) {
-    if (node.value.length % 2 !== 0) return false;
-    for (let i = 0; i < node.value.length; i += 2) {
-      const cp = node.value.readUInt16BE(i);
-      if (cp >= 0xd800 && cp <= 0xdfff) return false;
-    }
-    return true;
-  }
-  if (node.tag === 0x1c) {
-    if (node.value.length % 4 !== 0) return false;
-    for (let i = 0; i < node.value.length; i += 4) {
-      const cp = node.value.readUInt32BE(i);
-      if (cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) return false;
-    }
-    return true;
-  }
-  throw new ProtocolError('CADES_CRL_GENERAL_NAME_UNSUPPORTED'); // TeletexString
 }
 
 function validOIDContents(value) {
@@ -215,89 +191,17 @@ function certificateExtensionProfile(id, value, issuer) {
   if (id === '2.5.29.31' || id === '2.5.29.46') {
     const reason = id === '2.5.29.31' ? 'CADES_CERTIFICATE_CRLDP' :
       'CADES_CERTIFICATE_FRESHESTCRL';
-    const points = parseDER(value);
-    requireThat(
-      points.tag === 0x30 && points.children?.length > 0,
-      reason,
-    );
-    for (const point of points.children) {
-      const fields = point.children;
-      requireThat(
-        point.tag === 0x30 && fields?.length > 0 &&
-          fields.every((field, index) =>
-            [0xa0, 0x81, 0xa2].includes(field.tag) &&
-            (index === 0 ||
-              [0xa0, 0x81, 0xa2].indexOf(fields[index - 1].tag) <
-                [0xa0, 0x81, 0xa2].indexOf(field.tag))) &&
-          fields.some((field) => [0xa0, 0xa2].includes(field.tag)),
-        reason,
-      );
-      for (const field of fields) {
-        if (field.tag === 0xa0) {
-          const name = field.children?.[0];
-          requireThat(field.children.length === 1 &&
-            ((name.tag === 0xa0 && name.children?.length > 0 &&
-              name.children.every((entry) => GENERAL_NAME_TAGS.has(entry.tag) &&
-                entry.value.length > 0 &&
-                (entry.tag !== 0x86 || entry.value.every((byte) => byte < 128)))) ||
-             (name.tag === 0xa1 && name.children?.length > 0)),
-          reason);
-        } else if (field.tag === 0x81) {
-          const bits = field.value, unused = bits[0];
-          requireThat(bits.length > 1 && unused <= 7 &&
-            (bits.at(-1) & ((1 << unused) - 1)) === 0 &&
-            (bits[1] & 0x80) === 0,
-          reason);
-        } else {
-          requireThat(field.children?.length > 0,
-            reason);
-          for (const name of field.children) {
-            if (name.tag === 0xa4 && name.children?.length === 1)
-              requireThat(!equal(name.children[0].raw, issuer),
-                reason);
-          }
-        }
-      }
-    }
+    readDistributionPoints(value, reason, { issuer });
   } else if (id === '1.3.6.1.5.5.7.1.1') {
-    const descriptions = parseDER(value);
-    requireThat(descriptions.tag === 0x30 && descriptions.children?.length > 0 &&
-      descriptions.children.every((entry) => entry.tag === 0x30 &&
-        entry.children?.length === 2 && entry.children[0].tag === 6 &&
-        GENERAL_NAME_TAGS.has(entry.children[1].tag)),
-      'CADES_CERTIFICATE_AIA');
+    readAccessDescriptions(value, 'CADES_CERTIFICATE_AIA');
   } else if (id === '1.3.6.1.5.5.7.1.11') {
-    const descriptions = parseDER(value);
-    requireThat(descriptions.tag === 0x30 && descriptions.children?.length > 0 &&
-      descriptions.children.every((entry) => entry.tag === 0x30 &&
-        entry.children?.length === 2 && entry.children[0].tag === 6 &&
-        GENERAL_NAME_TAGS.has(entry.children[1].tag)),
-      'CADES_CERTIFICATE_SIA');
+    readAccessDescriptions(value, 'CADES_CERTIFICATE_SIA');
   } else if (id === '2.5.29.18') {
     const names = parseDER(value);
     requireThat(names.tag === 0x30 && names.children?.length > 0,
       'CADES_CERTIFICATE_IAN');
   } else if (id === '2.5.29.32') {
-    const policies = parseDER(value);
-    requireThat(policies.tag === 0x30 && policies.children?.length > 0,
-      'CADES_CERTIFICATE_POLICIES');
-    const seen = new Set();
-    for (const policy of policies.children) {
-      const fields = policy.children;
-      requireThat(policy.tag === 0x30 && [1, 2].includes(fields?.length) &&
-        fields[0].tag === 6, 'CADES_CERTIFICATE_POLICIES');
-      const policyID = oidText(fields[0]);
-      requireThat(!seen.has(policyID), 'CADES_CERTIFICATE_POLICIES');
-      seen.add(policyID);
-      if (fields.length === 2) {
-        const qualifiers = fields[1];
-        requireThat(qualifiers.tag === 0x30 && qualifiers.children?.length > 0 &&
-          qualifiers.children.every((entry) => entry.tag === 0x30 &&
-            entry.children?.length === 2 && entry.children[0].tag === 6),
-        'CADES_CERTIFICATE_POLICIES');
-        for (const entry of qualifiers.children) oidText(entry.children[0]);
-      }
-    }
+    readCertificatePolicies(value, 'CADES_CERTIFICATE_POLICIES');
   } else if (id === '2.5.29.17') {
     const names = parseDER(value);
     requireThat(
@@ -339,7 +243,7 @@ function certificateProfile(cert, purpose) {
     );
     if (purpose === 'SIGNER') certificateExtensionProfile(id, extension.value, cert.issuer);
   }
-  p256(cert.publicKey);
+  if (cert.publicKey) p256(cert.publicKey);
   requireThat(
     cert.algorithm === ES256 && parseDER(cert.algorithmRaw).children.length === 1,
     'CADES_CERTIFICATE_ALGORITHM_UNSUPPORTED',
@@ -357,7 +261,12 @@ function keyIdentifier(cert) {
   return parsed.value;
 }
 
-function authorityKeyBinding(value, issuer) {
+function authorityKeyBinding(value, issuer, leaf = false) {
+  if (leaf && !value)
+    throw new VerificationError(
+      'CADES_CERTIFICATE_AUTHORITY_KEY_IDENTIFIER_MISSING_UNSUPPORTED',
+      'UNSUPPORTED',
+    );
   requireThat(value && !value.critical, 'CADES_AUTHORITY_KEY_IDENTIFIER_REQUIRED');
   const parsed = parseDER(value.value);
   requireThat(
@@ -369,53 +278,56 @@ function authorityKeyBinding(value, issuer) {
 }
 
 function certificateUsage(cert, purpose) {
-  const usage = validateKeyUsage(
-    cert.extensions.get('2.5.29.15'),
-    undefined,
-    'CADES_CERTIFICATE_KEY_USAGE',
-  );
+  const extension = cert.extensions.get('2.5.29.15');
+  const usage = extension && validateKeyUsage(extension, undefined, 'CADES_CERTIFICATE_KEY_USAGE');
+  const bits = usage?.[0] ?? 0;
+  const ec = oidText(parseDER(cert.spki).children[0].children[0]) === '1.2.840.10045.2.1';
+  const encipherment = ec && (bits & 0x30) !== 0;
   const basic = cert.extensions.get('2.5.29.19');
+  const constraints = basic && parseDER(basic.value);
+  const ca =
+    constraints?.tag === 0x30 &&
+    constraints.children.length >= 1 &&
+    equal(constraints.children[0].raw, Buffer.from('0101ff', 'hex'));
+  const caConstraints =
+    ca &&
+    (constraints.children.length === 1 ||
+      (constraints.children.length === 2 &&
+        constraints.children[1].tag === 2 &&
+        intValue(constraints.children[1]) >= 0n));
   if (purpose === 'ROOT') {
     requireThat(
-      cert.native.ca && basic?.critical && (usage[0] & 6) === 6,
+      cert.native.ca &&
+        basic?.critical &&
+        caConstraints &&
+        // RFC 5280 section 4.2.1.9: a path length needs keyCertSign.
+        (usage ? (bits & 4) !== 0 : constraints.children.length === 1) &&
+        !encipherment,
       'CADES_ROOT_CONSTRAINTS',
     );
-    const constraints = parseDER(basic.value);
-    requireThat(
-      constraints.tag === 0x30 &&
-        [1, 2].includes(constraints.children?.length) &&
-        equal(constraints.children[0].raw, Buffer.from('0101ff', 'hex')) &&
-        (!constraints.children[1] ||
-          (constraints.children[1].tag === 2 && intValue(constraints.children[1]) >= 0n)),
-      'CADES_ROOT_CONSTRAINTS',
-    );
+    if (!usage)
+      throw new VerificationError('CADES_CERTIFICATE_KEY_USAGE_MISSING_UNSUPPORTED', 'UNSUPPORTED');
+    if (!(bits & 2))
+      throw new VerificationError('CADES_ROOT_CRL_SIGN_REQUIRED_UNSUPPORTED', 'UNSUPPORTED');
     requireThat(!cert.extensions.has('2.5.29.37'), 'CADES_ROOT_EKU_UNSUPPORTED');
   } else {
     requireThat(
-      !cert.native.ca && (usage[0] & 0x80) !== 0 && (usage[0] & 6) === 0,
+      (!usage || (bits & 0xc0) !== 0) && (!(bits & 4) || ca),
       'CADES_SIGNER_KEY_USAGE',
     );
-    if (purpose === 'SIGNER') {
-      const algorithm = parseDER(cert.spki).children[0];
-      if (oidText(algorithm.children[0]) === '1.2.840.10045.2.1') {
-        const keyAgreement = (usage[0] & 0x08) !== 0;
-        const encipherOnly = (usage[0] & 0x01) !== 0;
-        const decipherOnly = (usage[1] & 0x80) !== 0;
-        requireThat(
-          (usage[0] & 0x36) === 0 &&
-            (!(encipherOnly || decipherOnly) || keyAgreement) &&
-            !(encipherOnly && decipherOnly),
-          'CADES_SIGNER_EC_KEY_USAGE',
-        );
-      }
-    }
-    if (basic) {
-      const constraints = parseDER(basic.value);
-      requireThat(
-        constraints.tag === 0x30 && constraints.children?.length === 0,
-        'CADES_END_ENTITY_CONSTRAINTS',
-      );
-    }
+    requireThat(
+      !encipherment,
+      purpose === 'SIGNER' ? 'CADES_SIGNER_EC_KEY_USAGE' : 'CADES_TSA_KEY_USAGE',
+    );
+    requireThat(
+      !basic || caConstraints || (constraints.tag === 0x30 && constraints.children.length === 0),
+      'CADES_END_ENTITY_CONSTRAINTS',
+    );
+    // RFC 5280 section 4.2.1.9: keyCertSign needs critical constraints, a path length keyCertSign.
+    requireThat(
+      !ca || (bits & 4 ? basic.critical : constraints.children.length === 1),
+      'CADES_END_ENTITY_CONSTRAINTS',
+    );
     const eku = cert.extensions.get('2.5.29.37');
     if (purpose === 'TSA') {
       const values = eku && parseDER(eku.value);
@@ -427,9 +339,23 @@ function certificateUsage(cert, purpose) {
           oidText(values.children[0]) === TSA_EKU,
         'CADES_TSA_EKU',
       );
-    } else {
-      requireThat(!eku, 'CADES_SIGNER_EKU_UNSUPPORTED');
     }
+    if (!usage)
+      throw new VerificationError('CADES_CERTIFICATE_KEY_USAGE_MISSING_UNSUPPORTED', 'UNSUPPORTED');
+    if (ca)
+      throw new VerificationError('CADES_LEAF_CA_UNSUPPORTED', 'UNSUPPORTED');
+    if (!(bits & 0x80))
+      throw new VerificationError('CADES_LEAF_NON_REPUDIATION_ONLY_UNSUPPORTED', 'UNSUPPORTED');
+    if (bits & 2)
+      throw new VerificationError('CADES_LEAF_CRL_SIGN_UNSUPPORTED', 'UNSUPPORTED');
+    if (purpose === 'SIGNER' && ec) {
+      const keyAgreement = (bits & 8) !== 0;
+      const encipherOnly = (bits & 1) !== 0;
+      const decipherOnly = (usage[1] & 0x80) !== 0;
+      if (((encipherOnly || decipherOnly) && !keyAgreement) || (encipherOnly && decipherOnly))
+        throw new VerificationError('CADES_SIGNER_EC_KEY_USAGE_UNSUPPORTED', 'UNSUPPORTED');
+    }
+    if (purpose === 'SIGNER') requireThat(!eku, 'CADES_SIGNER_EKU_UNSUPPORTED');
   }
 }
 
@@ -753,6 +679,8 @@ function parseCRL(raw, issuer) {
     fields[1].tag === 0x30 && equal(fields[1].raw, parts[1].raw) && fields[2].tag === 0x30,
     'CADES_CRL_ALGORITHM',
   );
+  // Without the key of the issuer nothing shows who signed the list.
+  if (!issuer.publicKey) return undefined;
   const check = (options) =>
       checkSignature(parts[1], tbs.raw, parts[2].value.subarray(1), issuer.publicKey, options),
     identical = equal(fields[2].raw, issuer.subject);
@@ -883,8 +811,9 @@ export function validateCAdESMaterial(input) {
 }
 const keyIdentityOf = (raw) => {
   try {
-    const { publicKey } = parseCertificate(raw, { deferUnsupported: true });
-    return publicKey && publicKeyIdentity(publicKey);
+    const { publicKey, spki } = parseCertificate(raw, { deferUnsupported: true });
+    // An unknown key is the same one when its bytes are the same.
+    return publicKey ? publicKeyIdentity(publicKey) : spki.toString('hex');
   } catch {
     return undefined; // Refused where the certificate itself is evaluated.
   }
@@ -906,6 +835,48 @@ function otherCertificateFailures(input) {
     .flatMap((certificate) => validateMaterial({ ...input, certificate }, true).keyFailures);
 }
 
+/**
+ * Whether a timestamp ends after one of the later ones begins. Without its accuracy a bound is
+ * unknown, so a timestamp between two others can leave their order as the only one that is known.
+ */
+export function knownOverlap(earlier, later) {
+  return later.some(({ info }) => earlier.info?.poeUpperBound > info?.poeLowerBound);
+}
+
+/**
+ * Whether a timestamp gives a time before the start of this certificate while its upper bound is not
+ * before it. EN 319 102-1 clause 5.5.4 compares the start with the time in the timestamp itself.
+ */
+export function certificateStartUnproven(raw, infos) {
+  const { notBefore } = certificateValidity(raw);
+  return infos.some((info) => info.genTime < notBefore && info.poeUpperBound >= notBefore);
+}
+
+export function signerCRLTooOld(material, policy, proofTime) {
+  const limit = policy.maximumRevocationFreshness;
+  return (
+    material?.signerRevocationStatus !== undefined &&
+    Number.isSafeInteger(limit) &&
+    limit >= 0 &&
+    material.signerRevocationStatus.thisUpdate <= proofTime - limit
+  );
+}
+
+export function withFresherSignerCRL(material, alternative, policy, proofTime) {
+  if (
+    alternative?.overall !== 'VALID' ||
+    !alternative.signerRevocationStatus ||
+    signerCRLTooOld(alternative, policy, proofTime)
+  )
+    return material;
+  return {
+    ...material,
+    signerRevocationStatus: alternative.signerRevocationStatus,
+    // A freshness replacement is the final CRL of the alternative material.
+    usedCRLs: unique([...material.usedCRLs, alternative.usedCRLs.at(-1)]),
+  };
+}
+
 function validateMaterial(input, keyOnly = false) {
   let {
     certificate: raw,
@@ -917,13 +888,14 @@ function validateMaterial(input, keyOnly = false) {
     knowledgeTime,
     evidenceTime,
     signatureEvidenceTime,
+    signerProofTime,
     policy = {},
   } = input;
   const checks = [],
     keyFailures = [],
     usedCertificates = [],
     usedCRLs = [];
-  let validUntil, rootValidUntil, leaf, root;
+  let validUntil, rootValidUntil, leaf, root, signerRevocationStatus;
   const capture = (operation) => {
     try {
       return operation();
@@ -989,12 +961,12 @@ function validateMaterial(input, keyOnly = false) {
       validUntil,
       usedCertificates: unique(usedCertificates),
       usedCRLs: unique(usedCRLs),
+      ...(signerRevocationStatus ? { signerRevocationStatus } : {}),
       checks,
       keyFailures,
     });
   };
-  let validInput = false;
-  validInput = capture(() => {
+  const validInput = capture(() => {
     requireThat(
       ['SIGNER', 'TSA'].includes(purpose) &&
         instant(stateTime) &&
@@ -1021,21 +993,12 @@ function validateMaterial(input, keyOnly = false) {
         'CADES_MATERIAL_LIMIT',
       );
     }
-    requireThat(
-      Buffer.isBuffer(policy.scope?.trustDomainID) &&
-        policy.scope.trustDomainID.length === 32 &&
-        typeof policy.scope.issuerID === 'string' &&
-        policy.scope.issuerID.length > 0 &&
-        policy.scope.representation === 'X509',
-      'CADES_AUTHORITY_SCOPE_REQUIRED',
-    );
     // Resolver callbacks cannot replace the caller's inputs or protection policy mid-validation.
     certificates = unique(certificates);
     crls = unique(crls);
     knownCRLs = unique(knownCRLs);
     policy = {
       ...policy,
-      scope: { ...policy.scope, trustDomainID: Buffer.from(policy.scope.trustDomainID) },
       trustedRoots: unique(policy.trustedRoots ?? []),
       currentMaterial: {
         certificates: unique(policy.currentMaterial?.certificates ?? []),
@@ -1048,8 +1011,23 @@ function validateMaterial(input, keyOnly = false) {
     return true;
   });
   if (!validInput) return finish();
+  // Without a scope no authority can be asked. What the certificates and the deadlines of their keys show stays.
+  const scoped = capture(() => {
+    const { scope } = policy;
+    requireThat(
+      Buffer.isBuffer(scope?.trustDomainID) &&
+        scope.trustDomainID.length === 32 &&
+        typeof scope.issuerID === 'string' &&
+        scope.issuerID.length > 0 &&
+        scope.representation === 'X509',
+      'CADES_AUTHORITY_SCOPE_REQUIRED',
+    );
+    policy.scope = { ...scope, trustDomainID: Buffer.from(scope.trustDomainID) };
+    return true;
+  });
   leaf = capture(() => certificate(raw));
   if (!leaf) return finish();
+  if (leaf.keyFailure) checks.push(classified(leaf.keyFailure));
   usedCertificates.push(leaf.raw);
   capture(() => certificateProfile(leaf, purpose));
   capture(() => certificateUsage(leaf, purpose));
@@ -1062,11 +1040,31 @@ function validateMaterial(input, keyOnly = false) {
   };
   within(leaf, 'CADES_CERTIFICATE_TIME');
   const anchors = (policy.trustedRoots ?? [])
-    .map((raw) => capture(() => certificate(raw)))
+    .map((raw) => capture(() => {
+      const candidate = certificate(raw);
+      if (candidate.keyFailure) checks.push(classified(candidate.keyFailure));
+      return candidate;
+    }))
     .filter(Boolean);
-  const matches = anchors.filter((candidate) =>
-    capture(() => sameDistinguishedName(candidate.subject, leaf.issuer)),
-  );
+  const named = anchors.filter((candidate) =>
+      capture(() => sameDistinguishedName(candidate.subject, leaf.issuer)),
+    ),
+    readable = named.filter(({ publicKey }) => publicKey),
+    signedByReadable = () => {
+      try {
+        return certificateSignedBy(leaf.native, readable[0].publicKey);
+      } catch {
+        return false;
+      }
+    };
+  // A root with an unknown key is reported above. When the other root of this name signed the
+  // certificate, its CRLs count, and otherwise the certificate can be from the unknown one.
+  const matches =
+    readable.length !== 1 || named.length === 1
+      ? named
+      : signedByReadable()
+        ? readable
+        : named.filter(({ publicKey }) => !publicKey);
   if (matches.length !== 1) {
     const intermediate =
       !matches.length &&
@@ -1091,23 +1089,33 @@ function validateMaterial(input, keyOnly = false) {
   capture(() => certificateUsage(root, 'ROOT'));
   capture(() =>
     requireThat(
-      equal(root.subject, root.issuer) && certificateSignedBy(root.native, root.publicKey),
+      equal(root.subject, root.issuer) &&
+        (!root.publicKey || certificateSignedBy(root.native, root.publicKey)),
       'CADES_ROOT_SIGNATURE',
     ),
   );
-  capture(() =>
-    requireThat(certificateSignedBy(leaf.native, root.publicKey), 'CADES_CERTIFICATE_SIGNATURE'),
-  );
-  capture(() => authorityKeyBinding(leaf.extensions.get('2.5.29.35'), root));
+  if (root.publicKey)
+    capture(() =>
+      requireThat(certificateSignedBy(leaf.native, root.publicKey), 'CADES_CERTIFICATE_SIGNATURE'),
+    );
+  capture(() => authorityKeyBinding(leaf.extensions.get('2.5.29.35'), root, true));
   within(root, 'CADES_ROOT_TIME');
-  const issuerCheck = authority(policy, root, 'ISSUER', stateTime, knowledgeTime);
-  checks.push(issuerCheck);
-  askTSA(!keyOnly);
+  const issuerCheck = scoped && authority(policy, root, 'ISSUER', stateTime, knowledgeTime);
+  if (scoped) {
+    checks.push(issuerCheck);
+    askTSA(!keyOnly);
+  }
   capture(() => {
-    rootValidUntil = protectionDeadline(policy, root);
-    validUntil = Math.min(protectionDeadline(policy, leaf), rootValidUntil);
-    requireThat(stateTime < validUntil, 'CADES_KEY_PROTECTION_EXPIRED');
+    if (root.publicKey) rootValidUntil = protectionDeadline(policy, root);
+    const leafValidUntil = leaf.publicKey ? protectionDeadline(policy, leaf) : undefined;
+    if (leafValidUntil !== undefined && rootValidUntil !== undefined)
+      validUntil = Math.min(leafValidUntil, rootValidUntil);
+    requireThat(
+      stateTime < Math.min(leafValidUntil ?? Infinity, rootValidUntil ?? Infinity),
+      'CADES_KEY_PROTECTION_EXPIRED',
+    );
   });
+  if (!scoped) return finish();
   const positive = unique([
     ...crls,
     ...(evidenceTime === undefined ? (policy.currentMaterial?.crls ?? []) : []),
@@ -1229,13 +1237,36 @@ function validateMaterial(input, keyOnly = false) {
       ),
     );
   else {
-    checks.push(decisions.get(eligible[0]));
+    checks.push(decisions.get(selected));
     // After the end of the root certificate a CRL shows a good status only through proof from
     // before that end (EN 319 102-1 clauses 5.2.6.4 and 5.6.2.4.4). This limits the positive
     // decision alone: a revocation that is authentic under the key cutoff is still reported.
     if (freshnessTime >= root.notAfter)
       checks.push(outcome('INDETERMINATE', 'CADES_ROOT_EXPIRED_NO_POE'));
-    usedCRLs.push(eligible[0].raw);
+    usedCRLs.push(selected.raw);
+    if (purpose === 'SIGNER' && signerProofTime !== undefined) {
+      const status = ({ thisUpdate }) => ({
+        thisUpdate,
+        issuedAfterProof: thisUpdate > signerProofTime,
+      });
+      signerRevocationStatus = status(selected);
+      // Keep the original evidence dependencies and hold-release decision.
+      if (
+        decisions.get(selected).overall === 'VALID' &&
+        signerCRLTooOld({ signerRevocationStatus }, policy, signerProofTime)
+      ) {
+        const fresh = eligible.find(
+          (record) =>
+            decisions.get(record).overall === 'VALID' &&
+            record.thisUpdate > signerProofTime - policy.maximumRevocationFreshness,
+        );
+        if (fresh) {
+          signerRevocationStatus = status(fresh);
+          usedCRLs.push(fresh.raw);
+        }
+      }
+      Object.freeze(signerRevocationStatus);
+    }
   }
   // After the end of the TSA certificate its key can still sign any time. A timestamp then needs a
   // later authenticated proof from before that end that this very token existed.

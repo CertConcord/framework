@@ -172,7 +172,7 @@ test('a signed four-entry claim over three leaves cannot complete mirror custody
         checkpoint,
         receipts: [],
       },
-      trust = { log, members: [mirrorKey], threshold: 1 };
+      trust = { log, members: [mirrorKey], threshold: 1, countMlDsa44: true };
     assert.deepEqual(m.evaluateInclusion(m.leafHash(proof.entry), 0, 0, 4, proof.path), root);
     assert.throws(() => verifyCredentialLog(proof, expectedEntry, trust), {
       code: 'CREDENTIAL_LOG_QUORUM',

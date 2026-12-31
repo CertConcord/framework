@@ -19,7 +19,7 @@ import {
   publicFromDER,
   publicFromJWK,
 } from './core.mjs';
-import { parseCertificate } from './pki.mjs';
+import { establishmentKeys, parseCertificate } from './pki.mjs';
 import { VerificationError } from './verification-result.mjs';
 
 const decoder = {
@@ -84,6 +84,13 @@ export const isSupportedKey = (key) =>
 /** The error for a credential key whose algorithm is not supported: no signature was verified. */
 export const unsupportedCredential = () =>
   new VerificationError('UNSUPPORTED_CREDENTIAL_ALGORITHM', 'UNSUPPORTED');
+/** Whether this is a list of the COSE algorithms that a relying party asked for, or none was given. */
+export const validCredentialAlgorithms = (list) =>
+  list === undefined ||
+  (Array.isArray(list) &&
+    list.length > 0 &&
+    new Set(list).size === list.length &&
+    [...list].every(Number.isSafeInteger));
 /**
  * Reads the public key of a credential. A key that does not fit its algorithm is wrong, also when
  * the algorithm is not supported: a member that its key type requires must be a byte string that is
@@ -100,7 +107,8 @@ export function cosePublicKey(cose) {
     get(1) === 7 ? 'COSE_AKP' : 'UNSUPPORTED_CREDENTIAL_ALGORITHM',
   );
   const { kty, crv, code, type, octets } = registeredAlgorithms.get(algorithm) ?? {};
-  requireThat(get(1) !== undefined, code ?? 'COSE_KEY');
+  // RFC 9052 section 7 allows an integer or a text string.
+  requireThat(Number.isInteger(get(1)) || typeof get(1) === 'string', code ?? 'COSE_KEY');
   requireThat(
     !code ||
       (get(1) === kty &&
@@ -216,13 +224,16 @@ export function packedStatement(statement) {
 /**
  * Whether the signature of a packed statement can be verified. `alg` must be the one of the
  * credential in a self attestation, and one of the key in the certificate otherwise. A registered
- * algorithm that does not fit is wrong, also when it is not supported.
+ * algorithm that does not fit is wrong, also when it is not supported. A key of an unknown algorithm
+ * does not show what fits.
  */
 function packedAlgorithm(alg, certificate, credentialAlgorithm) {
+  if (certificate?.keyFailure && !certificate.compositeKey) return false;
   const supported = supportedAlgorithms.has(alg);
   requireThat(
     certificate
-      ? registeredAlgorithms.get(alg)?.fits(certificate.publicKey) !== false
+      ? (registeredAlgorithms.get(alg)?.fits(certificate.publicKey) ??
+          !establishmentKeys.test(certificate.publicKey?.asymmetricKeyType))
       : alg === credentialAlgorithm,
     supported ? 'ATTESTATION_ALGORITHM_MISMATCH' : 'ATTESTATION_ALGORITHM_UNSUPPORTED',
   );
@@ -236,8 +247,13 @@ function packedAlgorithm(alg, certificate, credentialAlgorithm) {
  * credential that is not supported. It refuses what is wrong or revoked in the path, or a missing
  * path that the caller needs, and `chain` is undefined without one.
  */
-export function readRegistration(response, { challenge, origin, rpID, uv = true }, checkPath) {
+export function readRegistration(
+  response,
+  { challenge, origin, rpID, uv = true, pubKeyCredParams },
+  checkPath,
+) {
   if (typeof checkPath !== 'function') throw new TypeError('readRegistration needs checkPath');
+  requireThat(validCredentialAlgorithms(pubKeyCredParams), 'WEBAUTHN_REGISTRATION_OPTIONS');
   requireThat(response.type === 'public-key' && response.id === response.rawId, 'CREDENTIAL_ID');
   const rawId = unb64u(response.rawId),
     client = unb64u(response.response.clientDataJSON);
@@ -250,7 +266,7 @@ export function readRegistration(response, { challenge, origin, rpID, uv = true 
   requireThat(auth.length >= 55, 'ATTESTED_DATA');
   const len = auth.readUInt16BE(53);
   requireThat(
-    len > 0 && 55 + len < auth.length && equal(auth.subarray(55, 55 + len), rawId),
+    len > 0 && len <= 1023 && 55 + len < auth.length && equal(auth.subarray(55, 55 + len), rawId),
     'ATTESTED_CREDENTIAL_ID',
   );
   const encodedKeys = decoder.decodeMultiple(auth.subarray(55 + len));
@@ -263,6 +279,10 @@ export function readRegistration(response, { challenge, origin, rpID, uv = true 
     unsupported = error;
   }
   requireThat(!isSmallOrderKey(publicKey), 'COSE_OKP');
+  requireThat(
+    pubKeyCredParams === undefined || pubKeyCredParams.includes(encodedKeys[0].get(3)),
+    'WEBAUTHN_CREDENTIAL_ALGORITHM_NOT_OFFERED',
+  );
   const fmt = attestation.get('fmt'),
     statement = attestation.get('attStmt');
   if (data.flags & 128) authenticatorExtensions(encodedKeys[1]);
@@ -282,9 +302,13 @@ export function readRegistration(response, { challenge, origin, rpID, uv = true 
         ),
         'ATTESTATION_SIGNATURE',
       );
-    else unsupported ??= new VerificationError('ATTESTATION_ALGORITHM_UNSUPPORTED', 'UNSUPPORTED');
+    else
+      unsupported ??=
+        (!certificate?.compositeKey && certificate?.keyFailure) ||
+        new VerificationError('ATTESTATION_ALGORITHM_UNSUPPORTED', 'UNSUPPORTED');
   } else throw Error('UNSUPPORTED_ATTESTATION_FORMAT');
   const read = {
+    ...(publicKey ? {} : { credentialKey: encodedKeys[0] }),
     chain,
     certificate,
     registration: {

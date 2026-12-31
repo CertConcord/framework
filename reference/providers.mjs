@@ -1,11 +1,11 @@
 import { requirePermitAuthority } from './control-authority.mjs';
 import {
   KeyObject,
-  createPublicKey,
   sign as cryptoSign,
   verify as cryptoVerify,
 } from 'node:crypto';
 import {
+  afterFailure,
   b64u,
   unb64u,
   requireThat,
@@ -30,7 +30,7 @@ import {
   requireClassicalPrimitive,
 } from './core.mjs';
 import { CSC_REMOTE_SIGNING, GOOGLE_CLOUD_KMS } from './classical-exceptions.mjs';
-import { postJSON, requestJSON, requestBytes, endpoint } from './transport.mjs';
+import { postJSON, requestJSON, requestBytes, endpoint, isJSONMediaType } from './transport.mjs';
 import { decodeJSON } from './json.mjs';
 import { readControl, validateActivation } from './state.mjs';
 
@@ -217,8 +217,7 @@ export class RemoteCryptoKeyService {
       this.journal.complete(data.operationID, Buffer.from(JSON.stringify(result)));
       return result;
     } catch (e) {
-      this.journal.uncertain(data.operationID);
-      throw e;
+      throw afterFailure(e, () => this.journal.uncertain(data.operationID));
     }
   }
 }
@@ -266,7 +265,7 @@ export class CSCProvider {
     });
     requireThat(r.status === 200, 'CSC_HTTP_' + r.status);
     requireThat(
-      (r.headers.get('content-type') ?? '').split(';')[0] === 'application/json',
+      isJSONMediaType(r.headers.get('content-type')),
       'CSC_MEDIA_TYPE',
     );
     const value = decodeJSON(r.body);
@@ -432,7 +431,18 @@ export class GoogleKMSProvider {
       r.algorithm === 'EC_SIGN_P256_SHA256' && r.protectionLevel === 'HSM',
       'KMS_ALGORITHM_OR_CUSTODY',
     );
-    const key = createPublicKey(r.pem);
+    const pem = typeof r.pem === 'string' &&
+      /^-----BEGIN PUBLIC KEY-----[ \t\r\n\v\f]+([A-Za-z0-9+/= \t\r\n\v\f]+)-----END PUBLIC KEY-----[ \t\r\n\v\f]*$/.exec(r.pem);
+    requireThat(pem, 'KMS_KEY_PIN_OR_CRC');
+    const encoded = pem[1].replace(/\s/g, ''),
+      der = Buffer.from(encoded, 'base64');
+    requireThat(der.toString('base64') === encoded, 'KMS_KEY_PIN_OR_CRC');
+    let key;
+    try {
+      key = publicFromDER(der);
+    } catch {
+      requireThat(false, 'KMS_KEY_PIN_OR_CRC');
+    }
     requireThat(
       equal(spki(key), spki(pin.publicKey)) && String(crc32c(Buffer.from(r.pem))) === r.pemCrc32c,
       'KMS_KEY_PIN_OR_CRC',

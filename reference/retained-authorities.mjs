@@ -1,12 +1,13 @@
 import {
+  afterFailure,
   D, H, dcbor, decodeCBOR, equal, keyID, publicFromDER, publicForComparison, verify, sha512,
   requireThat, fields, b64u,
 } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
 import {
   createAuthorityResolver, authorityStatus, AuthorityError, requireAuthority, equivalentPublicKey,
-  copyQueryMarks, existenceProbe, isLowerBoundQuery, isOrdinaryEnd, isRevocationProbe, lowerBoundQuery,
-  markHistoryFailure, revocationProbe,
+  copyQueryMarks, existenceProbe, isLowerBoundQuery, isOrdinaryEnd, isRevocationProbe, keyAtRisk, lowerBoundQuery,
+  markHistoryFailure, revocationApplies, revocationProbe,
 } from './authority-history.mjs';
 import { evaluateTimestampToken, parseTimestampRequest } from './timestamp.mjs';
 import { reportingConstraints, reportingFaults } from './no-revocation.mjs';
@@ -253,8 +254,7 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
       const laterStatus = new Map();
       // Whether one of these statements withdraws the key by the state time.
       const withdrawn = (statuses, key) => [...statuses].some(([id, status]) =>
-        equivalentPublicKey(incidentKeys.get(id), key) &&
-        Math.min(status.effectiveTime, status.compromiseStart ?? Infinity) <= query.stateTime);
+        equivalentPublicKey(incidentKeys.get(id), key) && revocationApplies(status, query));
       const requested = () => query.certificate ? parseCertificate(query.certificate).publicKey : publicFromDER(query.publicKeyDER);
       // What the checkpoints before the present one say.
       let established = new Map();
@@ -284,10 +284,12 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
             requireThat(equal(dcbor(priorStatus), dcbor(status)), 'HISTORY_STATUS_CONFLICT');
           (later ? laterStatus : currentStatus).set(id, status);
           if (status.status === 'REVOKED') {
-            incidentKeys.set(id, publicKey);
-            const known = later ? laterIncidents : incidents, prior = known.get(id);
+            // The earliest one that concerns the key and the earliest other one.
+            const incident = `${id} ${keyAtRisk(status)}`;
+            incidentKeys.set(incident, publicKey);
+            const known = later ? laterIncidents : incidents, prior = known.get(incident);
             if (!prior || Math.min(status.effectiveTime, status.compromiseStart ?? Infinity) <
-              Math.min(prior.effectiveTime, prior.compromiseStart ?? Infinity)) known.set(id, status);
+              Math.min(prior.effectiveTime, prior.compromiseStart ?? Infinity)) known.set(incident, status);
           }
           const deadline = deadlines[publicKey.asymmetricKeyType];
           if (!validTime(deadline)) fail('INDETERMINATE', 'HISTORY_ALGORITHM_DEADLINE_REQUIRED');
@@ -352,7 +354,8 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
           return result;
         const status = result.reason === 'AUTHORITY_CONFIGURATION'
           ? authorityStatus(currentStatus.get(b64u(requestedID)), { authorityID: requestedID,
-            trustDomainID: domain, stateTime: query.stateTime, knowledgeTime: query.knowledgeTime })
+            trustDomainID: domain, stateTime: query.stateTime, knowledgeTime: query.knowledgeTime,
+            role: query.role, revocationProbe: query.revocationProbe })
           : undefined;
         return status && status.overall !== 'VALID' ? status
           : { ...result, overall: 'INVALID', reason: 'AUTHORITY_EXPIRED' };
@@ -473,7 +476,7 @@ export class ArchiveRenewalCoordinator {
     try {
       const token = await this.requestTimestamp(Buffer.from(request.timestampRequest));
       return this.reconcile(request.operationID, token);
-    } catch (error) { this.journal.uncertain(id); throw error; }
+    } catch (error) { throw afterFailure(error, () => this.journal.uncertain(id)); }
   }
   // The mark of the token that completed the operation. It is stored beside the publication, so a
   // replay without the token reports what the first call reported.

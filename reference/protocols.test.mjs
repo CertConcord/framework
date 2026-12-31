@@ -242,6 +242,92 @@ test('RFC9629/RFC9936 multi-recipient AuthEnvelopedData', () => {
   envelope[envelope.length - 1] ^= 1;
   assert.throws(() => v.decryptCMS(envelope, recipients[0]));
 });
+test('CMS validates the structure of an unselected KEM recipient', () => {
+  const recipients = ['ml-kem-768', 'ml-kem-1024'].map((algorithm) => ({
+      ...c.generate(algorithm), subjectKeyIdentifier: c.random(),
+    })),
+    data = Buffer.from('synthetic envelope'),
+    root = c.parseDER(v.encryptCMS(data, recipients)),
+    envelope = root.children[1].children[0].children,
+    [chosen, other] = envelope[1].children.toSorted((a, b) =>
+      Number(b.children[1].children[1].value.equals(recipients[0].subjectKeyIdentifier)) -
+      Number(a.children[1].children[1].value.equals(recipients[0].subjectKeyIdentifier)),
+    ),
+    [type, info] = other.children,
+    fields = info.children.map((entry) => entry.raw),
+    withInfo = (raw) => c.seq(root.children[0].raw, c.der(0xa0, c.seq(
+      envelope[0].raw,
+      c.set(chosen.raw, c.der(0xa4, Buffer.concat([type.raw, raw]))),
+      envelope[2].raw,
+      envelope[3].raw,
+    ))),
+    decrypt = (parts) => v.decryptCMS(withInfo(c.seq(...parts)), recipients[0]);
+  assert.deepEqual(decrypt(fields), data);
+  const unknownAlgorithm = c.seq(c.oid('1.2.3.4'));
+  assert.deepEqual(decrypt(fields.with(2, unknownAlgorithm).with(4, unknownAlgorithm)
+    .with(7, unknownAlgorithm)), data);
+  assert.deepEqual(decrypt(fields.toSpliced(6, 1)), data);
+  assert.deepEqual(decrypt(fields.with(1, c.seq(p.name('Synthetic issuer'), c.integer(1)))), data);
+  const value = c.der(12, Buffer.from('Synthetic issuer')),
+    name = (rdn) => c.seq(c.seq(rdn), c.integer(1)),
+    attribute = (oid) => c.seq(oid, value),
+    oid = c.oid('2.5.4.3'),
+    longArc = c.der(6, Buffer.from([42, 129, 128, 128, 1]));
+  assert.deepEqual(decrypt(fields.with(1, name(c.set(attribute(oid))))), data);
+  assert.deepEqual(decrypt(fields.with(1, name(c.set(attribute(longArc))))), data);
+  for (const rdn of [c.seq(attribute(oid)), c.set(), c.set(c.seq(oid)),
+    c.set(attribute(c.octet(data))), c.set(attribute(c.der(6, Buffer.from([42, 129, 128]))))])
+    assert.throws(() => decrypt(fields.with(1, name(rdn))), { code: 'KEM_PARAMETERS' });
+  for (const length of [32767, 32768, 65535])
+    assert.deepEqual(decrypt(fields.with(5, c.integer(length))), data);
+  assert.throws(() => decrypt(fields.with(5, c.der(2, Buffer.from([255])))), { code: 'KEM_PARAMETERS' });
+  assert.throws(() => decrypt(fields.toSpliced(7, 0, c.octet(data))), { code: 'KEM_PARAMETERS' });
+  const [chosenType, chosenInfo] = chosen.children,
+    chosenFields = chosenInfo.children.map((entry) => entry.raw),
+    withChosen = (parts) => c.seq(root.children[0].raw, c.der(0xa0, c.seq(
+      envelope[0].raw, c.set(other.raw, c.der(0xa4, Buffer.concat([chosenType.raw, c.seq(...parts)]))),
+      envelope[2].raw, envelope[3].raw,
+    )));
+  assert.deepEqual(v.decryptCMS(withChosen(chosenFields), recipients[0]), data);
+  for (const index of [2, 7])
+    assert.throws(() => v.decryptCMS(withChosen(chosenFields.with(index, unknownAlgorithm)), recipients[0]),
+      { code: 'KEM_PARAMETERS' });
+  assert.throws(() => v.decryptCMS(withInfo(c.octet(data)), recipients[0]), { code: 'KEM_PARAMETERS' });
+  for (const [index, value] of [
+    [0, c.integer(1)], [1, c.integer(3)], [2, c.seq()], [3, c.integer(3)],
+    [2, c.seq(c.der(6, Buffer.from([128, 42])))],
+    [4, c.seq(c.octet(data))], [5, c.integer(0)], [5, c.integer(65536)], [5, c.octet(fields[5].subarray(2))],
+    [6, c.der(0xa0, c.seq())], [7, c.integer(3)], [8, c.integer(3)],
+  ]) assert.throws(() => decrypt(fields.with(index, value)), { code: 'KEM_PARAMETERS' });
+});
+
+test('CMS refuses a ukm that the key derivation cannot take', () => {
+  const recipient = { ...c.generate('ml-kem-768'), subjectKeyIdentifier: c.random() },
+    data = Buffer.from('synthetic envelope'),
+    [type, content] = c.parseDER(v.encryptCMS(data, [recipient])).children,
+    envelope = content.children[0].children.map((entry) => entry.raw),
+    [id, info] = c.parseDER(envelope[1]).children[0].children,
+    fields = info.children.map((entry) => entry.raw),
+    // The same content key, wrapped again for a ukm of the given length.
+    withUKM = (length) => {
+      const derive = (secret, ukm) => c.hkdf(secret, Buffer.alloc(0),
+          c.seq(fields[7], fields[5], ...(ukm ? [ukm] : []))),
+        secret = c.decapsulate(recipient.privateKey, info.children[3].value),
+        ukm = length === null ? undefined : c.der(0xa0, c.octet(Buffer.alloc(length, 7))),
+        contentKey = c.unwrapAES(derive(secret, fields[6]), info.children[8].value),
+        // The derivation with a ukm over the limit is never reached.
+        wrapped = length > 996 ? info.children[8].value : c.wrapAES(derive(secret, ukm), contentKey),
+        parts = ukm ? fields.with(6, ukm).with(8, c.octet(wrapped)) :
+          fields.toSpliced(6, 1).with(7, c.octet(wrapped));
+      return c.seq(type.raw, c.der(0xa0, c.seq(envelope[0],
+        c.set(c.der(0xa4, Buffer.concat([id.raw, c.seq(...parts)]))), envelope[2], envelope[3])));
+    };
+  for (const length of [null, 0, 32, 996])
+    assert.deepEqual(v.decryptCMS(withUKM(length), recipient), data, String(length));
+  for (const length of [997, 5000])
+    assert.throws(() => v.decryptCMS(withUKM(length), recipient), { code: 'KEM_PARAMETERS' }, String(length));
+});
+
 test('direct KEM possession binds audience and challenge ciphertext', () => {
   const k = c.generate('ml-kem-768'),
     { challenge, expected } = v.kemChallenge(k.publicKey, {

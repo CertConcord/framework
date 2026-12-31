@@ -211,12 +211,6 @@ const laterChecks =
   /^MDOC_(STATUS_|DOCUMENT_|ISSUER_AUTHORIZATION$|DEVICE_NAMESPACES_|HOLDER_MAC_)/;
 // Framework reads both the pinned and carried certificates before the component, using DER only.
 const readFirst = {
-  'pqc-unsupported-order': {
-    'pqc-unsupported-order-issuer-key': ['INVALID', 'MDOC_CERTIFICATE'],
-  },
-  'pqc-certificate-keys': {
-    'pqc-certificate-key-issuer-unknown-complete': ['INVALID', 'MDOC_CERTIFICATE'],
-  },
   'pqc-certificate-forms': {
     'pqc-certificate-form-time-start-length': ['INVALID', 'DER_NONMINIMAL'],
     'pqc-certificate-form-time-end-length': ['INVALID', 'DER_NONMINIMAL'],
@@ -238,8 +232,8 @@ const readFirst = {
 const holderKeyTypes = read('pqc-holder-key-types');
 const issuerPathCounts = {
   'pqc-holder-key-types': { same: 22, readFirst: 0 },
-  'pqc-unsupported-order': { same: 10, readFirst: 1 },
-  'pqc-certificate-keys': { same: 26, readFirst: 1 },
+  'pqc-unsupported-order': { same: 11, readFirst: 0 },
+  'pqc-certificate-keys': { same: 27, readFirst: 0 },
   'pqc-certificate-forms': { same: 49, readFirst: 9 },
   'pqc-certificate-times': { same: 2, readFirst: 4 },
 };

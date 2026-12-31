@@ -91,6 +91,7 @@ function evaluate({
   intermediates = [],
   anchor = {},
   revoked = false,
+  checked = false,
   changes = () => ({}),
 } = {}) {
   const rootKey = generate('ml-dsa-65');
@@ -181,7 +182,15 @@ function evaluate({
     credential,
     publicKey: documentKey.publicKey,
     // The complete entry below judges the certificate; some of these are wrong on purpose.
-    credentialCheck: 'NOT_CHECKED',
+    credentialCheck: checked
+      ? {
+          profileID: BASE_PROFILE,
+          certificate: signerCertificate,
+          issuerKey: signer.publicKey,
+          trustAnchorCertificate: root,
+          at,
+        }
+      : 'NOT_CHECKED',
   });
   const proof = prepareHolderAuthentication(sessionTranscript, {
     holderPublicKey: holder.publicKey,
@@ -375,4 +384,49 @@ test('the v3 document entry accepts noRevAvail that nothing contradicts', () => 
     code: 'MDOC_CERTIFICATE_ENCODING',
     overall: 'INVALID',
   });
+});
+
+test('the v3 document entry reads the authority information access beside noRevAvail', () => {
+  const issuers = oid('1.3.6.1.5.5.7.48.2'),
+    location = Buffer.from('http://example.invalid/');
+  const access = (method, tag) =>
+    extension('1.3.6.1.5.5.7.1.1', seq(seq(method, der(tag, location))));
+  const leaf = (entry) => ({ extra: [noRevAvail], encode: added(entry) });
+  assert.deepEqual(evaluate({ leaf: leaf(access(issuers, 0x86)) }), { overall: 'VALID' });
+  for (const entry of [
+    access(issuers, 0x89),
+    access(issuers, 4),
+    access(der(6, Buffer.alloc(0)), 0x86),
+    access(der(6, Buffer.from([0x80, 1])), 0x86),
+  ])
+    for (const more of [{}, { revoked: true }])
+      assert.deepEqual(evaluate({ leaf: leaf(entry), ...more }), refusedPath);
+  // A check of the credential before the signature has the same rule.
+  const { reason: code, overall } = refusedPath;
+  assert.deepEqual(evaluate({ leaf: leaf(access(issuers, 0x86)), checked: true }), {
+    overall: 'VALID',
+  });
+  assert.throws(() => evaluate({ leaf: leaf(access(issuers, 4)), checked: true }), {
+    code,
+    overall,
+  });
+});
+
+test('the v3 document entry refuses an Extensions field without an entry', () => {
+  const empty = () => der(0xa3, seq());
+  for (const options of [
+    { leaf: { encode: empty } },
+    { leaf: { encode: empty }, revoked: true },
+    { anchor: { encode: empty } },
+    { intermediates: [{ encode: empty }] },
+  ])
+    assert.deepEqual(evaluate(options), refusedPath);
+  const { reason: code, overall } = refusedPath;
+  assert.throws(() => evaluate({ leaf: { encode: empty }, checked: true }), { code, overall });
+  // The issuer policy is not asked about such a path.
+  const authorizeIssuer = () => assert.fail('issuer policy');
+  assert.deepEqual(
+    evaluate({ leaf: { encode: empty }, changes: () => ({ authorizeIssuer }) }),
+    refusedPath,
+  );
 });

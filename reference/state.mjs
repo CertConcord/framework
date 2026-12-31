@@ -2,10 +2,13 @@ import { DatabaseSync } from 'node:sqlite';
 import { requireOperationAuthorities } from './control-authority.mjs';
 import { statusResult, evaluateStatusEvidence } from './status-result.mjs';
 import {
+  afterFailure,
   D,
   H,
   dcbor,
   decodeCBOR,
+  storedCBOR,
+  requireStoredResult,
   sha512,
   equal,
   fields,
@@ -18,7 +21,35 @@ import {
   statusLifetimeAdmitted,
 } from './core.mjs';
 import { signCMS, verifyCMS } from './pki.mjs';
+import { requireScope, runSynchronously } from './storage/transaction-scope.mjs';
 
+// As in PostgreSQL, a transaction in which a read failed cannot be stored, also when its function
+// caught the error. Only a rollback, of the savepoint or of the whole, ends this state. SQLite undoes
+// a write that failed, and the transaction goes on unless SQLite has ended it. The error is kept for
+// the connection, because a method can be called on another object with the same one. A connection
+// whose transaction cannot be ended keeps the error of the rollback, or an earlier one, for good: a
+// read would return what is not stored.
+const failures = new WeakMap();
+function statements(journal) {
+  const { db } = journal;
+  const guarded = (sql, method) => (...values) => {
+    if (failures.has(db)) throw failures.get(db);
+    const open = db.isTransaction;
+    try {
+      return db.prepare(sql)[method](...values);
+    } catch (error) {
+      if (open && (method !== 'run' || !db.isTransaction)) failures.set(db, error);
+      throw error;
+    }
+  };
+  return {
+    prepare: (sql) => ({
+      get: guarded(sql, 'get'),
+      all: guarded(sql, 'all'),
+      run: guarded(sql, 'run'),
+    }),
+  };
+}
 export class Journal {
   constructor(path = ':memory:') {
     this.db = new DatabaseSync(path);
@@ -38,84 +69,114 @@ export class Journal {
     this.db.close();
   }
   transaction(fn) {
+    requireScope();
+    if (failures.has(this.db)) throw failures.get(this.db);
     const depth = this.depth ?? 0,
-      savepoint = 'certconcord_' + depth;
-    this.db.exec(depth ? 'SAVEPOINT ' + savepoint : 'BEGIN IMMEDIATE');
+      savepoint = 'certconcord_' + depth,
+      open = this.db.isTransaction;
+    try {
+      this.db.exec(depth ? 'SAVEPOINT ' + savepoint : 'BEGIN IMMEDIATE');
+    } catch (error) {
+      // A savepoint that cannot start ends the outer transaction too, as in PostgreSQL.
+      if (depth || (open && !this.db.isTransaction)) failures.set(this.db, error);
+      throw error;
+    }
     this.depth = depth + 1;
     try {
-      const result = fn();
-      requireThat(!result?.then, 'ASYNC_SQL_TRANSACTION');
+      const result = runSynchronously(fn);
+      if (failures.has(this.db)) throw failures.get(this.db);
       this.db.exec(depth ? 'RELEASE ' + savepoint : 'COMMIT');
       return result;
     } catch (error) {
-      this.db.exec(depth ? 'ROLLBACK TO ' + savepoint : 'ROLLBACK');
-      if (depth) this.db.exec('RELEASE ' + savepoint);
+      // This fails too when SQLite has ended the transaction itself, for example on a full disk.
+      try {
+        this.db.exec(depth ? 'ROLLBACK TO ' + savepoint : 'ROLLBACK');
+        if (depth) this.db.exec('RELEASE ' + savepoint);
+        failures.delete(this.db);
+      } catch (failure) {
+        if (!failures.has(this.db)) failures.set(this.db, failure);
+      }
       throw error;
     } finally {
       this.depth = depth;
+      if (!depth && !this.db.isTransaction) failures.delete(this.db);
     }
   }
   get(namespace, id) {
-    const r = this.db.prepare('SELECT * FROM state WHERE namespace=? AND id=?').get(namespace, id);
+    const r = statements(this).prepare('SELECT * FROM state WHERE namespace=? AND id=?').get(namespace, id);
     return r && { revision: r.revision, value: decodeCBOR(r.value) };
   }
   list(namespace) {
-    return this.db.prepare('SELECT id FROM state WHERE namespace=? ORDER BY id').all(namespace);
+    return statements(this).prepare('SELECT id FROM state WHERE namespace=? ORDER BY id').all(namespace);
   }
   put(namespace, id, value, expectedRevision = -1) {
     return this.transaction(() => {
       const current = this.get(namespace, id);
       requireThat((current?.revision ?? -1) === expectedRevision, 'CAS_CONFLICT');
       const revision = expectedRevision + 1;
-      this.db
+      statements(this)
         .prepare(
           'INSERT INTO state VALUES(?,?,?,?) ON CONFLICT(namespace,id) DO UPDATE SET revision=excluded.revision,value=excluded.value',
         )
-        .run(namespace, id, revision, dcbor(value));
+        .run(namespace, id, revision, storedCBOR(value));
       return revision;
     });
   }
-  // Retention: removes a row whose revision is unchanged since the caller read it.
+  // Retention: removes a row whose revision is unchanged since the caller read it. A row that is
+  // created again starts at the same revision, so the caller reads it in the same transaction.
   delete(namespace, id, expectedRevision) {
-    const r = this.db
+    requireThat(this.depth > 0, 'TRANSACTION_REQUIRED');
+    const r = statements(this)
       .prepare('DELETE FROM state WHERE namespace=? AND id=? AND revision=?')
       .run(namespace, id, expectedRevision);
     requireThat(r.changes === 1, 'CAS_CONFLICT');
   }
   issueNonce(scope, ttl = 120) {
+    requireScope();
     const value = b64u(random());
-    this.db
+    statements(this)
       .prepare('INSERT INTO nonce(scope,value,expires) VALUES(?,?,?)')
       .run(scope, value, now() + ttl);
     return value;
   }
   // A nonce is valid while at < expires; purgeNonces removes the rest, consumed or not.
   consumeNonce(scope, value, at = now()) {
-    const r = this.db
+    requireScope();
+    const r = statements(this)
       .prepare(
         'UPDATE nonce SET consumed=1 WHERE scope=? AND value=? AND consumed=0 AND expires>?',
       )
       .run(scope, value, at);
     requireThat(r.changes === 1, 'NONCE_EXPIRED_OR_REPLAY');
   }
-  purgeNonces(at = now()) {
-    return Number(this.db.prepare('DELETE FROM nonce WHERE expires<=?').run(at).changes);
+  purgeNonces(at = now(), limit) {
+    requireScope();
+    // SQLite reads a negative LIMIT as none.
+    return Number(
+      statements(this)
+        .prepare(
+          'DELETE FROM nonce WHERE rowid IN (SELECT rowid FROM nonce WHERE expires<=? LIMIT ?)',
+        )
+        .run(at, limit ?? -1).changes,
+    );
   }
   reserve(id, digest) {
     return this.transaction(() => {
-      const row = this.db.prepare('SELECT * FROM operations WHERE id=?').get(id);
+      const row = statements(this).prepare('SELECT * FROM operations WHERE id=?').get(id);
       if (row) {
         requireThat(equal(Buffer.from(row.digest), digest), 'IDEMPOTENCY_CONFLICT');
         return row;
       }
-      this.db
+      statements(this)
         .prepare('INSERT INTO operations VALUES(?,?,?,NULL,?)')
         .run(id, digest, 'DISPATCHED', now());
       return null;
     });
   }
   complete(id, result) {
-    const r = this.db
+    requireStoredResult(result);
+    requireScope();
+    const r = statements(this)
       .prepare(
         "UPDATE operations SET status='COMPLETED', result=?, updated=? WHERE id=? AND status='DISPATCHED'",
       )
@@ -123,14 +184,17 @@ export class Journal {
     requireThat(r.changes === 1, 'OPERATION_STATE');
   }
   uncertain(id) {
-    this.db
+    requireScope();
+    statements(this)
       .prepare(
         "UPDATE operations SET status='UNKNOWN_EXECUTION',updated=? WHERE id=? AND status='DISPATCHED'",
       )
       .run(now(), id);
   }
   reconcile(id, result) {
-    const r = this.db
+    requireStoredResult(result);
+    requireScope();
+    const r = statements(this)
       .prepare(
         "UPDATE operations SET status='COMPLETED',result=?,updated=? WHERE id=? AND status IN ('DISPATCHED','UNKNOWN_EXECUTION')",
       )
@@ -138,7 +202,7 @@ export class Journal {
     requireThat(r.changes === 1, 'OPERATION_STATE');
   }
   result(id) {
-    const r = this.db.prepare('SELECT status,result FROM operations WHERE id=?').get(id);
+    const r = statements(this).prepare('SELECT status,result FROM operations WHERE id=?').get(id);
     return (
       r && {
         status: r.status === 'DISPATCHED' ? 'UNKNOWN_EXECUTION' : r.status,
@@ -371,8 +435,7 @@ export class SigningGateway {
       this.journal.complete(id, dcbor(result));
       return result;
     } catch (error) {
-      this.journal.uncertain(id);
-      throw error;
+      throw afterFailure(error, () => this.journal.uncertain(id));
     }
   }
   getOperationResult(operationID) {

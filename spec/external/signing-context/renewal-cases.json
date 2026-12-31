@@ -2060,6 +2060,25 @@
    }
   },
   {
+   "id": "record-renewal-of-a-request-for-two-signatures",
+   "rule": "request",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "request",
+      "numSignatures"
+     ],
+     2
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
    "id": "record-renewal-of-another-hash",
    "rule": "request",
    "record": "renewed",

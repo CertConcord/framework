@@ -328,6 +328,11 @@ export function statusResult(status, reason, details = {}) {
   });
 }
 
+export function requireGoodStatus(assessment) {
+  if (assessment.overall !== 'VALID')
+    throw new VerificationError(assessment.reason, assessment.overall, 'status');
+}
+
 export function evaluateStatusEvidence(verify, prefix) {
   try {
     return verify();

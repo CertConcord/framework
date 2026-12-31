@@ -13,6 +13,7 @@ import {
   equal,
 } from './core.mjs';
 import { OID, algID, generalizedTime } from './pki.mjs';
+import { generalNameTags } from './certificate-extension-syntax.mjs';
 
 const HASHES = new Map([
   [OID.sha256, { name: 'sha256', length: 32 }],
@@ -314,6 +315,78 @@ export function parseTimestampResponse(responseDER) {
   });
 }
 
+const tags = (node) => node.children.map(({ tag }) => tag.toString(16)).join();
+const isAlgorithm = (node) => node.tag === 0x30 && Boolean(oidText(node.children[0]));
+
+function isTSTInfo(raw) {
+  const info = parseDER(raw),
+    [version, policy, imprint, , time, ...rest] = info.children,
+    tsa = rest.find((field) => field.tag === 0xa0);
+  return (
+    info.tag === 0x30 &&
+    /^2,6,30,2,18(,30)?(,1)?(,2)?(,a0)?(,a1)?$/.test(tags(info)) &&
+    intValue(version) === 1n &&
+    Boolean(oidText(policy)) &&
+    tags(imprint) === '30,4' &&
+    isAlgorithm(imprint.children[0]) &&
+    imprint.children[1].value.length > 0 &&
+    /^\d{14}(\.\d*[1-9])?Z$/.test(time.value.toString('latin1')) &&
+    (!tsa ||
+      (tsa.children.length === 1 &&
+        generalNameTags.has(tsa.children[0].tag) &&
+        tsa.children[0].value.length > 0))
+  );
+}
+
+function isSignerInfo(signer) {
+  const [version, identifier, digest, attributes, algorithm] = signer.children,
+    // RFC 5652 section 5.3: the version follows the form of the identifier.
+    versions = { 0x30: 1n, 0x80: 3n };
+  return (
+    signer.tag === 0x30 &&
+    /^2,(30|80),30,a0,30,4(,a1)?$/.test(tags(signer)) &&
+    intValue(version) === versions[identifier.tag] &&
+    isAlgorithm(digest) &&
+    isAlgorithm(algorithm) &&
+    [OID.contentType, OID.messageDigest].every((id) =>
+      attributes.children.some((attribute) => oidText(attribute.children[0]) === id),
+    )
+  );
+}
+
+function isTimestampToken(tokenDER) {
+  const token = parseDER(tokenDER),
+    [id, wrapper] = token.children,
+    signed = wrapper.children[0],
+    [version, digests, content] = signed.children,
+    [type, encapsulated] = content.children,
+    signers = signed.children.at(-1);
+  return (
+    tags(token) === '6,a0' &&
+    equal(id.raw, oid(OID.signed)) &&
+    tags(wrapper) === '30' &&
+    /^2,31,30(,a0)?(,a1)?,31$/.test(tags(signed)) &&
+    [3n, 4n, 5n].includes(intValue(version)) &&
+    digests.children.every(isAlgorithm) &&
+    tags(content) === '6,a0' &&
+    equal(type.raw, oid(OID.tstInfo)) &&
+    tags(encapsulated) === '4' &&
+    isTSTInfo(encapsulated.children[0].value) &&
+    signers.children.length === 1 &&
+    isSignerInfo(signers.children[0])
+  );
+}
+
+function checkTimestampToken(tokenDER) {
+  let valid = false;
+  try {
+    valid = isTimestampToken(tokenDER);
+  } catch {
+    // A part that cannot be read has the wrong form.
+  }
+  check(valid, 'TSP_TOKEN_ENCODING');
+}
+
 export function encodeTimestampResponse({
   status,
   tokenDER,
@@ -343,7 +416,8 @@ export function encodeTimestampResponse({
       ),
       ...(tokenDER !== undefined ? [bytes(tokenDER, 1048576, 'TOKEN')] : []),
     );
-    parseTimestampResponse(response);
+    const parsed = parseTimestampResponse(response);
+    if (status === 0 || status === 1) checkTimestampToken(parsed.tokenDER);
     return response;
   });
 }

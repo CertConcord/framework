@@ -17,6 +17,19 @@ export class ProtocolError extends Error {
 export function requireThat(condition, code) {
   if (!condition) throw new ProtocolError(code);
 }
+/**
+ * Runs `record`, which notes in the journal how a call failed, and returns `error`, the failure of
+ * that call. When `record` fails as well, `error` stays the one to report: the reservation remains,
+ * and an operation without a recorded outcome is never dispatched again.
+ */
+export function afterFailure(error, record) {
+  try {
+    record();
+  } catch {
+    /* The reservation of the operation remains. */
+  }
+  return error;
+}
 // CertConcord rule for its own signed status controls (authority, certificate and
 // organization delegation status): nextUpdate - publishedAt is at most seven days.
 export const STATUS_MAX_LIFETIME = 604800;
@@ -63,6 +76,20 @@ function head(major, n) {
   }
   return out;
 }
+const LONG_MARK_RUN = /\p{M}{31}/u;
+// Two neighbours that normalization changes on their own are changed in the whole text too, so
+// marks that are out of order are found pair by pair.
+export function isNFC(text) {
+  if (LONG_MARK_RUN.test(text)) {
+    let before = '';
+    for (const char of text) {
+      const pair = before + char;
+      if (before >= '\u0300' && char >= '\u0300' && pair !== pair.normalize('NFC')) return false;
+      before = char;
+    }
+  }
+  return text === text.normalize('NFC');
+}
 export function dcbor(value, depth = 0) {
   requireThat(depth <= 32, 'DEPTH_LIMIT');
   if (value === null) return Buffer.from([0xf6]);
@@ -76,7 +103,7 @@ export function dcbor(value, depth = 0) {
     return Buffer.concat([head(2, value.length), value]);
   if (typeof value === 'string') {
     requireThat(
-      value === value.normalize('NFC') &&
+      isNFC(value) &&
         !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(value),
       'NONCANONICAL_TEXT',
     );
@@ -168,6 +195,19 @@ export function decodeCBOR(input, { maxBytes = 16 * 1024 * 1024, maxItems = 1000
   requireThat(p === b.length && equal(dcbor(result), b), 'NONCANONICAL_CBOR');
   return result;
 }
+/** Encode a record for storage. What decodeCBOR refuses to read back is refused here. */
+export function storedCBOR(value, code = 'STATE_LIMIT') {
+  const encoded = dcbor(value);
+  try {
+    decodeCBOR(encoded);
+  } catch {
+    throw new ProtocolError(code);
+  }
+  return encoded;
+}
+/** The size limit of decodeCBOR in bytes for the stored result of an operation. */
+export const requireStoredResult = (result) =>
+  requireThat(Buffer.byteLength(result) <= 16 * 1024 * 1024, 'STATE_LIMIT');
 export const D = (label, value) => dcbor(['CertConcord', 3, label, value]);
 export const H = (label, value) => sha512(D(label, value));
 
@@ -212,6 +252,13 @@ export function oid(value, relative = false) {
   }
   return der(relative ? 13 : 6, Buffer.concat(a.map(base128)));
 }
+// The content octets of an INTEGER or ENUMERATED under X.690 section 8.3.2.
+const minimalInteger = (value) =>
+  value.length > 0 &&
+  !(
+    value.length > 1 &&
+    ((value[0] === 0 && !(value[1] & 128)) || (value[0] === 255 && value[1] & 128))
+  );
 export function parseDER(input) {
   const b = bytes(input);
   requireThat(b.length <= 16 * 1024 * 1024, 'SIZE_LIMIT');
@@ -247,14 +294,7 @@ export function parseDER(input) {
         'DER_TIME_CHARACTER',
       );
     if (tag === 2) {
-      requireThat(
-        value.length > 0 &&
-          !(
-            value.length > 1 &&
-            ((value[0] === 0 && !(value[1] & 128)) || (value[0] === 255 && value[1] & 128))
-          ),
-        'DER_INTEGER',
-      );
+      requireThat(minimalInteger(value), 'DER_INTEGER');
     }
     if (tag === 0x31)
       for (let i = 1; i < children.length; i++)
@@ -276,6 +316,10 @@ export function relativeOidText(node) {
   requireThat(node?.tag === 13, 'EXPECTED_RELATIVE_OID');
   return arcText(node);
 }
+// Decimal text of a number takes more than linear time, and an algorithm identifier is read before
+// any signature. An arc of more than 256 bits is therefore written as 0x and hexadecimal digits. A
+// TrustAnchorID has at most 32 octets and stays decimal: its text is a part of what a cosigner signs.
+const arcDigits = (arc) => (arc >> 256n === 0n ? arc.toString(10) : `0x${arc.toString(16)}`);
 function arcText(node) {
   const a = [],
     { value } = node;
@@ -294,7 +338,7 @@ function arcText(node) {
       first < 40n ? first : first < 80n ? first - 40n : first - 80n,
     );
   }
-  return a.join('.');
+  return a.map(arcDigits).join('.');
 }
 // The length of a number is the sender's choice, before any signature is checked. A BigInt that grows
 // by one octet at a time takes quadratic time, and one conversion does not.
@@ -520,22 +564,129 @@ function requireKnownRSA(key, checked, code) {
   requireThat(checked || !['rsa', 'rsa-pss'].includes(key.asymmetricKeyType), code);
   return key;
 }
+export const compositeSignatureAlgorithms = new Set(
+  Array.from({ length: 18 }, (_, index) => `1.3.6.1.5.5.7.6.${37 + index}`),
+);
+
+export class PublicKeyAlgorithmError extends ProtocolError {
+  constructor(certificate = false) {
+    super(
+      certificate ? 'CERTIFICATE_KEY_ALGORITHM_UNSUPPORTED' : 'PUBLIC_KEY_ALGORITHM_UNSUPPORTED',
+    );
+    this.overall = 'UNSUPPORTED';
+    this.dimension = 'integrity';
+  }
+}
+
+const ecPublicKey = '1.2.840.10045.2.1';
+const namedCurves = new Set([
+  ...Array.from({ length: 7 }, (_, i) => `1.2.840.10045.3.1.${i + 1}`),
+  ...[1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 16, 17, 18, 19, 20].map((n) => `1.2.840.10045.3.0.${n}`),
+  ...[
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 16, 17, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
+    35, 36, 37, 38, 39,
+  ].map((n) => `1.3.132.0.${n}`),
+  ...Array.from({ length: 14 }, (_, i) => `1.3.36.3.3.2.8.1.1.${i + 1}`),
+  '1.2.156.10197.1.301',
+  ...[1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `2.23.43.1.4.${n}`),
+]);
+const keyAlgorithms = new Set([
+  ...rsaAlgorithms,
+  ecPublicKey,
+  '1.2.840.10040.4.1',
+  '1.2.840.10046.2.1',
+  '1.2.840.113549.1.3.1',
+  '1.3.101.110',
+  '1.3.101.111',
+  '1.3.101.112',
+  '1.3.101.113',
+  ...Array.from({ length: 15 }, (_, i) => `2.16.840.1.101.3.4.3.${i + 17}`),
+  ...Array.from({ length: 3 }, (_, i) => `2.16.840.1.101.3.4.4.${i + 1}`),
+]);
+
+// X.690 for the parameters of an unknown algorithm: every other reader of them stops at the identifier.
+function wellFormedDER({ tag, value, children }) {
+  if (tag < 0x40) {
+    const number = tag & 31;
+    // EXTERNAL, EMBEDDED PDV, SEQUENCE, SET and CHARACTER STRING are constructed, and no other type is.
+    if (number === 0 || [8, 11, 16, 17, 29].includes(number) !== Boolean(children)) return false;
+    if (tag === 1 && !(value.length === 1 && [0, 255].includes(value[0]))) return false;
+    if (tag === 3 && !wellFormedBits(value)) return false;
+    if (tag === 5 && value.length) return false;
+    if (tag === 10 && !minimalInteger(value)) return false;
+    if (tag === 6 || tag === 13)
+      try {
+        arcText({ tag, value });
+      } catch {
+        return false;
+      }
+  }
+  return (children ?? []).every(wellFormedDER);
+}
+const wellFormedBits = (value) =>
+  value.length > 0 &&
+  value[0] <= 7 &&
+  (value.length > 1 || value[0] === 0) &&
+  (value.at(-1) & ((1 << value[0]) - 1)) === 0;
+
+function keyAlgorithm(spki, code) {
+  const [algorithm, key] = spki.children ?? [];
+  requireThat(
+    spki.tag === 0x30 &&
+      spki.children.length === 2 &&
+      algorithm.tag === 0x30 &&
+      [1, 2].includes(algorithm.children.length) &&
+      algorithm.children[0].tag === 6 &&
+      key.tag === 3 &&
+      key.value.length > 0,
+    code,
+  );
+  const [identifier, parameters] = algorithm.children;
+  let id, parameterOID;
+  try {
+    id = oidText(identifier);
+    if (parameters?.tag === 6) parameterOID = oidText(parameters);
+  } catch {
+    throw new ProtocolError(code);
+  }
+  requireThat(parameters?.tag !== 5 || parameters.value.length === 0, code);
+  if (id === ecPublicKey) requireThat(parameterOID !== undefined || parameters?.tag === 0x30, code);
+  if (compositeSignatureAlgorithms.has(id))
+    requireThat(!parameters && key.value.length > 1 && key.value[0] === 0, code);
+  const known =
+    keyAlgorithms.has(id) &&
+    (id !== ecPublicKey || parameterOID === undefined || namedCurves.has(parameterOID));
+  // The key of every known algorithm is a whole number of octets. For another one DER is all that is known.
+  requireThat(
+    known
+      ? key.value[0] === 0
+      : wellFormedBits(key.value) && (!parameters || wellFormedDER(parameters)),
+    code,
+  );
+  return { composite: compositeSignatureAlgorithms.has(id), known };
+}
+
 function importSPKI(value, code, usable) {
   let spki;
   try {
     spki = parseDER(value);
   } catch {
-    throw new ProtocolError('PUBLIC_KEY_ENCODING');
+    throw new ProtocolError(code);
   }
+  const algorithm = keyAlgorithm(spki, code);
+  const unsupported = () => new PublicKeyAlgorithmError(code === 'CERTIFICATE_SPKI');
+  if (algorithm.composite) throw unsupported();
   requirePointForm(spki, code);
   const checked = requireRSAForm(spki, code, usable);
-  return requireKnownRSA(
-    crypto.createPublicKey({ key: value, type: 'spki', format: 'der' }),
-    checked,
-    code,
-  );
+  let key;
+  try {
+    key = crypto.createPublicKey({ key: value, type: 'spki', format: 'der' });
+  } catch {
+    throw algorithm.known ? new ProtocolError(code) : unsupported();
+  }
+  return requireKnownRSA(key, checked, code);
 }
-/** Import one DER SubjectPublicKeyInfo. Native import ignores bytes after it, so check them here. */
+/** Import exactly one DER SubjectPublicKeyInfo. Encoding errors use the supplied code. */
 export const publicFromDER = (value, code = 'PUBLIC_KEY_ENCODING') => importSPKI(value, code, true);
 /**
  * Import the key of a configured record that is only compared with a key that publicFromDER has read.
@@ -551,9 +702,7 @@ class Certificate extends crypto.X509Certificate {
   get publicKey() {
     const fields = parseDER(this.raw).children[0].children,
       spki = fields[fields[0].tag === 0xa0 ? 6 : 5];
-    requirePointForm(spki, 'CERTIFICATE_SPKI');
-    const checked = requireRSAForm(spki, 'CERTIFICATE_SPKI');
-    return requireKnownRSA(super.publicKey, checked, 'CERTIFICATE_SPKI');
+    return importSPKI(spki.raw, 'CERTIFICATE_SPKI', true);
   }
   /** The key without the checks of its form, only to find the root whose key verifies a signature. */
   get uncheckedKey() {
@@ -562,6 +711,10 @@ class Certificate extends crypto.X509Certificate {
 }
 /**
  * An X509Certificate that checks the form of an EC or RSA key when the key is read, as publicFromDER does.
- * The encoding of the certificate is not checked before that.
+ * Refuses input beyond the one DER certificate. Other encoding checks run when its key is read.
  */
-export const certificateFromDER = (raw) => new Certificate(raw);
+export const certificateFromDER = (raw) => {
+  const certificate = new Certificate(raw);
+  requireThat(equal(certificate.raw, Buffer.from(raw)), 'CERTIFICATE_STRUCTURE');
+  return certificate;
+};

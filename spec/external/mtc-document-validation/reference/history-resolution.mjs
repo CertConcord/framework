@@ -187,6 +187,7 @@ function resolveAuthorityHistory_unchecked(input) {
     stream.sealThrough = seal.record.through;
     stream.knowledgeThrough = Math.min(seal.record.through, observedLimit);
     stream.lastSequence = stream.chain.at(-1).record.sequence;
+    stream.lastDigest = stream.chain.at(-1).digest;
     // A stream that rotated in the resolution head continues under its current key.
     // A stream continues under its key state at the end of the resolution head, and later heads
     // follow rotations under the same rule as section 3.3.
@@ -206,9 +207,12 @@ function resolveAuthorityHistory_unchecked(input) {
     applyAuthorityRecord(stream.state, item, rotationKeys);
     if (item.record.sequence <= stream.lastSequence) fail('HISTORY_FORK');
     if (item.record.sequence !== stream.lastSequence + 1) fail('HISTORY_SEQUENCE_GAP');
+    // The next number on another predecessor: the source signed two different records under one number.
+    if (item.record.previousSha256 !== stream.lastDigest) fail('HISTORY_FORK');
     if (item.record.announcedAt <= stream.knowledgeThrough ||
         (notAfter !== null && item.record.announcedAt <= notAfter)) fail('HISTORY_BACKDATED_RECORD');
     stream.lastSequence = item.record.sequence;
+    stream.lastDigest = item.digest;
   }
 
   const facts = [];

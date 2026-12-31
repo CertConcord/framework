@@ -91,7 +91,13 @@ function entriesOf(raw, { serial, issuerName, issuerKey }) {
   if (fields[0]?.tag === 2) need(intValue(fields.shift()) === 1n);
   const [inner, issuer, issued] = fields.splice(0, 3);
   need(issued && equal(inner.raw, algorithm.raw) && issuer.tag === 0x30);
-  if (!sameDistinguishedName(issuer.raw, issuerName)) return [];
+  let another = false;
+  try {
+    another = !sameDistinguishedName(issuer.raw, issuerName);
+  } catch {
+    // A name that cannot be compared does not show another issuer: the signature decides.
+  }
+  if (another) return [];
   const thisUpdate = time(issued);
   if ([23, 24].includes(fields[0]?.tag)) time(fields.shift());
   const list = fields[0]?.tag === 0x30 ? fields.shift().children : [];

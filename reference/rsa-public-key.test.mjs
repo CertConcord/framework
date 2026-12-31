@@ -15,6 +15,7 @@ import { attestationPathReason } from './key-attestation.mjs';
 import { verifyX5C } from './openid.mjs';
 import { timestampRequest, verifyTimestampToken } from './timestamp.mjs';
 import { classicalTimestampAuthority } from './timestamp-pq-subset-fixtures.mjs';
+import { issueUncheckedCertificateForTest } from './unchecked-certificate-fixtures.mjs';
 import { verificationOutcome } from './verification-result.mjs';
 
 // The key in an SPKI is one RSAPublicKey with a usable exponent. Native import does not check this.
@@ -199,7 +200,7 @@ function path(exponent, signed, id) {
   const root = c.generate('ml-dsa-87'),
     names = ['root', 'authority', 'leaf'].map((text) => p.name(`Example ${text}`)),
     issue = (options) =>
-      p.issueCertificate(
+      issueUncheckedCertificateForTest(
         {
           publicKey: c.generate('ml-dsa-65').publicKey,
           notBefore: at - 600,

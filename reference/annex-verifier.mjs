@@ -22,6 +22,7 @@ import {
 } from './no-revocation.mjs';
 import { statusURIAllowed } from './status-uri.mjs';
 import { StatusTokenCache, assessStatus } from './status-cache.mjs';
+import { requireGoodStatus } from './status-result.mjs';
 
 function plain(v) {
   if (v instanceof Map) return Object.fromEntries([...v].map(([k, x]) => [k, plain(x)]));
@@ -215,7 +216,7 @@ export class AnnexCVerifier {
             chain.faults,
           ),
       });
-      requireThat(assessment.overall === 'VALID', assessment.reason);
+      requireGoodStatus(assessment);
     }
     const qualification = {
       format: 'mso_mdoc',

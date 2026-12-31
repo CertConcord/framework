@@ -16,7 +16,7 @@ const connected = client.connect();
 const query = (sql, values = []) => client.query(sql, values);
 const sql = {
   get: 'SELECT revision,value FROM certconcord_storage.state WHERE tenant=$1 AND namespace=$2 AND id=$3',
-  list: 'SELECT id FROM certconcord_storage.state WHERE tenant=$1 AND namespace=$2 ORDER BY id',
+  list: 'SELECT id FROM certconcord_storage.state WHERE tenant=$1 AND namespace=$2 AND ($3::text IS NULL OR id>$3) ORDER BY id LIMIT $4',
   put: `INSERT INTO certconcord_storage.state VALUES($1,$2,$3,$4,$5)
     ON CONFLICT(tenant,namespace,id) DO UPDATE SET revision=EXCLUDED.revision,value=EXCLUDED.value`,
   delete:
@@ -24,7 +24,8 @@ const sql = {
   issueNonce: 'INSERT INTO certconcord_storage.nonce VALUES($1,$2,$3,$4,false)',
   consumeNonce:
     'UPDATE certconcord_storage.nonce SET consumed=true WHERE tenant=$1 AND scope=$2 AND value=$3 AND consumed=false AND expires > $4',
-  purgeNonces: 'DELETE FROM certconcord_storage.nonce WHERE tenant=$1 AND expires <= $2',
+  purgeNonces: `DELETE FROM certconcord_storage.nonce WHERE tenant=$1 AND (scope,value) IN
+    (SELECT scope,value FROM certconcord_storage.nonce WHERE tenant=$1 AND expires <= $2 LIMIT $3)`,
   operation: 'SELECT digest,status,result FROM certconcord_storage.operations WHERE tenant=$1 AND id=$2',
   reserve: "INSERT INTO certconcord_storage.operations VALUES($1,$2,$3,'DISPATCHED',NULL,$4)",
   complete:
@@ -50,7 +51,9 @@ parentPort.on('message', async ({ op, args, memory }) => {
       await query('SELECT pg_advisory_xact_lock(hashtextextended($1, 771927))', [tenant]);
       response = true;
     } else if (['commit', 'rollback'].includes(op)) {
-      await query(op.toUpperCase());
+      const { command } = await query(op.toUpperCase());
+      // The server answers COMMIT with ROLLBACK when a statement of the transaction failed.
+      if (command !== op.toUpperCase()) throw Object.assign(Error(), { code: 'ROLLED_BACK' });
       response = true;
     } else if (['savepoint', 'release', 'rollbackTo'].includes(op)) {
       if (!Number.isSafeInteger(args[0]) || args[0] < 1) throw Error('SAVEPOINT');
@@ -84,7 +87,7 @@ parentPort.on('message', async ({ op, args, memory }) => {
     }
     response = {
       ok: false,
-      code: /^[0-9A-Z]{5}$/.test(error.code ?? '') ? error.code : 'UNAVAILABLE',
+      code: /^(?:[0-9A-Z]{5}|ROLLED_BACK)$/.test(error.code ?? '') ? error.code : 'UNAVAILABLE',
     };
   }
   let bytes = serialize(response);

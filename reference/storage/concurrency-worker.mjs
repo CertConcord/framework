@@ -3,7 +3,7 @@ import { IndexedMerkleLog } from './merkle.mjs';
 import { Journal } from '../state.mjs';
 import { StatusList } from '../openid.mjs';
 import { createPrivateKey, createPublicKey } from 'node:crypto';
-import { TlogWitness } from '../transparency.mjs';
+import { TlogMirror, TlogWitness } from '../transparency.mjs';
 const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.max(0, ms));
 const config = JSON.parse(process.env.CERTCONCORD_TEST_DB);
 const j = config.path ? new Journal(config.path) : new PostgresJournal(config),
@@ -35,6 +35,50 @@ try {
     process.stdout.write(
       JSON.stringify(Array.from({ length: count }, () => status.allocate().status_list)),
     );
+  } else if (mode === 'mirror') {
+    const q = JSON.parse(process.argv[3]),
+      der = (value, type) => ({ key: Buffer.from(value, 'base64'), format: 'der', type }),
+      log = {
+        name: q.logName,
+        publicKey: createPublicKey(der(q.logKey, 'spki')),
+        scheme: 'mldsa87-log',
+      },
+      mirror = new TlogMirror({
+        journal: j,
+        logs: new Map([[log.name, log]]),
+        signer: {
+          name: q.witnessName,
+          privateKey: createPrivateKey(der(q.witnessKey, 'pkcs8')),
+          scheme: 'CERTCONCORD-MLDSA87-SUBTREE-v1',
+        },
+      });
+    if (q.waitForSize) {
+      const transaction = j.transaction.bind(j);
+      let first = true;
+      j.transaction = (fn) => {
+        const outer = !j.depth;
+        const result = transaction(fn);
+        if (outer && first) {
+          first = false;
+          const deadline = Date.now() + 10000;
+          while (BigInt(j.get('mirror-data', log.name)?.value.size ?? 0) < BigInt(q.waitForSize)) {
+            if (Date.now() >= deadline) throw Error('Mirror publication timed out');
+            pause(10);
+          }
+        }
+        return result;
+      };
+    }
+    // The larger upload starts when the smaller one has stored its entries, so that one meets the
+    // larger checkpoint between its two transactions.
+    for (
+      const deadline = Date.now() + 10000;
+      mirror.storedSize(log.name) < q.waitForStored;
+      pause(10)
+    )
+      if (Date.now() >= deadline) throw Error('Mirror entries timed out');
+    pause(q.start - Date.now());
+    process.stdout.write(JSON.stringify(mirror.addEntries(Buffer.from(q.body, 'base64'))));
   } else if (mode === 'checkpoint') {
     // Holds after the first read of the stored checkpoint, so that another process can read it too.
     const q = JSON.parse(process.argv[3]),

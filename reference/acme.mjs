@@ -1,6 +1,7 @@
 import { resolveTxt } from 'node:dns/promises';
 import { createPublicKey } from 'node:crypto';
 import {
+  ProtocolError,
   random,
   b64u,
   unb64u,
@@ -21,6 +22,38 @@ import { verifyCSR } from './enrollment.mjs';
 import { parseCertificate } from './pki.mjs';
 import { decodeCBOR } from './core.mjs';
 import { classicalKeyTier } from './classical-deadline.mjs';
+// The HTTP layer of the deployment sends `type` as the type of the problem document.
+const problem = (code, type) =>
+  Object.assign(new ProtocolError(code), { type: 'urn:ietf:params:acme:error:' + type });
+const jsonObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
+const invalidAuthorization = (authorization, at) =>
+  authorization.status === 'invalid' || authorization.expiresAt <= at;
+
+// RFC 6068 section 2 permits UTF-8 in both parts of an address when it is percent-encoded.
+const atom = "[A-Za-z0-9!#$%&'*+\\/=?^_`{|}~\\u{a0}-\\u{10ffff}-]+";
+const quoted =
+  '"(?:[\\x20-\\x21\\x23-\\x5b\\x5d-\\x7e\\u{a0}-\\u{10ffff}]|\\\\[\\x20-\\x7e])*"';
+const label = '[A-Za-z0-9\\u{a0}-\\u{10ffff}-]+';
+const domain = '(?:' + label + '(?:\\.' + label + ')*|\\[[A-Za-z0-9:.]+\\])';
+const mailbox = new RegExp(
+  '^(?:' + quoted + '|' + atom + '(?:\\.' + atom + ')*)@' + domain + '$', 'u');
+
+function checkContacts(contacts) {
+  const check = (value) => { if (!value) throw problem('ACME_CONTACT', 'invalidContact'); };
+  check(Array.isArray(contacts));
+  for (const uri of contacts) {
+    check(typeof uri === 'string');
+    if (!/^mailto:/i.test(uri)) continue;
+    const encoded = uri.slice(7);
+    // RFC 6068 section 2: the characters of an address in a URI, and a literal separator.
+    check(/^[A-Za-z0-9._~!$'()*+;:@&=%[\]-]*$/.test(encoded) && encoded.includes('@'));
+    let address;
+    try { address = decodeURIComponent(encoded); }
+    catch { check(false); }
+    // A percent-encoded comma is data, not an RFC 6068 mailbox separator.
+    check(mailbox.test(address));
+  }
+}
 const idFromURL = (url) => new URL(url).pathname.split('/').at(-1);
 function flattened(token) {
   const [p, payload, signature] = token.split('.');
@@ -28,7 +61,8 @@ function flattened(token) {
 }
 function compact(jws) {
   requireThat(
-    jws && Object.keys(jws).sort().join(',') === 'payload,protected,signature',
+    jws && Object.keys(jws).sort().join(',') === 'payload,protected,signature' &&
+      Object.values(jws).every((value) => typeof value === 'string'),
     'ACME_JWS_STRUCTURE',
   );
   return jws.protected + '.' + jws.payload + '.' + jws.signature;
@@ -48,7 +82,7 @@ function certificateChain(body) {
   const lines = body.toString('latin1').split(/\r\n|\r|\n/);
   requireThat(lines.pop() === '', 'ACME_CERTIFICATE_CHAIN');
   let index = 0,
-    count = 0;
+    count = 0, leaf;
   while (index < lines.length) {
     requireThat(lines[index++] === '-----BEGIN CERTIFICATE-----', 'ACME_CERTIFICATE_CHAIN');
     const encoded = [];
@@ -68,11 +102,12 @@ function certificateChain(body) {
       Buffer.from(base64, 'base64').toString('base64') === base64,
       'ACME_CERTIFICATE_CHAIN',
     );
+    if (count === 0) leaf = Buffer.from(base64, 'base64');
     index++;
     count++;
   }
   requireThat(count > 0, 'ACME_CERTIFICATE_CHAIN');
-  return body;
+  return { chain: body, leaf };
 }
 export class ACMEClient {
   constructor({ directoryURL, privateKey, allowLoopback = false }) {
@@ -101,6 +136,8 @@ export class ACMEClient {
   }
   async post(url, payload, { useJWK = false, key = this.privateKey } = {}) {
     requireThat(new URL(url).origin === new URL(this.directoryURL).origin, 'ACME_ENDPOINT_ORIGIN');
+    if (payload && Object.hasOwn(payload, 'contact') &&
+        (url === this.directory?.newAccount || url === this.accountURL)) checkContacts(payload.contact);
     for (let attempt = 0; attempt < 2; attempt++) {
       const nonce = this.nextNonce ?? (await this.nonce());
       this.nextNonce = undefined;
@@ -118,18 +155,21 @@ export class ACMEClient {
         allowLoopback: this.allowLoopback,
       });
       this.nextNonce = r.headers.get('replay-nonce') ?? undefined;
-      const json = (r.headers.get('content-type') ?? '').includes('json')
+      const json = (r.headers.get('content-type') ?? '').toLowerCase().includes('json')
         ? decodeJSON(r.body)
         : undefined;
       if (r.status >= 400) {
         if (attempt === 0 && json?.type === 'urn:ietf:params:acme:error:badNonce') continue;
-        throw Error(json?.type ?? 'ACME_HTTP_' + r.status);
+        const error = Error(json?.type ?? 'ACME_HTTP_' + r.status);
+        if (typeof json?.detail === 'string') error.detail = json.detail;
+        throw error;
       }
       return { status: r.status, headers: r.headers, json, body: r.body };
     }
     throw Error('ACME_NONCE_RETRY');
   }
   async createAccount({ contact = [], termsOfServiceAgreed = false, externalAccountBinding } = {}) {
+    checkContacts(contact);
     if (!this.directory) await this.discover();
     const r = await this.post(
       this.directory.newAccount,
@@ -144,7 +184,7 @@ export class ACMEClient {
     requireThat(this.accountURL, 'ACME_ACCOUNT_LOCATION');
     return r.json;
   }
-  async newOrder({ identifiers, profile }) {
+  async newOrder({ identifiers, profile, notBefore, notAfter }) {
     const meta = this.directory.meta,
       profiles = meta?.profiles;
     requireThat(
@@ -161,7 +201,7 @@ export class ACMEClient {
           profiles[profile].length > 0),
       'ACME_PROFILE',
     );
-    const r = await this.post(this.directory.newOrder, { identifiers, profile });
+    const r = await this.post(this.directory.newOrder, { identifiers, profile, notBefore, notAfter });
     return { ...r.json, url: r.headers.get('location') };
   }
   async complete(
@@ -234,12 +274,12 @@ export class ACMEClient {
         'application/pem-certificate-chain',
       'ACME_CERTIFICATE_MEDIA_TYPE',
     );
-    const chain = certificateChain(certificate.body);
+    const { chain, leaf } = certificateChain(certificate.body);
     // ACME retrieval is a named live use: no classical deadline applies. The returned chain
     // reports, as a non-enumerable classicalTier, the tier of a classical end-entity key.
     let tier;
     try {
-      tier = classicalKeyTier(certificateFromDER(chain).publicKey);
+      tier = classicalKeyTier(certificateFromDER(leaf).publicKey);
     } catch {
       // A chain whose leaf key Node cannot read reports no tier; the bytes are unchanged.
     }
@@ -270,12 +310,14 @@ export class ACMEService {
     issue,
     verifyChallenge = verifyDNS01,
     revoke,
+    rejectIssuance,
     deviceAttestation,
     defaultProfile,
     termsOfService,
   }) {
     requireThat(
-      [authorizeFinalize, issue, revoke].every((f) => typeof f === 'function'),
+      [authorizeFinalize, issue, revoke].every((f) => typeof f === 'function') &&
+        (rejectIssuance === undefined || typeof rejectIssuance === 'function'),
       'ACME_RA_CALLBACKS_REQUIRED',
     );
     requireThat(
@@ -297,6 +339,7 @@ export class ACMEService {
       issue,
       verifyChallenge,
       revoke,
+      rejectIssuance,
       deviceAttestation,
       defaultProfile,
       termsOfService,
@@ -324,10 +367,16 @@ export class ACMEService {
     const token = compact(jws),
       h = decodeJWS(token).header;
     requireThat(h.url === url && h.alg === 'ES256' && !h.crit, 'ACME_PROTECTED_HEADER');
+    const badNonce = 'urn:ietf:params:acme:error:badNonce';
+    requireThat(h.nonce !== undefined, badNonce);
+    // RFC 8555 section 6.5.2: a nonce that is no base64url text makes the request malformed.
+    if (typeof h.nonce !== 'string' || !/^[A-Za-z0-9_-]+$/.test(h.nonce))
+      throw problem('ACME_PROTECTED_HEADER', 'malformed');
     try {
       this.journal.consumeNonce('acme', h.nonce);
-    } catch {
-      throw Error('urn:ietf:params:acme:error:badNonce');
+    } catch (error) {
+      requireThat(error?.code !== 'NONCE_EXPIRED_OR_REPLAY', badNonce);
+      throw error;
     }
     let account, key;
     if (url === this.baseURL + '/new-account') {
@@ -341,6 +390,7 @@ export class ACMEService {
     }
     const r = verifyJWS(token, key),
       payload = r.payload.length ? decodeJSON(r.payload) : null;
+    requireThat(payload !== null || jws.payload === '', 'ACME_JWS_PAYLOAD');
     return { payload, key, account, kid: h.kid };
   }
   #accountForKey(key) {
@@ -405,9 +455,12 @@ export class ACMEService {
       headers: { ...headers, ...extra },
       json,
     });
+    if (p === null && path === '/directory') return result(this.directory());
+    if (p === null && path === '/new-nonce')
+      return result(undefined, 204, { 'cache-control': 'no-store' });
     if (path === '/new-account') {
       requireThat(
-        p && Array.isArray(p.contact ?? []) && !p.externalAccountBinding,
+        jsonObject(p) && Array.isArray(p.contact ?? []) && !p.externalAccountBinding,
         'ACME_ACCOUNT_POLICY',
       );
       return this.journal.transaction(() => {
@@ -420,6 +473,7 @@ export class ACMEService {
           old || !this.termsOfService || p.termsOfServiceAgreed === true,
           'ACME_ACCOUNT_POLICY',
         );
+        if (!old) checkContacts(p.contact ?? []);
         if (!old)
           this.journal.put('acme-account', id, { jwk, contact: p.contact ?? [], status: 'valid' });
         return result(
@@ -437,12 +491,17 @@ export class ACMEService {
       requireThat(url === kid, 'ACME_ACCOUNT_OWNER');
       if (p !== null) {
         requireThat(
-          Object.keys(p).every((k) => ['contact', 'status'].includes(k)) &&
-            (!p.status || p.status === 'deactivated') &&
-            (!p.contact || Array.isArray(p.contact)),
+          jsonObject(p) && (!Object.hasOwn(p, 'contact') ||
+            (Array.isArray(p.contact) && p.contact.every((value) => typeof value === 'string'))),
           'ACME_ACCOUNT_UPDATE',
         );
-        this.journal.put('acme-account', kid, { ...account.value, ...p }, account.revision);
+        if (Object.hasOwn(p, 'contact')) checkContacts(p.contact);
+        const updates = {
+          ...(Object.hasOwn(p, 'contact') ? { contact: p.contact } : {}),
+          ...(p.status === 'deactivated' ? { status: 'deactivated' } : {}),
+        };
+        if (Object.keys(updates).length)
+          this.journal.put('acme-account', kid, { ...account.value, ...updates }, account.revision);
       }
       const current = this.journal.get('acme-account', kid).value;
       return result({
@@ -453,25 +512,43 @@ export class ACMEService {
     }
     if (path.startsWith('/orders/')) {
       requireThat(p === null && idFromURL(url) === idFromURL(kid), 'ACME_ACCOUNT_OWNER');
+      const at = now();
       const orders = this.journal
         .list('acme-order')
-        .filter((r) => this.journal.get('acme-order', r.id).value.account === kid)
+        .filter(({ id }) => {
+          const order = this.journal.get('acme-order', id)?.value;
+          if (order?.account !== kid || order.status === 'invalid') return false;
+          return order.status === 'valid' || (Date.parse(order.expires) > at * 1000 &&
+            !(order.status === 'pending' ? order.authorizations : []).some((url) => {
+              const authorization = this.journal.get('acme-authorization', idFromURL(url))?.value;
+              return authorization && invalidAuthorization(authorization, at);
+            }));
+        })
         .map((r) => this.baseURL + '/order/' + r.id);
       return result({ orders });
     }
     if (path === '/new-order') {
-      const profile = p?.profile ?? this.defaultProfile,
-        device = this.deviceAttestation?.profiles.includes(profile);
+      requireThat(jsonObject(p), 'ACME_ORDER');
+      if (Object.hasOwn(p, 'notBefore') || Object.hasOwn(p, 'notAfter'))
+        throw problem('ACME_ORDER_VALIDITY', 'malformed');
+      const chosen = Object.hasOwn(p, 'profile'),
+        profile = chosen ? p.profile : this.defaultProfile,
+        device = this.deviceAttestation?.profiles.includes(profile),
+        type = device ? 'permanent-identifier' : 'dns';
       requireThat(
-        p &&
-          this.profiles.includes(profile) &&
-          Array.isArray(p.identifiers) &&
-          p.identifiers.length >= 1 &&
+        Array.isArray(p.identifiers) && p.identifiers.length >= 1 &&
+          p.identifiers.every((i) =>
+            jsonObject(i) && typeof i.type === 'string' && typeof i.value === 'string'),
+        'ACME_ORDER',
+      );
+      if (chosen && (!this.profiles.includes(profile) || p.identifiers.some((i) => i.type !== type)))
+        throw problem('ACME_ORDER_PROFILE', 'invalidProfile');
+      requireThat(
+        this.profiles.includes(profile) &&
           p.identifiers.length <= (device ? 1 : 10) &&
           p.identifiers.every((i) =>
-            device
-              ? i.type === 'permanent-identifier' && /^[A-Za-z0-9_.:-]{1,256}$/.test(i.value)
-              : i.type === 'dns' && /^[a-z0-9.-]{1,253}$/.test(i.value),
+            i.type === type &&
+              (device ? /^[A-Za-z0-9_.:-]{1,256}$/ : /^[a-z0-9.-]{1,253}$/).test(i.value),
           ) &&
           new Set(p.identifiers.map((i) => i.value)).size === p.identifiers.length,
         'ACME_ORDER',
@@ -524,11 +601,10 @@ export class ACMEService {
         requireThat(p === null, 'ACME_POST_AS_GET');
         return result(publicAuthorization(a));
       }
+      if (p === null) return result(publicChallenge(a.challenges[0]));
       requireThat(
-        p &&
-          a.status === 'pending' &&
-          a.expiresAt > now() &&
-          (a.challenges[0].type === 'device-attest-01' || Object.keys(p).length === 0),
+        p && a.status === 'pending' && a.expiresAt > now() &&
+          (a.challenges[0].type === 'device-attest-01' || jsonObject(p)),
         'ACME_CHALLENGE_STATE',
       );
       const ch = a.challenges[0],
@@ -577,6 +653,7 @@ export class ACMEService {
           throw Error('ACME_DNS_VALIDATION');
         }
       }
+      const challenge = { ...ch, status: 'valid', validatedAt: now() };
       this.journal.put(
         'acme-authorization',
         id,
@@ -585,17 +662,20 @@ export class ACMEService {
           status: 'valid',
           keyAuthorization,
           ...(attestation ? { attestation } : {}),
-          challenges: [{ ...ch, status: 'valid' }],
+          challenges: [challenge],
         },
         row.revision,
       );
-      return result({ ...ch, status: 'valid' });
+      return result(publicChallenge(challenge));
     }
     if (['order', 'finalize', 'certificate'].includes(kind)) {
       const row = this.journal.get('acme-order', id),
         order = row?.value;
       requireThat(
-        order && order.account === kid && Date.parse(order.expires) / 1000 > now(),
+        order &&
+          order.account === kid &&
+          // The certificate of a completed order stays available: nothing else hands it over.
+          (order.status === 'valid' || Date.parse(order.expires) / 1000 > now()),
         'ACME_ORDER_STATE',
       );
       if (kind === 'certificate') {
@@ -610,7 +690,7 @@ export class ACMEService {
           (url) => this.journal.get('acme-authorization', idFromURL(url)).value,
         ),
         ready = authorizations.every((a) => a.status === 'valid' && a.expiresAt > now()),
-        invalid = authorizations.some((a) => a.status === 'invalid' || a.expiresAt <= now());
+        invalid = authorizations.some((a) => invalidAuthorization(a, now()));
       if (kind === 'order') {
         requireThat(p === null, 'ACME_POST_AS_GET');
         return result(
@@ -633,13 +713,10 @@ export class ACMEService {
       );
       const csr = unb64u(p.csr),
         parsed = verifyCSR(csr),
+        // verifyCSR has refused a second extension of one type.
         extensions = parsed.attributes.get('1.2.840.113549.1.9.14'),
-        extensionIDs = (extensions?.children ?? []).map((e) => oidText(e.children[0])),
         san = extensions?.children.find((e) => oidText(e.children[0]) === '2.5.29.17'),
         names = san ? parseDER(san.children.at(-1).value).children : [];
-      // RFC 5280 section 4.2: one instance per extension. A second subjectAltName would
-      // otherwise bypass the identifier comparison below.
-      requireThat(new Set(extensionIDs).size === extensionIDs.length, 'ACME_CSR_IDENTIFIERS');
       requireThat(!this.#accountForKey(parsed.publicKey), 'urn:ietf:params:acme:error:badCSR');
       const deviceProofs = authorizations.filter((a) => a.attestation).map((a) => a.attestation);
       if (deviceProofs.length)
@@ -662,14 +739,14 @@ export class ACMEService {
           'ACME_CSR_IDENTIFIERS',
         );
       }
-      const processing = { ...order, status: 'processing', csrHash: sha512(csr) };
-      this.journal.put('acme-order', id, processing, row.revision);
-      let certificate, x;
+      const processing = { ...order, status: 'processing', csr, csrHash: sha512(csr) },
+        revision = this.journal.put('acme-order', id, processing, row.revision);
+      let certificate, completed;
       try {
         const approval = await this.authorizeFinalize({ csr, order, accountID: kid, deviceProofs });
         requireThat(approval, 'ACME_RA_DENIED');
         certificate = await this.issue({ csr, approval, profile: order.profile });
-        x = certificateFromDER(certificate);
+        const x = certificateFromDER(certificate);
         requireThat(
           x.publicKey.export({ type: 'spki', format: 'der' }).equals(parsed.spki),
           'ACME_CERTIFICATE_KEY',
@@ -684,23 +761,22 @@ export class ACMEService {
         );
         // The subject is the one requested; the order identifiers are bound through the SAN.
         requireThat(equal(issued.subject, parsed.subject), 'ACME_CERTIFICATE_SUBJECT');
-      } catch (error) {
-        await this.#failOrder(id, processing, row.revision + 1, certificate, kid);
-        throw error;
-      }
-      const certificatePEM = x.toString();
-      this.journal.put(
-        'acme-order',
-        id,
-        {
+        completed = {
           ...order,
           status: 'valid',
           certificate: this.baseURL + '/certificate/' + id,
-          certificatePEM,
+          certificatePEM: x.toString(),
           certificateHash: sha512(certificate),
-        },
-        row.revision + 1,
-      );
+        };
+        this.journal.put('acme-order', id, completed, revision);
+      } catch (error) {
+        const stored = completed ? this.#isCompleted(id, completed.certificateHash) : false;
+        if (stored === undefined) throw error;
+        if (!stored) {
+          await this.#failOrder(id, processing, certificate, kid, error);
+          throw error;
+        }
+      }
       return result(
         publicOrder({
           ...order,
@@ -743,33 +819,111 @@ export class ACMEService {
   }
   // RFC 8555 section 7.1.6: a finalization that fails leaves the order invalid. A certificate
   // that was produced is recorded first, so its account can still revoke it, and then revoked.
-  async #failOrder(id, processing, revision, certificate, accountID) {
+  // It is revoked also when it cannot be recorded: nothing else names it then.
+  async #failOrder(id, processing, certificate, accountID, error) {
     const produced = certificate instanceof Uint8Array ? Buffer.from(certificate) : undefined,
-      failed = {
-        ...processing,
-        status: 'invalid',
-        error: {
-          type: 'urn:ietf:params:acme:error:serverInternal',
-          detail: 'The order could not be finalized.',
-        },
-        ...(produced ? { certificateHash: sha512(produced) } : {}),
-      };
-    this.journal.put('acme-order', id, failed, revision);
+      failed = failedOrder(processing);
+    if (produced) failed.certificateHash = sha512(produced);
+    const revision = this.#recordFailure(id, failed);
     if (!produced) return;
     try {
       await this.revoke({ certificate: produced, accountID });
     } catch {
+      if (revision === undefined && this.#recordFailure(id, failed) === undefined)
+        throw Object.assign(new ProtocolError('ACME_ISSUANCE_UNRECORDED'), { cause: error });
       return;
     }
-    this.journal.put('acme-order', id, { ...failed, certificateRevoked: true }, revision + 1);
+    this.#recordFailure(id, { ...failed, certificateRevoked: true }, revision);
+  }
+  // Only the row of this finalization is changed. It is invalid already when the cleanup was faster
+  // or when its failure was stored without a confirmation. The error of the finalization is the one to report, not a second one of the journal.
+  #recordFailure(id, value, revision) {
+    try {
+      if (revision === undefined) {
+        const row = this.journal.get('acme-order', id);
+        if (
+          !['processing', 'invalid'].includes(row?.value.status) ||
+          !equal(row.value.csrHash, value.csrHash)
+        )
+          return;
+        revision = row.revision;
+      }
+      return this.journal.put('acme-order', id, value, revision);
+    } catch {}
+  }
+  // An unreadable row leaves the outcome of the write unknown.
+  #isCompleted(id, certificateHash) {
+    try {
+      const row = this.journal.get('acme-order', id);
+      return row?.value.status === 'valid' && equal(row.value.certificateHash, certificateHash);
+    } catch {
+      return undefined;
+    }
+  }
+  /**
+   * Hand every expired order whose finalization has no known outcome to rejectIssuance. The error of
+   * one order does not stop the others; the first one is thrown at the end.
+   */
+  async expire() {
+    if (!this.rejectIssuance) return;
+    const failures = [];
+    for (const { id } of this.journal.list('acme-order')) {
+      try {
+        const row = this.journal.get('acme-order', id),
+          order = row?.value;
+        if (
+          order?.status !== 'processing' ||
+          !order.csr ||
+          !(Date.parse(order.expires) <= now() * 1000)
+        )
+          continue;
+        // The row is taken first, so a finalization that is still running cannot complete it.
+        const revision = this.journal.put('acme-order', id, order, row.revision);
+        await this.rejectIssuance({ csr: order.csr, accountID: order.account, orderID: id });
+        if (this.journal.get('acme-order', id)?.revision === revision)
+          this.journal.put('acme-order', id, failedOrder(order), revision);
+      } catch (error) {
+        failures.push(error);
+      }
+    }
+    if (failures.length) throw failures[0];
   }
 }
+function failedOrder(order) {
+  const { csr, ...retained } = order;
+  return {
+    ...retained,
+    status: 'invalid',
+    error: {
+      type: 'urn:ietf:params:acme:error:serverInternal',
+      detail: 'The order could not be finalized.',
+    },
+  };
+}
 function publicOrder(o) {
-  const { account, certificatePEM, certificateHash, certificateRevoked, csrHash, ...publicValue } =
-    o;
+  const {
+    account,
+    certificatePEM,
+    certificateHash,
+    certificateRevoked,
+    csrHash,
+    csr,
+    ...publicValue
+  } = o;
   return publicValue;
 }
 function publicAuthorization(a) {
-  const { account, orderID, attestation, keyAuthorization, expiresAt, ...publicValue } = a;
-  return publicValue;
+  const { account, orderID, attestation, keyAuthorization, expiresAt, challenges, ...publicValue } = a;
+  return {
+    ...publicValue,
+    ...(a.status === 'valid' && expiresAt !== undefined
+      ? { expires: new Date(expiresAt * 1000).toISOString() }
+      : {}),
+    challenges: challenges.map(publicChallenge),
+  };
+}
+function publicChallenge({ validatedAt, ...challenge }) {
+  return validatedAt === undefined
+    ? challenge
+    : { ...challenge, validated: new Date(validatedAt * 1000).toISOString() };
 }

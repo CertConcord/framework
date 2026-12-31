@@ -13,6 +13,7 @@ import { createProtocolHandler } from './http.mjs';
 import { dpopProof, importPublicJWK, publicJWK, signJWS, thumbprint } from './jose.mjs';
 import { CONFIG_ID, CredentialIssuer } from './openid.mjs';
 import * as p from './pki.mjs';
+import { attestationPathReason, verifiedChain } from './key-attestation.mjs';
 import { RemoteCryptoKey } from './providers.mjs';
 import { createRetainedAuthorityResolver } from './retained-authorities.mjs';
 import { createOrganizationHistorySource } from './sdk/index.mjs';
@@ -397,12 +398,17 @@ test('one wallet key binds at most one credential, whatever its JWK spelling', a
   }
   const jwk = publicJWK(mldsa.publicKey);
   for (const alg of ['ml-dsa-65', 'Ml-Dsa-65', 65]) {
-    await refusal(mldsa, [{ ...jwk, alg }], 'AKP_PARAMETERS');
-    await refusal(mldsa, [jwk, { ...jwk, alg }], 'AKP_PARAMETERS');
+    await refusal(mldsa, [{ ...jwk, alg }], 'invalid_proof');
+    await refusal(mldsa, [jwk, { ...jwk, alg }], 'invalid_proof');
+    // The response names the fault for the wallet. The reason of the key stays in the error.
+    assert.throws(() => importPublicJWK({ ...jwk, alg }), { code: 'AKP_PARAMETERS' });
   }
   const okp = publicJWK(ed.publicKey);
-  for (const [spell, reason] of Object.values(spellings))
-    await refusal(ed, [okp, { ...okp, x: spell(okp.x) }], reason);
+  for (const [spell, reason] of Object.values(spellings)) {
+    const other = { ...okp, x: spell(okp.x) };
+    await refusal(ed, [okp, other], 'invalid_proof');
+    assert.throws(() => importPublicJWK(other), { code: reason });
+  }
 });
 
 /* ---- the certificate key is checked as it was signed ---- */
@@ -472,3 +478,161 @@ for (const type of ['ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87'])
         label,
       );
   });
+
+test('a certificate is exactly one DER item', () => {
+  const key = keyPair('ml-dsa-65');
+  const subject = p.name('Exact certificate');
+  const raw = p.issueCertificate(
+    {
+      publicKey: key.publicKey,
+      subject,
+      issuer: subject,
+      serial: 1,
+      ca: true,
+    },
+    key.privateKey,
+  );
+  assert.deepEqual(c.certificateFromDER(raw).raw, raw);
+  assert.throws(() => c.certificateFromDER(longer(raw)), code('CERTIFICATE_STRUCTURE'));
+});
+
+test('publicFromDER uses the requested code for a trailing byte', () => {
+  const raw = c.spki(keyPair('ml-dsa-65').publicKey);
+  assert.deepEqual(c.spki(c.publicFromDER(raw, 'CERTIFICATE_SPKI')), raw);
+  assert.throws(() => c.publicFromDER(longer(raw), 'CERTIFICATE_SPKI'), code('CERTIFICATE_SPKI'));
+});
+
+test('attestation reports a readable expired anchor before an unreadable anchor', () => {
+  const key = keyPair('ml-dsa-65');
+  const subject = p.name('Attestation anchor');
+  const anchor = (notAfter) =>
+    p.issueCertificate(
+      {
+        publicKey: key.publicKey,
+        subject,
+        issuer: subject,
+        serial: 1,
+        ca: true,
+        notBefore: at - 100,
+        notAfter,
+      },
+      key.privateKey,
+    );
+  const leaf = p.issueCertificate(
+    {
+      publicKey: keyPair('ml-dsa-65').publicKey,
+      subject: p.name('Attestation leaf'),
+      issuer: subject,
+      serial: 2,
+      notBefore: at - 100,
+      notAfter: at + 100,
+    },
+    key.privateKey,
+  );
+  const good = anchor(at + 100);
+  const [tbs, algorithm] = c.parseDER(good).children;
+  const fields = tbs.children.map(({ raw }) => raw);
+  const validity = tbs.children[4].children;
+  fields[4] = c.seq(
+    Buffer.concat([
+      Buffer.from([validity[0].tag, 0x81, validity[0].value.length]),
+      validity[0].value,
+    ]),
+    validity[1].raw,
+  );
+  const changed = c.seq(...fields);
+  const unreadable = c.seq(changed, algorithm.raw, c.bit(c.sign(changed, key.privateKey)));
+  const status = () => ({
+    status: 'GOOD',
+    checkedAt: at,
+    nextUpdate: at + 10,
+    evidenceHash: Buffer.alloc(64),
+  });
+  const check = (roots) => attestationPathReason([leaf], { roots, status }, at);
+  assert.equal(check([unreadable, good]), null);
+  assert.throws(
+    () => check([unreadable, anchor(at - 1)]),
+    code('KEY_ATTESTATION_CERTIFICATE_TIME'),
+  );
+});
+
+test('certificate validity requires both signed times', () => {
+  const key = c.generate('ml-dsa-65'),
+    name = p.name('Synthetic validity subject');
+  const certificate = p.issueCertificate(
+    {
+      publicKey: key.publicKey,
+      subject: name,
+      issuer: name,
+      serial: 1,
+      notBefore: at - 10,
+      notAfter: at + 10,
+    },
+    key.privateKey,
+  );
+  const [tbs, algorithm] = c.parseDER(certificate).children;
+  const fields = tbs.children.map((entry) => entry.raw);
+  fields[4] = c.seq(tbs.children[4].children[0].raw);
+  const body = c.seq(...fields);
+  const truncated = c.seq(body, algorithm.raw, c.bit(c.sign(body, key.privateKey)));
+  assert.deepEqual(p.certificateValidity(certificate), { notBefore: at - 10, notAfter: at + 10 });
+  assert.throws(() => p.certificateValidity(truncated), { code: 'CERTIFICATE_VALIDITY' });
+});
+
+test('an attestation chain maps a trailing certificate byte to chain encoding', () => {
+  const root = c.generate('ml-dsa-87'),
+    holder = c.generate('ml-dsa-65');
+  const issuer = p.name('Attestation root');
+  const anchor = p.issueCertificate(
+    {
+      publicKey: root.publicKey,
+      subject: issuer,
+      issuer,
+      serial: 1,
+      ca: true,
+    },
+    root.privateKey,
+  );
+  const leaf = p.issueCertificate(
+    {
+      publicKey: holder.publicKey,
+      subject: p.name('Attested key'),
+      issuer,
+      serial: 2,
+    },
+    root.privateKey,
+  );
+  const policy = {
+    roots: [anchor],
+    status: () => ({
+      status: 'GOOD',
+      checkedAt: at,
+      nextUpdate: at + 30,
+      evidenceHash: Buffer.alloc(64),
+    }),
+  };
+  assert.equal(verifiedChain([leaf], policy, at).leaf.serial, 2n);
+  assert.throws(() => verifiedChain([longer(leaf)], policy, at), {
+    code: 'KEY_ATTESTATION_CHAIN_ENCODING',
+  });
+});
+
+test('certificate names require primitive PrintableString in non-CN attributes', () => {
+  const key = c.generate('ml-dsa-65'),
+    issuer = p.name('Synthetic name root');
+  const issue = (value) =>
+    p.issueCertificate(
+      {
+        publicKey: key.publicKey,
+        issuer,
+        serial: 1,
+        subject: c.seq(c.set(c.seq(c.oid('2.5.4.10'), value))),
+      },
+      key.privateKey,
+    );
+  const primitive = c.der(0x13, Buffer.from('Example'));
+  assert(p.parseCertificate(issue(primitive)).publicKey.equals(key.publicKey));
+  assert.throws(() => p.parseCertificate(issue(c.der(0x33, primitive))), {
+    code: 'CERTIFICATE_NAME_STRING',
+  });
+});

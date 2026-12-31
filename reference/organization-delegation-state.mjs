@@ -1,5 +1,5 @@
 import { types } from 'node:util';
-import { H, b64u, dcbor, decodeCBOR, equal, keyID, sha512 } from './core.mjs';
+import { H, b64u, dcbor, decodeCBOR, equal, keyID, sha512, storedCBOR } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
 import { readControl } from './state.mjs';
 import { firstWithOutcome } from './verification-result.mjs';
@@ -7,6 +7,8 @@ import { firstWithOutcome } from './verification-result.mjs';
 export const ORGANIZATION_PROFILE = 'certconcord-organization-delegation-v1';
 export const ORGANIZATION_PLAN = 'certconcord-ecp-cms-organization-delegation-v1';
 export const OPERATION_NAMESPACE = 'organization-delegation-operation';
+export const ORGANIZATION_DOCUMENT_LIMIT = 6 * 1024 * 1024;
+export const ORGANIZATION_CERTIFICATE_STATUS_LIMIT = 128 * 1024;
 const CURRENT_NAMESPACE = 'organization-delegation-current';
 const PREFIX = 'organization-delegation-';
 const OUTCOMES = ['INVALID', 'UNSUPPORTED', 'INDETERMINATE', 'VALID'];
@@ -17,6 +19,14 @@ export function orgError(code, overall = 'INVALID') {
 }
 export function insist(condition, code, overall = 'INVALID') {
   if (!condition) throw orgError(code, overall);
+}
+export function requireCompletionCapacity(record) {
+  try {
+    storedCBOR(record);
+  } catch (error) {
+    if (error.code !== 'STATE_LIMIT') throw error;
+    throw orgError('ORG_CAPABILITY_LIMIT', 'UNSUPPORTED');
+  }
 }
 export function observePromise(value) {
   if (!types.isPromise(value)) return;
@@ -342,7 +352,11 @@ export class OrganizationContext {
       binary(context.credentialTrust[key], 1, 65536);
     binary(context.credentialTrust.registrationAuthorization, 1, 131072);
     if (context.credentialTrust.currentCertificateStatus !== null)
-      binary(context.credentialTrust.currentCertificateStatus, 1, 131072);
+      binary(
+        context.credentialTrust.currentCertificateStatus,
+        1,
+        ORGANIZATION_CERTIFICATE_STATUS_LIMIT,
+      );
     for (const member of context.statusMaterial) {
       record(member, ['cms', 'issuerCertificate']);
       binary(member.cms, 1, 131072);

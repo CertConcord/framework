@@ -31,6 +31,7 @@ import {
   signCMS,
   parseCertificate,
   issueCertificate,
+  sameName,
   extension,
   RRA,
 } from './pki.mjs';
@@ -164,6 +165,32 @@ export function completeCSR(prepared, signature) {
   verifyCSR(csr);
   return csr;
 }
+// RFC 2986 section 4.1 and RFC 5280 section 4.2: a list of extensions with one instance of each. Every
+// reader of the list relies on it, because each of them looks for the first extension with its name.
+// A critical field is written only when it is true. The other attribute carries such a list too and is
+// not read here, while an issuer that gets the request can read it.
+const extensionRequest = '1.2.840.113549.1.9.14',
+  otherExtensionRequest = '1.3.6.1.4.1.311.2.1.14';
+function requireExtensionRequest(attributes) {
+  requireThat(!attributes.has(otherExtensionRequest), 'CSR_EXTENSION_REQUEST');
+  const list = attributes.get(extensionRequest);
+  if (!list) return;
+  requireThat(
+    list.tag === 0x30 &&
+      list.children.every(
+        ({ tag, children }) =>
+          tag === 0x30 &&
+          [2, 3].includes(children.length) &&
+          children[0].tag === 6 &&
+          (children.length === 2 ||
+            (children[1].tag === 1 && equal(children[1].value, Buffer.of(0xff)))) &&
+          children.at(-1).tag === 4,
+      ),
+    'CSR_EXTENSION_REQUEST',
+  );
+  const names = list.children.map(({ children }) => oidText(children[0]));
+  requireThat(new Set(names).size === names.length, 'CSR_EXTENSION_REQUEST');
+}
 export function verifyCSR(
   raw,
   { validatePossessionCertificate, expectedSubject, expectedSPKI } = {},
@@ -207,6 +234,7 @@ export function verifyCSR(
     requireThat(!attrs.has(id) && a.children[1].children.length === 1, 'CSR_DUPLICATE_ATTRIBUTE');
     attrs.set(id, a.children[1].children[0]);
   }
+  requireExtensionRequest(attrs);
   let signingKey = publicKey,
     mode = 'DIRECT_SIGNATURE';
   if (attrs.has(possessionOID)) {
@@ -225,7 +253,7 @@ export function verifyCSR(
       'CSR_POSSESSION_SIGNER',
     );
     requireThat(equal(cert.subject, subject.raw), 'CSR_POSSESSION_SUBJECT');
-    const san = attrs.get('1.2.840.113549.1.9.14');
+    const san = attrs.get(extensionRequest);
     if (san) {
       const requestedSAN = san.children.find((e) => oidText(e.children[0]) === '2.5.29.17');
       if (requestedSAN)
@@ -452,6 +480,12 @@ export class AuthorizedIssuer {
             publicKey: p.publicKey,
             subject: p.subject,
             issuer: this.issuer,
+            // The certificate of the issuing role can have another name than the issuer.
+            issuerCertificate:
+              this.issuerCertificate &&
+              sameName(parseCertificate(this.issuerCertificate).subject, this.issuer)
+                ? this.issuerCertificate
+                : undefined,
             serial,
             profileID: r.profileID,
             extraExtensions,

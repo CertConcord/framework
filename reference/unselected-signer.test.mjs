@@ -18,6 +18,7 @@ import { createVerifier } from './sdk/index.mjs';
 import { verifySignaturePackage } from './evidence.mjs';
 import { createEvidencePackage, evidenceLeaf } from './evidence-plan.mjs';
 import { verifyExternalCMS } from './external-cms.mjs';
+import { ALGORITHM_PROTECTION, LEGACY_ALGORITHM_PROTECTION } from './cms-signer-attributes.mjs';
 import { verifyTimestampToken } from './timestamp.mjs';
 import { verificationOutcome } from './verification-result.mjs';
 
@@ -118,7 +119,13 @@ function resign(raw, certificate, privateKey, change = (signature) => signature)
     attributes = c.set(
       ...c
         .parseDER(signer[3])
-        .children.map((node) =>
+        .children.filter(
+          (node) =>
+            ![ALGORITHM_PROTECTION, LEGACY_ALGORITHM_PROTECTION].includes(
+              c.oidText(node.children[0]),
+            ),
+        )
+        .map((node) =>
           c.oidText(node.children[0]) === p.OID.ess
             ? p.attribute(
                 p.OID.ess,

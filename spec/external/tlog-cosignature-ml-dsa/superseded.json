@@ -1,4 +1,563 @@
 {
-  "format": "superseded-index-1",
-  "entries": []
+  "format": "superseded-index-2",
+  "entries": [
+    {
+      "file": "vectors/checkpoint-follow.json",
+      "array": "/cases",
+      "id": "checkpoint-follow-both-empty-trees-have-other-root",
+      "earlier": {
+        "storedResult": {
+          "policy": "MET",
+          "logs": [
+            {
+              "keyName": "log.example/follow",
+              "keyIDHex": "b32a0584",
+              "algorithm": "ml-dsa-87"
+            }
+          ]
+        },
+        "receivedResult": {
+          "policy": "MET",
+          "logs": [
+            {
+              "keyName": "log.example/follow",
+              "keyIDHex": "b32a0584",
+              "algorithm": "ml-dsa-87"
+            }
+          ]
+        }
+      },
+      "now": {
+        "storedResult": {
+          "policy": "TLOG_POLICY_EMPTY_ROOT",
+          "logs": [
+            {
+              "keyName": "log.example/follow",
+              "keyIDHex": "b32a0584",
+              "algorithm": "ml-dsa-87"
+            }
+          ]
+        },
+        "receivedResult": {
+          "policy": "TLOG_POLICY_EMPTY_ROOT",
+          "logs": [
+            {
+              "keyName": "log.example/follow",
+              "keyIDHex": "b32a0584",
+              "algorithm": "ml-dsa-87"
+            }
+          ]
+        }
+      },
+      "since": "Draft 01 snapshot: empty tree roots in checkpoint policy",
+      "heldBy": "reference/checkpoint-follow.test.mjs"
+    },
+    {
+      "file": "vectors/checkpoint-follow.json",
+      "array": "/cases",
+      "id": "checkpoint-follow-received-empty-tree-has-other-root",
+      "earlier": {
+        "receivedResult": {
+          "policy": "MET",
+          "logs": [
+            {
+              "keyName": "log.example/follow",
+              "keyIDHex": "b32a0584",
+              "algorithm": "ml-dsa-87"
+            }
+          ]
+        }
+      },
+      "now": {
+        "receivedResult": {
+          "policy": "TLOG_POLICY_EMPTY_ROOT",
+          "logs": [
+            {
+              "keyName": "log.example/follow",
+              "keyIDHex": "b32a0584",
+              "algorithm": "ml-dsa-87"
+            }
+          ]
+        }
+      },
+      "since": "Draft 01 snapshot: empty tree roots in checkpoint policy",
+      "heldBy": "reference/checkpoint-follow.test.mjs"
+    },
+    {
+      "file": "vectors/checkpoint-follow.json",
+      "array": "/cases",
+      "id": "checkpoint-follow-stored-empty-tree-has-other-root",
+      "earlier": {
+        "storedResult": {
+          "policy": "MET",
+          "logs": [
+            {
+              "keyName": "log.example/follow",
+              "keyIDHex": "b32a0584",
+              "algorithm": "ml-dsa-87"
+            }
+          ]
+        }
+      },
+      "now": {
+        "storedResult": {
+          "policy": "TLOG_POLICY_EMPTY_ROOT",
+          "logs": [
+            {
+              "keyName": "log.example/follow",
+              "keyIDHex": "b32a0584",
+              "algorithm": "ml-dsa-87"
+            }
+          ]
+        }
+      },
+      "since": "Draft 01 snapshot: empty tree roots in checkpoint policy",
+      "heldBy": "reference/checkpoint-follow.test.mjs"
+    },
+    {
+      "file": "vectors/tlog-publish-consistency.json",
+      "array": "/cases",
+      "id": "tlog-publish-consistency-empty-tree-with-another-root-without-tiles",
+      "earlier": {
+        "expected": "PUBLISHED_MET",
+        "storeCalls": [
+          "read",
+          "replace"
+        ],
+        "finalSha256": "8e58063cbe252883120b460385c58508509f77ef3c38580e07643eed637fc19d"
+      },
+      "now": {
+        "expected": "TLOG_PUBLISH_FORK",
+        "storeCalls": [
+          "read"
+        ],
+        "finalSha256": "fc9f5a5306773edb6148ad650fd17f2fb0b844b760f25290f514136767a54822",
+        "evidence": {
+          "storedSha256": "fc9f5a5306773edb6148ad650fd17f2fb0b844b760f25290f514136767a54822",
+          "receivedSha256": "8e58063cbe252883120b460385c58508509f77ef3c38580e07643eed637fc19d",
+          "computedRootHex": null,
+          "proof": []
+        }
+      },
+      "since": "Draft 01 snapshot: empty tree roots in checkpoint policy",
+      "heldBy": "reference/tlog-publish-consistency.test.mjs"
+    }
+  ],
+  "options": [
+    {
+      "file": "vectors/ed25519-small-order.json",
+      "array": "/cases",
+      "ids": [
+        "ed25519-small-order-append-without-publication",
+        "ed25519-small-order-publish-checkpoint-given-changed-bit",
+        "ed25519-small-order-publish-checkpoint-given-changed-bit-and-good",
+        "ed25519-small-order-publish-checkpoint-given-good",
+        "ed25519-small-order-publish-checkpoint-given-small-r",
+        "ed25519-small-order-publish-checkpoint-given-small-r-and-good",
+        "ed25519-small-order-publish-checkpoint-stored-changed-bit",
+        "ed25519-small-order-publish-checkpoint-stored-changed-bit-and-good",
+        "ed25519-small-order-publish-checkpoint-stored-good",
+        "ed25519-small-order-publish-checkpoint-stored-small-r",
+        "ed25519-small-order-publish-checkpoint-stored-small-r-and-good",
+        "ed25519-small-order-repair-changed-bit",
+        "ed25519-small-order-repair-changed-ml-dsa-bit",
+        "ed25519-small-order-repair-small-r",
+        "ed25519-small-order-repair-with-extension-line-by-ml-dsa",
+        "ed25519-small-order-repair-with-extension-line-by-removal",
+        "ed25519-small-order-repair-witness-line-quorum-lost",
+        "ed25519-small-order-repair-witness-line-quorum-stays",
+        "ed25519-small-order-stored-text-that-cannot-be-read"
+      ],
+      "option": {
+        "largerTreeNotCompared": true
+      },
+      "since": "Draft 01 snapshot: explicit checkpoint publication consistency"
+    },
+    {
+      "file": "vectors/fork-proof-limit.json",
+      "array": "/cases",
+      "ids": [
+        "fork-proof-limit-publish-witness-key-id-byte-3"
+      ],
+      "option": {
+        "largerTreeNotCompared": true
+      },
+      "since": "Draft 01 snapshot: explicit checkpoint publication consistency"
+    },
+    {
+      "file": "vectors/key-rotation.json",
+      "array": "/cases",
+      "ids": [
+        "key-rotation-witness-any-group-both-keys-and-other-witness",
+        "key-rotation-witness-any-group-old-key-and-other-witness",
+        "key-rotation-witness-any-group-two-keys-of-one-witness",
+        "key-rotation-witness-flat-group-two-keys-of-one-witness"
+      ],
+      "option": {
+        "countMlDsa44": true
+      },
+      "since": "Draft 01 snapshot: a quorum counts ML-DSA-87 cosignatures"
+    },
+    {
+      "file": "vectors/line-limit-quorum.json",
+      "array": "/cases",
+      "ids": [
+        "line-limit-quorum-fewer-bytes-of-two-single-lines",
+        "line-limit-quorum-the-fewest-bytes",
+        "line-limit-quorum-the-fewest-bytes-fit-exactly"
+      ],
+      "option": {
+        "countMlDsa44": true
+      },
+      "since": "Draft 01 snapshot: a quorum counts ML-DSA-87 cosignatures"
+    },
+    {
+      "file": "vectors/line-limit-quorum.json",
+      "array": "/cases",
+      "ids": [
+        "line-limit-quorum-bytes-and-the-given-note",
+        "line-limit-quorum-bytes-and-the-stored-note",
+        "line-limit-quorum-lines-of-both-notes-would-have-the-quorum",
+        "line-limit-quorum-no-note-has-the-quorum",
+        "line-limit-quorum-only-the-joined-note-has-the-quorum",
+        "line-limit-quorum-the-given-note-after-a-lost-write",
+        "line-limit-quorum-the-given-note-has-it-now-and-the-stored-later",
+        "line-limit-quorum-the-given-note-has-the-quorum",
+        "line-limit-quorum-the-given-note-is-earlier",
+        "line-limit-quorum-the-joined-note-has-space",
+        "line-limit-quorum-the-joined-note-is-first-of-all-later",
+        "line-limit-quorum-the-joined-note-is-first-of-three-now",
+        "line-limit-quorum-the-joined-note-is-first-of-two-later",
+        "line-limit-quorum-the-stored-note-after-a-lost-write",
+        "line-limit-quorum-the-stored-note-has-the-quorum",
+        "line-limit-quorum-the-stored-note-is-earlier",
+        "line-limit-quorum-the-stored-note-is-first-of-two-later",
+        "line-limit-quorum-the-stored-note-is-first-of-two-now",
+        "line-limit-quorum-two-of-four"
+      ],
+      "option": {
+        "largerTreeNotCompared": true
+      },
+      "since": "Draft 01 snapshot: explicit checkpoint publication consistency"
+    },
+    {
+      "file": "vectors/names-and-comparisons.json",
+      "array": "/cases",
+      "ids": [
+        "names-and-comparisons-quorum-names-in-two-groups"
+      ],
+      "option": {
+        "countMlDsa44": true
+      },
+      "since": "Draft 01 snapshot: a quorum counts ML-DSA-87 cosignatures"
+    },
+    {
+      "file": "vectors/names-and-comparisons.json",
+      "array": "/cases",
+      "ids": [
+        "names-and-comparisons-publish-attempts-16",
+        "names-and-comparisons-publish-clock-0",
+        "names-and-comparisons-publish-larger-size-with-later-quorum",
+        "names-and-comparisons-publish-lines-at-the-limit",
+        "names-and-comparisons-publish-lines-over-the-limit",
+        "names-and-comparisons-publish-origin-larger",
+        "names-and-comparisons-publish-origin-smaller",
+        "names-and-comparisons-publish-witness-name-larger",
+        "names-and-comparisons-publish-witness-name-smaller"
+      ],
+      "option": {
+        "largerTreeNotCompared": true
+      },
+      "since": "Draft 01 snapshot: explicit checkpoint publication consistency"
+    },
+    {
+      "file": "vectors/refusal-parts.json",
+      "array": "/cases",
+      "ids": [
+        "refusal-parts-publish-63-log-lines",
+        "refusal-parts-publish-64-log-lines-without-space-for-the-witness"
+      ],
+      "option": {
+        "largerTreeNotCompared": true
+      },
+      "since": "Draft 01 snapshot: explicit checkpoint publication consistency"
+    },
+    {
+      "file": "vectors/subtree-collect.json",
+      "array": "/cases",
+      "ids": [
+        "subtree-collect-mldsa44-witness"
+      ],
+      "option": {
+        "countMlDsa44": true
+      },
+      "since": "Draft 01 snapshot: a quorum counts ML-DSA-87 cosignatures"
+    },
+    {
+      "file": "vectors/subtree-collect.json",
+      "array": "/offlineCases",
+      "ids": [
+        "subtree-collect-offline-mldsa44-witness"
+      ],
+      "option": {
+        "countMlDsa44": true
+      },
+      "since": "Draft 01 snapshot: a quorum counts ML-DSA-87 cosignatures"
+    },
+    {
+      "file": "vectors/subtree-previous-key.json",
+      "array": "/collectCases",
+      "ids": [
+        "subtree-previous-key-collect-mldsa44-reader-lists-old"
+      ],
+      "option": {
+        "countMlDsa44": true
+      },
+      "since": "Draft 01 snapshot: a quorum counts ML-DSA-87 cosignatures"
+    },
+    {
+      "file": "vectors/time-limits-each-line.json",
+      "array": "/cases",
+      "ids": [
+        "time-limits-each-line-publish-after-1-conflict-log1-skew-29-after",
+        "time-limits-each-line-publish-after-1-conflict-log1-skew-31-at",
+        "time-limits-each-line-publish-after-1-conflict-w1-skew-29-after",
+        "time-limits-each-line-publish-after-1-conflict-w1-skew-31-at",
+        "time-limits-each-line-publish-after-3-conflicts-log1-skew-29-after",
+        "time-limits-each-line-publish-after-3-conflicts-log1-skew-31-at",
+        "time-limits-each-line-publish-after-3-conflicts-w1-skew-29-after",
+        "time-limits-each-line-publish-after-3-conflicts-w1-skew-31-at",
+        "time-limits-each-line-publish-join-log1-skew-29-after",
+        "time-limits-each-line-publish-join-log1-skew-31-at",
+        "time-limits-each-line-publish-join-log2-skew-29-after",
+        "time-limits-each-line-publish-join-log2-skew-31-at",
+        "time-limits-each-line-publish-join-log3-skew-29-after",
+        "time-limits-each-line-publish-join-log3-skew-31-at",
+        "time-limits-each-line-publish-join-w1-beyond-sum-4-after",
+        "time-limits-each-line-publish-join-w1-edge-sum-2-at",
+        "time-limits-each-line-publish-join-w1-skew-29-after",
+        "time-limits-each-line-publish-join-w1-skew-31-at",
+        "time-limits-each-line-publish-join-w2-skew-29-after",
+        "time-limits-each-line-publish-join-w2-skew-31-at",
+        "time-limits-each-line-publish-join-w3-skew-29-after",
+        "time-limits-each-line-publish-join-w3-skew-31-at",
+        "time-limits-each-line-publish-stored-log1-skew-29-after",
+        "time-limits-each-line-publish-stored-log1-skew-31-at"
+      ],
+      "option": {
+        "largerTreeNotCompared": true
+      },
+      "since": "Draft 01 snapshot: explicit checkpoint publication consistency"
+    },
+    {
+      "file": "vectors/time-limits.json",
+      "array": "/cases",
+      "ids": [
+        "time-limits-publish-earlier-line-of-one-key-skew-0-after",
+        "time-limits-publish-earlier-line-of-one-key-skew-0-at",
+        "time-limits-publish-earlier-line-of-one-key-skew-29-after",
+        "time-limits-publish-earlier-line-of-one-key-skew-29-at",
+        "time-limits-publish-earlier-line-of-one-key-skew-31-after",
+        "time-limits-publish-earlier-line-of-one-key-skew-31-at",
+        "time-limits-publish-earlier-line-of-one-key-skew-default-after",
+        "time-limits-publish-earlier-line-of-one-key-skew-default-at",
+        "time-limits-publish-later-line-of-one-key-skew-0-after",
+        "time-limits-publish-later-line-of-one-key-skew-0-at",
+        "time-limits-publish-later-line-of-one-key-skew-29-after",
+        "time-limits-publish-later-line-of-one-key-skew-29-at",
+        "time-limits-publish-later-line-of-one-key-skew-31-after",
+        "time-limits-publish-later-line-of-one-key-skew-31-at",
+        "time-limits-publish-later-line-of-one-key-skew-default-after",
+        "time-limits-publish-later-line-of-one-key-skew-default-at",
+        "time-limits-publish-log-line-skew-0-after",
+        "time-limits-publish-log-line-skew-0-at",
+        "time-limits-publish-log-line-skew-29-after",
+        "time-limits-publish-log-line-skew-29-at",
+        "time-limits-publish-log-line-skew-31-after",
+        "time-limits-publish-log-line-skew-31-at",
+        "time-limits-publish-log-line-skew-default-after",
+        "time-limits-publish-log-line-skew-default-at"
+      ],
+      "option": {
+        "largerTreeNotCompared": true
+      },
+      "since": "Draft 01 snapshot: explicit checkpoint publication consistency"
+    },
+    {
+      "file": "vectors/tlog-commit-publish-cause.json",
+      "array": "/cases",
+      "ids": [
+        "tlog-commit-publish-cause-fork-without-tiles"
+      ],
+      "option": {
+        "largerTreeNotCompared": true
+      },
+      "since": "Draft 01 snapshot: explicit checkpoint publication consistency"
+    },
+    {
+      "file": "vectors/tlog-policy.json",
+      "array": "/cases",
+      "ids": [
+        "tlog-policy-checkpoint-future-and-stale-reported",
+        "tlog-policy-checkpoint-future-does-not-block-others",
+        "tlog-policy-checkpoint-nested-groups-met",
+        "tlog-policy-checkpoint-nested-inner-group-short",
+        "tlog-policy-checkpoint-one-of-three",
+        "tlog-policy-checkpoint-stale-does-not-block-others",
+        "tlog-policy-checkpoint-stale-not-counted-to-quorum",
+        "tlog-policy-checkpoint-three-of-three-listed",
+        "tlog-policy-checkpoint-two-of-three-mixed"
+      ],
+      "option": {
+        "countMlDsa44": true
+      },
+      "since": "Draft 01 snapshot: a quorum counts ML-DSA-87 cosignatures"
+    },
+    {
+      "file": "vectors/tlog-proof.json",
+      "array": "/cases",
+      "ids": [
+        "tlog-proof-witness-quorum-met"
+      ],
+      "option": {
+        "countMlDsa44": true
+      },
+      "since": "Draft 01 snapshot: a quorum counts ML-DSA-87 cosignatures"
+    },
+    {
+      "file": "vectors/tlog-publish-consistency.json",
+      "array": "/cases",
+      "ids": [
+        "tlog-publish-consistency-empty-tree-with-another-root-without-tiles",
+        "tlog-publish-consistency-fork-without-tiles"
+      ],
+      "option": {
+        "largerTreeNotCompared": true
+      },
+      "since": "Draft 01 snapshot: explicit checkpoint publication consistency"
+    },
+    {
+      "file": "vectors/tlog-publish.json",
+      "array": "/cases",
+      "ids": [
+        "tlog-publish-future-mldsa44-line-does-not-replace-a-counted-one",
+        "tlog-publish-later-mldsa44-witness-line-is-used",
+        "tlog-publish-mldsa44-witness-line-is-kept",
+        "tlog-publish-no-extension-line-drops-the-old-log-line",
+        "tlog-publish-other-extension-line-drops-the-old-log-line",
+        "tlog-publish-other-extension-line-keeps-the-witness-lines",
+        "tlog-publish-unlisted-lines-with-another-extension-line"
+      ],
+      "option": {
+        "countMlDsa44": true
+      },
+      "since": "Draft 01 snapshot: a quorum counts ML-DSA-87 cosignatures"
+    },
+    {
+      "file": "vectors/tlog-publish.json",
+      "array": "/cases",
+      "ids": [
+        "tlog-publish-clock-of-the-wrong-form",
+        "tlog-publish-counted-line-replaces-a-future-one",
+        "tlog-publish-equal-note-is-not-written",
+        "tlog-publish-first-with-lines-in-another-order",
+        "tlog-publish-first-with-quorum",
+        "tlog-publish-first-with-the-log-line-only",
+        "tlog-publish-four-attempts-lost",
+        "tlog-publish-fourth-attempt-succeeds",
+        "tlog-publish-future-line-counts-later",
+        "tlog-publish-future-line-does-not-replace-a-counted-one",
+        "tlog-publish-future-line-of-the-new-note-is-added",
+        "tlog-publish-future-mldsa44-line-does-not-replace-a-counted-one",
+        "tlog-publish-larger-checkpoint-of-another-tree",
+        "tlog-publish-larger-quorum-is-stored-meanwhile",
+        "tlog-publish-larger-while-none-has-quorum",
+        "tlog-publish-larger-while-the-stored-quorum-is-in-the-future",
+        "tlog-publish-larger-with-one-of-two-witnesses",
+        "tlog-publish-larger-with-quorum",
+        "tlog-publish-larger-with-quorum-over-one-without",
+        "tlog-publish-larger-with-quorum-while-the-stored-quorum-is-in-the-future",
+        "tlog-publish-larger-without-quorum",
+        "tlog-publish-later-mldsa44-witness-line-is-used",
+        "tlog-publish-later-witness-line-is-used",
+        "tlog-publish-loser-with-one-attempt",
+        "tlog-publish-mldsa44-witness-line-is-kept",
+        "tlog-publish-new-log-line-keeps-the-witness-lines",
+        "tlog-publish-new-note-of-another-log",
+        "tlog-publish-new-note-of-the-wrong-form",
+        "tlog-publish-new-note-with-a-damaged-log-line",
+        "tlog-publish-new-note-with-a-damaged-witness-line",
+        "tlog-publish-new-note-with-a-future-log-line",
+        "tlog-publish-new-note-without-a-log-line",
+        "tlog-publish-no-extension-line-drops-the-old-log-line",
+        "tlog-publish-no-space-for-an-unlisted-line",
+        "tlog-publish-no-space-in-bytes-for-an-unlisted-line",
+        "tlog-publish-older-log-line-is-not-used",
+        "tlog-publish-older-witness-line-is-not-used",
+        "tlog-publish-other-extension-line-drops-the-old-log-line",
+        "tlog-publish-other-extension-line-keeps-the-witness-lines",
+        "tlog-publish-other-tree-of-the-same-size",
+        "tlog-publish-part-of-the-stored-lines-is-not-written",
+        "tlog-publish-policy-without-witnesses",
+        "tlog-publish-policy-without-witnesses-larger",
+        "tlog-publish-quorum-is-stored-before-a-larger-note",
+        "tlog-publish-read-bytes",
+        "tlog-publish-read-no-value",
+        "tlog-publish-read-throw",
+        "tlog-publish-replace-no-value",
+        "tlog-publish-replace-throw",
+        "tlog-publish-replace-write-then-one",
+        "tlog-publish-replace-write-then-throw",
+        "tlog-publish-replace-write-then-throw-then-again",
+        "tlog-publish-second-witness-completes-the-quorum",
+        "tlog-publish-smaller-with-quorum",
+        "tlog-publish-smaller-with-quorum-over-one-without",
+        "tlog-publish-still-no-quorum",
+        "tlog-publish-stopped-before-the-write",
+        "tlog-publish-stored-note-is-empty",
+        "tlog-publish-stored-note-of-another-log",
+        "tlog-publish-stored-note-of-the-wrong-form",
+        "tlog-publish-stored-note-with-a-damaged-log-line",
+        "tlog-publish-stored-note-with-a-damaged-witness-line",
+        "tlog-publish-stored-note-with-both-log-keys",
+        "tlog-publish-stored-note-without-a-listed-log-line",
+        "tlog-publish-time-is-read-after-the-store",
+        "tlog-publish-two-collectors",
+        "tlog-publish-two-collectors-for-the-first-note",
+        "tlog-publish-two-future-lines-keep-the-earlier",
+        "tlog-publish-two-log-keys",
+        "tlog-publish-unlisted-line-of-the-new-note-is-used",
+        "tlog-publish-unlisted-lines-of-both-notes",
+        "tlog-publish-unlisted-lines-with-another-extension-line"
+      ],
+      "option": {
+        "largerTreeNotCompared": true
+      },
+      "since": "Draft 01 snapshot: explicit checkpoint publication consistency"
+    },
+    {
+      "file": "vectors/witness-collect-keep-lines.json",
+      "array": "/cases",
+      "ids": [
+        "witness-collect-keep-lines-mldsa44-future-line-is-replaced",
+        "witness-collect-keep-lines-mldsa44-line-stays"
+      ],
+      "option": {
+        "countMlDsa44": true
+      },
+      "since": "Draft 01 snapshot: a quorum counts ML-DSA-87 cosignatures"
+    },
+    {
+      "file": "vectors/witness-collect.json",
+      "array": "/cases",
+      "ids": [
+        "witness-collect-mldsa44-and-mldsa87-witness",
+        "witness-collect-two-keys-of-one-witness"
+      ],
+      "option": {
+        "countMlDsa44": true
+      },
+      "since": "Draft 01 snapshot: a quorum counts ML-DSA-87 cosignatures"
+    }
+  ]
 }

@@ -2,6 +2,7 @@ import { createPublicKey } from 'node:crypto';
 import { requireAuthorities } from './control-authority.mjs';
 import { requireAuthority } from './authority-history.mjs';
 import {
+  afterFailure,
   D,
   H,
   dcbor,
@@ -452,10 +453,14 @@ export class EncryptionRecoveryService {
       this.journal.complete(operationID, result);
       return result;
     } catch (e) {
-      this.journal.uncertain(operationID);
-      throw e;
+      throw afterFailure(e, () => this.journal.uncertain(operationID));
     } finally {
-      root?.fill(0);
+      if (ArrayBuffer.isView(root))
+        try {
+          Buffer.from(root.buffer, root.byteOffset, root.byteLength).fill(0);
+        } catch {
+          /* The memory was transferred or shrunk. The view has nothing left to erase. */
+        }
     }
   }
   result(requestID) {

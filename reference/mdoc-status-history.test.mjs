@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { X509Certificate, verify } from 'node:crypto';
+import { deflateSync } from 'node:zlib';
+import { b64u } from './core.mjs';
+import { signJWS } from './jose.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 import { evaluateSignedDocument } from './vendor/mdoc-signing/base.mjs';
 import {
   createMdocStatusResolver,
@@ -82,4 +86,26 @@ test('a bad status signature remains invalid before historical coverage is consi
   const assessed = evaluate(vector);
   assert.deepEqual(assessed.document, { overall: 'INVALID', reason: 'MDOC_STATUS_INVALID' });
   assert.deepEqual(assessed.complete, { overall: 'INVALID', reason: 'MDOC_STATUS_INVALID' });
+});
+
+test('the historical mdoc status resolver preserves an unsupported assessment', () => {
+  const key = classicalFixtureKey('ec'),
+    at = corpus.base.knowledgeTime,
+    uri = corpus.trust.statusURI,
+    resolve = createMdocStatusResolver({ issuerKey: key.publicKey, statusURI: uri, legacy: true }),
+    read = (changes = {}) => resolve({
+      reference: { uri, idx: 0 },
+      stateTime: at - 1, knowledgeTime: at, statusAlgorithm: 'ES256',
+      evidence: signJWS({
+        iss: uri, sub: uri, iat: at - 2, exp: at + 200, ttl: 300,
+        status_list: { bits: 1, lst: b64u(deflateSync(Buffer.from([0]))) }, ...changes,
+      }, key.privateKey, { typ: 'statuslist+jwt' }),
+    });
+  assert.equal(read().overall, 'VALID');
+  assert.deepEqual(read({ ttl: 301 }), {
+    status: 'UNSUPPORTED', overall: 'UNSUPPORTED', reason: 'MDOC_STATUS_TTL_LIMIT',
+  });
+  assert.deepEqual(read({ ttl: 301, sub: uri + '/wrong' }), {
+    status: 'INVALID', overall: 'INVALID', reason: 'STATUS_LIST_CONTEXT',
+  });
 });

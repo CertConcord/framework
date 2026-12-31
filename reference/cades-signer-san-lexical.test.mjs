@@ -2,9 +2,13 @@ import assert from 'node:assert/strict';
 import { createHash, X509Certificate } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import * as c from './core.mjs';
+import * as p from './pki.mjs';
+import { validateCAdESMaterial } from './cades-validation.mjs';
 import { keyID, oidText, parseDER } from './core.mjs';
 import { createAuthorityResolver } from './authority-history.mjs';
 import { verifyCAdES } from './cades.mjs';
+import { issueUncheckedCertificateForTest } from './unchecked-certificate-fixtures.mjs';
 
 const raw = readFileSync(new URL('./vectors/cades-signer-san-lexical.json', import.meta.url));
 assert.equal(createHash('sha256').update(raw).digest('hex'),
@@ -82,3 +86,29 @@ for (const [name, entry] of Object.entries(vectors.cases))
     assert.equal(results.negative.overall, 'INVALID', JSON.stringify(results.negative.checks));
     assert.equal(results.negative.reason, 'CADES_CERTIFICATE_SAN');
   });
+
+test('signer rfc822Name requires IA5 octets in the local part and domain', () => {
+  const issuer = c.generate('ml-dsa-87'), signer = c.generate('ml-dsa-65');
+  const at = vectors.epoch;
+  const signingName = p.name('Signer SAN lexical');
+  const subject = p.name('Signer');
+  const certificate = (mail, issue) => issue({
+    publicKey: signer.publicKey, subject, issuer: signingName, serial: 1,
+    notBefore: at - 10, notAfter: at + 100,
+    extraExtensions: [p.extension('2.5.29.17', c.seq(c.der(0x81, mail)))],
+  }, issuer.privateKey);
+  const accepted = Buffer.from('a@example.test');
+  const check = (mail, issue = p.issueCertificate) => validateCAdESMaterial({
+    certificate: certificate(mail, issue), purpose: 'SIGNER', stateTime: at, knowledgeTime: at,
+    policy: { scope },
+  }).checks.map(({ reason }) => reason);
+  // No root is given and the key is not one of a CAdES signer, so no name makes the result valid.
+  const others = ['CADES_SIGNER_EKU_UNSUPPORTED', 'CADES_ROOT_MISSING'];
+  assert.deepEqual(check(accepted), ['CADES_KEY_ALGORITHM_UNSUPPORTED', ...others]);
+  const results = [0, 2].map((index) => {
+    const malformed = Buffer.from(accepted);
+    malformed[index] |= 0x80;
+    return check(malformed, issueUncheckedCertificateForTest);
+  });
+  assert.deepEqual(results, Array(2).fill(['CADES_CERTIFICATE_SAN', ...others]));
+});

@@ -115,11 +115,11 @@ for (const [label, format, type, demo] of variants)
           );
           const bytes = c.dcbor(replacement);
           const direct = createVerifier({
-            format, trust: { ...r.trust, knowledgeTime: H },
+            format,
+            trust: { ...r.trust, knowledgeTime: H },
           }).verify(bytes);
           assert.equal(direct.overall, format === 'MDOC' ? 'INDETERMINATE' : 'VALID');
-          if (format === 'MDOC')
-            assert.equal(direct.reason, 'MDOC_STATUS_HISTORY_UNKNOWN');
+          if (format === 'MDOC') assert.equal(direct.reason, 'MDOC_STATUS_HISTORY_UNKNOWN');
           const result = verifyPreservedDocument({
             ...options,
             originalBytes: bytes,
@@ -190,26 +190,31 @@ for (const [label, format, type, demo] of variants)
             });
           },
         );
-        await t.test(label + ' keeps status rejection beside an earlier authority rejection', () => {
-          const result = verifyPreservedDocument({
-            ...options,
-            authorityResolver(query) {
-              if (['PERMIT_AUTHORITY', 'RECEIPT_AUTHORITY', 'STATUS_AUTHORITY'].includes(query.role))
-                return { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' };
-              return r.trust.authorityResolver(query);
-            },
-          });
-          assert.equal(result.preservation.overall, 'VALID');
-          assert.equal(result.historicalAuthorization.overall, 'INVALID');
-          assert.equal(result.historicalAuthorization.reason, 'AUTHORITY_REVOKED');
-          assert.equal(result.currentAdmissibility.overall, 'INVALID');
-          for (const dimension of ['authorization', 'status'])
-            assert.deepEqual(result.historicalAuthorization.dimensions[dimension], {
-              overall: 'INVALID',
-              reason: 'AUTHORITY_REVOKED',
+        await t.test(
+          label + ' keeps status rejection beside an earlier authority rejection',
+          () => {
+            const result = verifyPreservedDocument({
+              ...options,
+              authorityResolver(query) {
+                if (
+                  ['PERMIT_AUTHORITY', 'RECEIPT_AUTHORITY', 'STATUS_AUTHORITY'].includes(query.role)
+                )
+                  return { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' };
+                return r.trust.authorityResolver(query);
+              },
             });
-          assert.equal(result.historicalAuthorization.dimensions.integrity.overall, 'VALID');
-        });
+            assert.equal(result.preservation.overall, 'VALID');
+            assert.equal(result.historicalAuthorization.overall, 'INVALID');
+            assert.equal(result.historicalAuthorization.reason, 'AUTHORITY_REVOKED');
+            assert.equal(result.currentAdmissibility.overall, 'INVALID');
+            for (const dimension of ['authorization', 'status'])
+              assert.deepEqual(result.historicalAuthorization.dimensions[dimension], {
+                overall: 'INVALID',
+                reason: 'AUTHORITY_REVOKED',
+              });
+            assert.equal(result.historicalAuthorization.dimensions.integrity.overall, 'VALID');
+          },
+        );
         for (const overall of ['INVALID', 'INDETERMINATE', 'UNSUPPORTED'])
           await t.test(
             label + ' retains ' + overall + ' TSA knowledge at historical cutoff',
@@ -290,14 +295,16 @@ for (const [label, format, type, demo] of variants)
             const raw = Buffer.from(r.bundle.objects.find((leaf) => leaf.type === type).payload);
             raw[raw.length - 1] ^= 1;
             const bytes = c.dcbor(replace(r.bundle, type, raw));
-            const result = verifyPreservedDocument({
-              ...options,
-              originalBytes: bytes,
-              evidenceRecord: Buffer.alloc(0),
-            });
-            assert.equal(result.historicalAuthorization.overall, 'INVALID');
-            assert.equal(result.currentAdmissibility.overall, 'VALID');
-            assert.equal(result.overall, 'INVALID');
+            for (const evidenceRecord of [Buffer.alloc(0), null, undefined]) {
+              const result = verifyPreservedDocument({
+                ...options,
+                originalBytes: bytes,
+                evidenceRecord,
+              });
+              assert.equal(result.historicalAuthorization.overall, 'INVALID');
+              assert.equal(result.currentAdmissibility.overall, 'VALID');
+              assert.equal(result.overall, 'INVALID');
+            }
           },
         );
         await t.test(
@@ -320,10 +327,10 @@ for (const [label, format, type, demo] of variants)
             assert.equal(result.overall, 'INVALID');
           },
         );
-        for (const [absence, evidenceRecord] of [
-          ['empty', Buffer.alloc(0)],
-          ['null', null],
-          ['undefined', undefined],
+        for (const [absence, evidenceRecord, overall, reason] of [
+          ['empty', Buffer.alloc(0), 'INVALID', 'DER_LIMIT_OR_TRUNCATION'],
+          ['null', null, 'INDETERMINATE', 'HISTORICAL_BYTES_UNPROVEN'],
+          ['undefined', undefined, 'INDETERMINATE', 'HISTORICAL_BYTES_UNPROVEN'],
         ])
           await t.test(
             label + ' ' + absence + ' original proof leaves positive history indeterminate',
@@ -332,8 +339,28 @@ for (const [label, format, type, demo] of variants)
               assert.equal(result.historicalAuthorization.overall, 'INDETERMINATE');
               assert.equal(result.historicalAuthorization.reason, 'HISTORICAL_BYTES_UNPROVEN');
               assert.equal(result.currentAdmissibility.overall, 'VALID');
+              assert.deepEqual(result.preservation, { overall, reason });
+              assert.equal(result.overall, overall);
             },
           );
+        await t.test(label + ' a record that was left out is a missing one', () => {
+          const { evidenceRecord: _, ...others } = options,
+            result = verifyPreservedDocument(others);
+          assert.equal(result.preservation.reason, 'HISTORICAL_BYTES_UNPROVEN');
+          assert.equal(result.overall, 'INDETERMINATE');
+        });
+        await t.test(label + ' a value that is no record is not a missing one', () => {
+          for (const [evidenceRecord, reason] of [
+            ['record', 'DER_TRUNCATED'],
+            [[], 'DER_LIMIT_OR_TRUNCATION'],
+            [new Uint8Array(0), 'DER_LIMIT_OR_TRUNCATION'],
+            ...[{}, 0, 1, false, true].map((value) => [value, 'MALFORMED_EVIDENCE']),
+          ]) {
+            const result = verifyPreservedDocument({ ...options, evidenceRecord });
+            assert.deepEqual(result.preservation, { overall: 'INVALID', reason });
+            assert.equal(result.overall, 'INVALID');
+          }
+        });
       },
     });
   });

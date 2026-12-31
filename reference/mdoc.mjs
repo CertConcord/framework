@@ -35,8 +35,10 @@ import {
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
 import { classicalTier } from './classical-deadline.mjs';
 import { issueClassicalIdentityIssuerSigned } from './mdoc-classical-issuer.mjs';
-import { publicJWK, thumbprint, decodeJWS } from './jose.mjs';
+import { publicJWK, thumbprint, decodeJWS, matchesJOSEType } from './jose.mjs';
 import { decodeJSON } from './json.mjs';
+import { admitsTTL } from './status-cache.mjs';
+import { statusResult } from './status-result.mjs';
 import {
   hasFaults,
   reportingConstraints,
@@ -96,6 +98,9 @@ export function issueMdoc({
   return issueIssuerSigned(input);
 }
 export function issuerCertificate(credential) {
+  return issuerCertificateChain(credential)[0];
+}
+export function issuerCertificateChain(credential) {
   const is = Buffer.isBuffer(credential) ? decode(credential) : credential,
     auth = get(is, 'issuerAuth');
   requireThat(
@@ -104,7 +109,7 @@ export function issuerCertificate(credential) {
   );
   const chain = decode(auth[0]).get(33) ?? auth[1].get(33);
   requireThat(chain, 'MDOC_ISSUER_PIN');
-  return Array.isArray(chain) ? chain[0] : chain;
+  return Array.isArray(chain) ? chain : [chain];
 }
 /**
  * Verify IssuerSigned under a pinned issuer certificate. No status is read here, so a reason about
@@ -248,13 +253,15 @@ export function verifyMdocStatusList(
       claims = decodeJSON(payload);
     requireThat(
       header.alg === (legacy ? 'ES256' : 'ML-DSA-65') &&
-        header.typ === 'statuslist+jwt' &&
-        Number.isSafeInteger(claims.ttl) &&
-        claims.ttl > 0 &&
-        claims.ttl <= 300 &&
-        Number.isSafeInteger(claims.iat + claims.ttl),
+        matchesJOSEType(header.typ, 'statuslist+jwt') &&
+        admitsTTL(claims.ttl),
       'MDOC_STATUS_TTL',
     );
+    if (assessment.overall === 'INVALID' || assessment.overall === 'UNSUPPORTED') return assessment;
+    if (claims.ttl === undefined) return statusResult('UNSUPPORTED', 'MDOC_STATUS_TTL_MISSING');
+    if (!Number.isInteger(claims.ttl)) return statusResult('UNSUPPORTED', 'MDOC_STATUS_TTL_FRACTION');
+    if (claims.ttl > 300) return statusResult('UNSUPPORTED', 'MDOC_STATUS_TTL_LIMIT');
+    requireThat(Number.isSafeInteger(claims.iat + claims.ttl), 'MDOC_STATUS_TTL');
     if (assessment.status === 'GOOD' && claims.iat + claims.ttl <= at)
       return Object.freeze({
         status: 'STALE',
@@ -384,7 +391,7 @@ function presentedMdoc(
     docType = DOCTYPE,
     at = now(),
     expectedDeviceClaims = new Map(),
-    certificateProfile = 'ISO_MDOC',
+    certificateProfile = defaultCertificateProfile(issuerKey),
     allowLegacyClassical = false,
     classicalException,
     classicalDeadlines,

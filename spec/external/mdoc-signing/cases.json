@@ -1711,6 +1711,52 @@
       "vector": "vectors/pqc-presented-document.json"
     },
     {
+      "id": "pqc-presented-grant-65-selected",
+      "overall": "VALID",
+      "vector": "vectors/pqc-presented-grant.json"
+    },
+    {
+      "id": "pqc-presented-grant-65-not-selected",
+      "overall": "UNSUPPORTED",
+      "reason": "MDOC_MSO_EXTENSION_UNSUPPORTED",
+      "vector": "vectors/pqc-presented-grant.json"
+    },
+    {
+      "id": "pqc-presented-grant-65-another-selection",
+      "overall": "UNSUPPORTED",
+      "reason": "MDOC_MSO_EXTENSION_UNSUPPORTED",
+      "vector": "vectors/pqc-presented-grant.json"
+    },
+    {
+      "id": "pqc-presented-grant-65-missing-status-wrong-holder",
+      "overall": "INVALID",
+      "reason": "MDOC_HOLDER_SIGNATURE",
+      "vector": "vectors/pqc-presented-grant.json"
+    },
+    {
+      "id": "pqc-presented-grant-87-selected",
+      "overall": "VALID",
+      "vector": "vectors/pqc-presented-grant.json"
+    },
+    {
+      "id": "pqc-presented-grant-87-not-selected",
+      "overall": "UNSUPPORTED",
+      "reason": "MDOC_MSO_EXTENSION_UNSUPPORTED",
+      "vector": "vectors/pqc-presented-grant.json"
+    },
+    {
+      "id": "pqc-presented-grant-87-another-selection",
+      "overall": "UNSUPPORTED",
+      "reason": "MDOC_MSO_EXTENSION_UNSUPPORTED",
+      "vector": "vectors/pqc-presented-grant.json"
+    },
+    {
+      "id": "pqc-presented-grant-87-missing-status-wrong-holder",
+      "overall": "INVALID",
+      "reason": "MDOC_HOLDER_SIGNATURE",
+      "vector": "vectors/pqc-presented-grant.json"
+    },
+    {
       "id": "pqc-status-token-issued-after-state",
       "overall": "INDETERMINATE",
       "reason": "MDOC_STATUS_UNKNOWN",

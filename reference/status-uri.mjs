@@ -1,3 +1,37 @@
+import { isIP } from 'node:net';
+
+const escaped = '%[0-9A-Fa-f]{2}',
+  nameChar = "[A-Za-z0-9._~!$&'()*+,;=-]",
+  authority = new RegExp(
+    `^(?:(?:${nameChar}|:|${escaped})*@)?(\\[[^\\]]+\\]|(?:${nameChar}|${escaped})*)(?::[0-9]*)?$`,
+  ),
+  path = new RegExp(`^(?:${nameChar}|[:@/]|${escaped})*$`),
+  queryOrFragment = new RegExp(`^(?:${nameChar}|[:@/?]|${escaped})*$`);
+
+/** RFC 3986 URI syntax, including opaque URIs and fragments. */
+export function isStatusListURI(uri) {
+  if (typeof uri !== 'string' || /[^!-~]/.test(uri)) return false;
+  const parts = /^[A-Za-z][A-Za-z0-9+.-]*:([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/.exec(uri);
+  if (!parts) return false;
+  let [, hierarchy, query = '', fragment = ''] = parts;
+  if (hierarchy.startsWith('//')) {
+    const slash = hierarchy.indexOf('/', 2),
+      match = authority.exec(hierarchy.slice(2, slash === -1 ? undefined : slash));
+    if (!match) return false;
+    const host = match[1];
+    if (host.startsWith('[')) {
+      const literal = host.slice(1, -1);
+      if (
+        !(/^[0-9A-Fa-f:.]+$/.test(literal) && isIP(literal) === 6) &&
+        !/^v[0-9A-F]+\.[A-Za-z0-9._~!$&'()*+,;=:-]+$/i.test(literal)
+      )
+        return false;
+    }
+    hierarchy = slash === -1 ? '' : hierarchy.slice(slash);
+  }
+  return path.test(hierarchy) && queryOrFragment.test(query) && queryOrFragment.test(fragment);
+}
+
 /**
  * Whether `uri` is a status list of one issuer. `statusURI` names the first list and is always
  * accepted. `acceptStatusURI(uri)`, when the relying party supplies it, decides every other URI.

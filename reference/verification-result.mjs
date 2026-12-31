@@ -1,4 +1,4 @@
-import { ProtocolError } from './core.mjs';
+import { ProtocolError, PublicKeyAlgorithmError } from './core.mjs';
 import { AuthorityError, requireAuthority } from './authority-history.mjs';
 import { MdocValidationError } from './vendor/mdoc-signing/errors.mjs';
 
@@ -106,6 +106,7 @@ export function verificationOutcome(error) {
   // objects, callback exceptions and reason substrings cannot supply a verdict.
   const typed =
     error instanceof VerificationError ||
+    error instanceof PublicKeyAlgorithmError ||
     error instanceof AuthorityError ||
     error instanceof MdocValidationError;
   const code =

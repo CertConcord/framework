@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { X509Certificate, createHash, createPublicKey, sign } from 'node:crypto';
+import { X509Certificate, createHash, createPublicKey, generateKeyPairSync, sign } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import {
   evaluateMdocSigningDocument,
@@ -24,8 +24,8 @@ import {
 } from './vendor/mdoc-signing/holder-auth.mjs';
 import { MdocValidationError } from './vendor/mdoc-signing/errors.mjs';
 import { validateMdocCertificate, issueIACA, issueMdocCertificate } from './mdoc-pki.mjs';
-import { generate, now, b64u, spki } from './core.mjs';
-import { name } from './pki.mjs';
+import { generate, now, b64u, spki, parseDER, seq, bit, integer } from './core.mjs';
+import { issueCertificate, name } from './pki.mjs';
 import { publicJWK, signJWS } from './jose.mjs';
 import { classicalFixtureKey } from './classical-fixtures.mjs';
 
@@ -468,4 +468,30 @@ test('the existing ISO_MDOC certificate admission remains P-256 only', () => {
       }),
     { code: 'MDOC_CERTIFICATE_PROFILE' },
   );
+});
+
+test('a malformed issuer key is refused before mdoc evidence is evaluated', () => {
+  const input = v3Input();
+  const issuer = generate('ml-dsa-87'), subject = name('Synthetic issuer');
+  const certificate = issueCertificate({
+    publicKey: issuer.publicKey, subject, issuer: subject, serial: 2,
+    profileID: 'CERTCONCORD-MDOC-DS-v1',
+    notBefore: input.stateTime - 100, notAfter: input.stateTime + 3600,
+  }, issuer.privateKey);
+  const [tbs, algorithm] = parseDER(certificate).children;
+  const fields = tbs.children.map((field) => field.raw);
+  const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const [keyAlgorithm, keyBits] = parseDER(spki(rsa.publicKey)).children;
+  const [modulus] = parseDER(keyBits.value.subarray(1)).children;
+  const withRSA = (key) => {
+    fields[6] = key;
+    const body = seq(...fields);
+    return seq(body, algorithm.raw, bit(sign(null, body, issuer.privateKey)));
+  };
+  const readable = withRSA(spki(rsa.publicKey));
+  const malformed = withRSA(seq(keyAlgorithm.raw, bit(seq(modulus.raw, integer(0)))));
+  assert.deepEqual(evaluateMdocSigningDocument({ ...input, certificate: readable }),
+    { overall: 'INVALID', reason: 'MDOC_ISSUER_PIN' });
+  assert.deepEqual(evaluateMdocSigningDocument({ ...input, certificate: malformed }),
+    { overall: 'INVALID', reason: 'MDOC_CERTIFICATE' });
 });

@@ -278,11 +278,7 @@
    "format": "lta",
    "issuer": "ca-nc-permitted-dns",
    "item": "lta-delegated-dns-outside",
-   "expected": "CADES_LTA_BOUND_CLAIMS",
-   "tsaStatus": [
-    "NOT_REVOKED_IN_EVIDENCE",
-    "NOT_REVOKED_IN_EVIDENCE"
-   ]
+   "expected": "ARCHIVE_TSA_REVOKED"
   }
  ]
 }

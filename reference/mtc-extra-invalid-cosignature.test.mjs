@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPublicKey } from 'node:crypto';
+import crypto, { createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import {
@@ -14,6 +15,7 @@ import {
   verifyMTC,
 } from './mtc.mjs';
 import { LandmarkPublisher, LandmarkStore } from './landmark.mjs';
+import { readControl } from './state.mjs';
 import { Journal } from './state.mjs';
 import { verificationOutcome } from './verification-result.mjs';
 import { classicalFixtureKey } from './classical-fixtures.mjs';
@@ -198,7 +200,7 @@ test('a failing mirror signature with two valid mirrors remaining is accepted', 
 });
 
 // Labs S0-S2: the same rule for landmark distributions (threshold 1, two configured mirrors).
-test('a landmark store counts only valid recognized cosignatures', async () => {
+test('a landmark store counts only valid recognized cosignatures', async (t) => {
   const key = c.generate('ml-dsa-87'),
     subject = p.name('Synthetic landmark CA');
   const certificate = p.issueCertificate(
@@ -213,20 +215,19 @@ test('a landmark store counts only valid recognized cosignatures', async () => {
   );
   const caID = '32473.1',
     T = c.now();
-  const entries = Array.from({ length: 4 }, (_, i) =>
-    logEntryFromTBS(
-      createMTCTBS(
-        {
-          publicKey: classicalFixtureKey('ed25519').publicKey,
-          subject: p.name('Synthetic holder ' + i),
-          notBefore: T - 60,
-          notAfter: T + 500,
-          profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1',
-        },
-        { caID, logNumber: 1, index: i },
-      ),
+  const tbs = Array.from({ length: 4 }, (_, i) =>
+    createMTCTBS(
+      {
+        publicKey: classicalFixtureKey('ed25519').publicKey,
+        subject: p.name('Synthetic holder ' + i),
+        notBefore: T - 60,
+        notAfter: T + 500,
+        profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1',
+      },
+      { caID, logNumber: 1, index: i },
     ),
   );
+  const entries = tbs.map((item) => logEntryFromTBS(item));
   const policyHash = c.random(64),
     rtmHash = c.random(64);
   const sequence = [
@@ -247,25 +248,43 @@ test('a landmark store counts only valid recognized cosignatures', async () => {
       signature: c.sign(cosignedMessage({ cosignerID: id, ...ctx }), privateKey),
     }),
   });
-  const publish = async (mirrors) => {
+  const publisher = (mirrors) =>
+    new LandmarkPublisher({
+      journal,
+      caID,
+      logNumber: 1,
+      caKey: key.privateKey,
+      certificate,
+      mirrors,
+      policyHash,
+      rtmHash,
+      membershipEpoch: 1,
+    });
+  const atT = async (work) => {
     const realNow = Date.now;
     Date.now = () => T * 1000;
     try {
-      return await new LandmarkPublisher({
-        journal,
-        caID,
-        logNumber: 1,
-        caKey: key.privateKey,
-        certificate,
-        mirrors,
-        policyHash,
-        rtmHash,
-        membershipEpoch: 1,
-      }).publish(entries);
+      return await work();
     } finally {
       Date.now = realNow;
     }
   };
+  // The publisher refuses a cosignature that does not verify, so these are added afterwards.
+  const publish = (cosigners) =>
+    atT(async () => {
+      const statement = readControl(
+        await publisher([]).publish(entries),
+        'LandmarkDistribution',
+        certificate,
+      );
+      for (const { landmark, expiresAt, signatures, ...range } of statement.subtrees)
+        for (const cosigner of cosigners)
+          signatures.push(await cosigner.cosignSubtree({ caID, logNumber: 1, ...range }));
+      return p.signCMS(
+        { content: c.D('LandmarkDistribution', statement), certificate },
+        key.privateKey,
+      );
+    });
   const members = [
     { id: mirrorA.id, operatorID: 'op-a', publicKey: mirrorA.publicKey },
     { id: mirrorB.id, operatorID: 'op-b', publicKey: mirrorB.publicKey },
@@ -337,6 +356,104 @@ test('a landmark store counts only valid recognized cosignatures', async () => {
     accept(firstHolderFails, [members[0], { ...members[1], publicKey: mirrorA.publicKey }]),
     'LANDMARK_KEY_INDEPENDENCE',
   );
+
+  // The publisher signs nothing and keeps its window when one mirror answers wrongly.
+  const mirror = ({ id, publicKey }, answer) => ({ id, publicKey, cosignSubtree: answer });
+  const honest = (m) => mirror(m, cosigner(m.id, m.privateKey).cosignSubtree);
+  const good = await atT(() => publisher([honest(mirrorA), honest(mirrorB)]).publish(entries));
+  assert.deepEqual(accept(good, members, 2), [0, 0]);
+  const plain = (m) =>
+    mirror(m, async (context) => {
+      const answer = await honest(m).cosignSubtree(context);
+      return { ...answer, signature: new Uint8Array(answer.signature) };
+    });
+  const typed = await atT(() => publisher(new Set([plain(mirrorA), plain(mirrorB)])).publish(entries));
+  assert.deepEqual(accept(typed, members, 2), [0, 0]);
+  const signing = t.mock.method(crypto, 'sign'),
+    signedByCA = () =>
+      signing.mock.calls.filter(({ arguments: used }) =>
+        used.some((value) => value === key.privateKey || value?.key === key.privateKey),
+      ).length;
+  syncBuiltinESMExports();
+  t.after(() => {
+    signing.mock.restore();
+    syncBuiltinESMExports();
+  });
+  // One iterator serves every publication of the service.
+  const once = await atT(async () => {
+    const service = publisher([plain(mirrorA), plain(mirrorB)].values());
+    await service.publish(entries);
+    return service.publish(entries);
+  });
+  assert.deepEqual(accept(once, members, 2), [0, 0]);
+  const signedOver = (change) => async (context) =>
+    cosigner(mirrorB.id, mirrorB.privateKey).cosignSubtree({ ...context, ...change });
+  for (const [name, answer] of Object.entries({
+    'another key': cosigner(mirrorB.id, stale.privateKey).cosignSubtree,
+    'another identifier': cosigner('32473.88', mirrorB.privateKey).cosignSubtree,
+    'another start': signedOver({ start: 1 }),
+    'another root': signedOver({ root: c.random(32) }),
+    'another log': signedOver({ logNumber: 2 }),
+    'a changed root of the request': async (context) => {
+      context.root.fill(0);
+      return cosigner(mirrorB.id, mirrorB.privateKey).cosignSubtree(context);
+    },
+    'no signature': async () => ({ cosignerID: mirrorB.id }),
+    'no answer': async () => undefined,
+  }))
+    await atT(async () => {
+      let faulty = false;
+      const before = signedByCA();
+      const right = honest(mirrorB).cosignSubtree,
+        service = publisher([
+          honest(mirrorA),
+          mirror(mirrorB, (context) => (faulty ? answer(context) : right(context))),
+        ]);
+      faulty = true;
+      await assert.rejects(
+        service.publish(entries),
+        { code: 'LANDMARK_MIRROR_COSIGNATURE', cosignerID: mirrorB.id },
+        name,
+      );
+      assert.equal(signedByCA(), before, name);
+      assert.throws(
+        () => service.relative(tbs[0], { entries, index: 0 }),
+        { code: 'LANDMARK_UNAVAILABLE' },
+        name,
+      );
+      faulty = false;
+      await service.publish(entries);
+      assert.ok(signedByCA() > before, name);
+      assert.ok(service.relative(tbs[0], { entries, index: 0 }), name);
+      // A later failure keeps the window that is already published.
+      faulty = true;
+      await assert.rejects(service.publish(entries), { code: 'LANDMARK_MIRROR_COSIGNATURE' }, name);
+      assert.ok(service.relative(tbs[0], { entries, index: 0 }), name);
+    });
+  // The CA has signed no subtree either when only the answer for a later one fails.
+  await atT(async () => {
+    const before = signedByCA();
+    let answered = 0;
+    const later = publisher([
+      honest(mirrorA),
+      mirror(mirrorB, (context) =>
+        cosigner(mirrorB.id, answered++ ? stale.privateKey : mirrorB.privateKey).cosignSubtree(context)),
+    ]);
+    await assert.rejects(later.publish(entries), { code: 'LANDMARK_MIRROR_COSIGNATURE' });
+    assert.equal(answered, 2);
+    assert.equal(signedByCA(), before);
+  });
+  for (const [mirrors, code] of [
+    [[honest(mirrorA), honest(mirrorA)], 'LANDMARK_KEY_INDEPENDENCE'],
+    [[honest(mirrorA), honest({ ...mirrorA, id: mirrorB.id })], 'LANDMARK_KEY_INDEPENDENCE'],
+    [[honest({ ...mirrorA, publicKey: key.publicKey })], 'LANDMARK_KEY_INDEPENDENCE'],
+    [[honest({ ...mirrorA, id: caID })], 'LANDMARK_KEY_INDEPENDENCE'],
+    [[cosigner(mirrorA.id, mirrorA.privateKey)], 'LANDMARK_MIRROR'],
+    [undefined, 'LANDMARK_MIRROR'],
+    [[honest({ ...mirrorA, id: 7 })], 'LANDMARK_MIRROR'],
+    [[honest({ ...mirrorA, publicKey: mirrorA.privateKey })], 'LANDMARK_MIRROR'],
+  ])
+    await atT(() => assert.rejects(publisher(mirrors).publish(entries), { code }));
 });
 
 // K3-2: a cosigner policy that no member set can satisfy, an empty member list or an integer

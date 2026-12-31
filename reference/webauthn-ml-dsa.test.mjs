@@ -1,10 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { X509Certificate, generateKeyPairSync, sign } from 'node:crypto';
+import {
+  X509Certificate,
+  createSecretKey,
+  generateKeyPairSync,
+  sign,
+} from 'node:crypto';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import * as webauthn from './webauthn.mjs';
+import { hasSmallOrderPoint } from './ed25519-order.mjs';
 import { packedAttestations } from './webauthn-packed-fixtures.mjs';
 import {
   activationClassicalSignatures,
@@ -531,6 +537,14 @@ const hybridRoot = (root) => {
   changed[at] = 6 | (spki.at(-1) & 1);
   return changed;
 };
+// The same root with a validity that is over.
+const endedRoot = (root) => {
+  const [tbs, algorithm] = c.parseDER(root).children,
+    fields = tbs.children.map(({ raw }) => raw);
+  fields[4] = c.seq(p.generalizedTime(at - 200), p.generalizedTime(at - 100));
+  const body = c.seq(...fields);
+  return c.seq(body, algorithm.raw, c.bit(sign('sha256', body, make.key('root').privateKey)));
+};
 // A supported parent needs the status GOOD, and an unsupported one is refused only when revoked.
 const revokedReason = {
   true: 'INVALID/KEY_ATTESTATION_STATUS',
@@ -577,7 +591,8 @@ test('Signing key creation: what is wrong is reported before a parent that is no
       id,
     );
     // A root whose key cannot be read, before or after the one that issued the certificates.
-    const unreadable = hybridRoot(make.certificate('root'));
+    const unreadable = hybridRoot(make.certificate('root')),
+      ended = endedRoot(make.certificate('root'));
     for (const place of ['unshift', 'push']) {
       const changeRoots = (policy) => policy.roots[place](unreadable);
       assert.equal(create(id, undefined, changeRoots), plain, `${id}: ${place}`);
@@ -593,6 +608,16 @@ test('Signing key creation: what is wrong is reported before a parent that is no
       'INVALID/CERTIFICATE_SPKI',
       id,
     );
+    // The reason is the one of the root that can be read when both of them fail.
+    for (const roots of [
+      [unreadable, ended],
+      [ended, unreadable],
+    ])
+      assert.equal(
+        create(id, undefined, (policy) => (policy.roots = roots)),
+        'INVALID/KEY_ATTESTATION_CERTIFICATE_TIME',
+        `${id}: ${roots[0] === ended}`,
+      );
     assert.equal(
       create(id, undefined, (policy) => (policy.roots = [unreadable]), {
         status: { 'leaf-attestation-other': 'revoked' },
@@ -1265,3 +1290,356 @@ for (const credentialAlgorithm of ['ml-dsa-65', 'ml-dsa-87'])
       (error) => error.code === 'CLASSICAL_DEADLINE_NO_POE' && error.overall === 'INDETERMINATE',
     );
   });
+
+function offeredRegistration(challenge, { idLength = 32, key } = {}) {
+  const id = Buffer.alloc(idLength, 1);
+  const head = Buffer.alloc(55);
+  c.sha256(Buffer.from(rpID)).copy(head);
+  head[32] = 0x45;
+  head.writeUInt16BE(idLength, 53);
+  const authData = Buffer.concat([
+    head,
+    id,
+    encode(key ?? make.coseKey(make.key('ml-dsa-65').publicKey)),
+  ]);
+  return {
+    type: 'public-key',
+    id: c.b64u(id),
+    rawId: c.b64u(id),
+    response: {
+      clientDataJSON: c.b64u(
+        Buffer.from(
+          JSON.stringify({
+            type: 'webauthn.create',
+            challenge: c.b64u(challenge),
+            origin,
+          }),
+        ),
+      ),
+      attestationObject: c.b64u(
+        encode(
+          new Map([
+            ['fmt', 'none'],
+            ['attStmt', new Map()],
+            ['authData', authData],
+          ]),
+        ),
+      ),
+    },
+  };
+}
+
+test('WebAuthn registration caps the credential ID at 1023 bytes', () => {
+  const challenge = c.random(),
+    options = { challenge, origin, rpID };
+  const accepted = webauthn.verifyRegistration(
+    offeredRegistration(challenge, { idLength: 1023 }),
+    options,
+  );
+  assert.equal(accepted.credentialID.length, 1023);
+  const refused = offeredRegistration(challenge, { idLength: 1024 });
+  assert.deepEqual(
+    [
+      reasonOf(() => webauthn.verifyRegistration(refused, options)),
+      reasonOf(() => webauthn.verifyRegistration(refused, { ...options, challenge: c.random() })),
+    ],
+    ['INVALID/ATTESTED_CREDENTIAL_ID', 'INVALID/WEBAUTHN_CLIENT_DATA'],
+  );
+});
+
+test('WebAuthn registration checks the list of offered credential algorithms', () => {
+  const challenge = c.random(),
+    options = { challenge, origin, rpID };
+  const supported = offeredRegistration(challenge);
+  const unsupported = offeredRegistration(challenge, {
+    key: make.coseKey(make.key('ml-dsa-44').publicKey),
+  });
+  const read = (response, pubKeyCredParams, extra = {}) =>
+    reasonOf(() =>
+      webauthn.verifyRegistration(response, { ...options, pubKeyCredParams, ...extra }),
+    );
+  assert.equal(read(supported, [-49]), 'VALID');
+  assert.equal(read(supported), 'VALID');
+  assert.equal(read(unsupported, [-48]), 'UNSUPPORTED/UNSUPPORTED_CREDENTIAL_ALGORITHM');
+  assert.deepEqual(
+    [
+      read(supported, [-50]),
+      read(unsupported, [-49]),
+      read(supported, [-50], { challenge: c.random() }),
+      ...[null, [], [-49, -49], ['-49'], [-49.5]].map((list) => read(supported, list)),
+    ],
+    [
+      'INVALID/WEBAUTHN_CREDENTIAL_ALGORITHM_NOT_OFFERED',
+      'INVALID/WEBAUTHN_CREDENTIAL_ALGORITHM_NOT_OFFERED',
+      'INVALID/WEBAUTHN_CLIENT_DATA',
+      ...Array(5).fill('INVALID/WEBAUTHN_REGISTRATION_OPTIONS'),
+    ],
+  );
+});
+
+function assertionReader() {
+  const challenge = c.random();
+  const clientDataJSON = Buffer.from(
+    JSON.stringify({
+      type: 'webauthn.get',
+      challenge: c.b64u(challenge),
+      origin,
+    }),
+  );
+  const authenticatorData = Buffer.concat([
+    c.sha256(Buffer.from(rpID)),
+    Buffer.from([5, 0, 0, 0, 1]),
+  ]);
+  const data = Buffer.concat([authenticatorData, c.sha256(clientDataJSON)]);
+  const read = (publicKey, signature, extra = {}) =>
+    reasonOf(() =>
+      webauthn.verifyAssertionBytes(
+        { credentialID: Buffer.alloc(32), clientDataJSON, authenticatorData, signature },
+        { publicKey, backupEligible: false },
+        { challenge, origin, rpID, ...extra },
+      ),
+    );
+  return { data, read };
+}
+
+test('WebAuthn assertion checks signature bytes before deferring an unsupported key', () => {
+  const { data, read } = assertionReader();
+  const pair = make.key('ml-dsa-44');
+  assert.equal(
+    read(pair.publicKey, sign(null, data, pair.privateKey)),
+    'UNSUPPORTED/UNSUPPORTED_CREDENTIAL_ALGORITHM',
+  );
+  assert.deepEqual(
+    [
+      ...[null, Buffer.alloc(0), 'text'].map((sig) => read(pair.publicKey, sig)),
+      read(pair.publicKey, null, { challenge: c.random() }),
+    ],
+    [
+      'INVALID/ASSERTION_SIGNATURE',
+      'INVALID/ASSERTION_SIGNATURE',
+      'INVALID/ASSERTION_SIGNATURE',
+      'INVALID/WEBAUTHN_CLIENT_DATA',
+    ],
+  );
+});
+
+test('WebAuthn assertion requires an asymmetric key object', () => {
+  const { data, read } = assertionReader();
+  const pair = make.key('ml-dsa-65');
+  const signature = sign(null, data, pair.privateKey);
+  assert.equal(read(pair.publicKey, signature), 'VALID');
+  assert.equal(read(pair.privateKey, signature), 'VALID');
+  assert.deepEqual(
+    [
+      ...[null, {}, { type: 'public' }, createSecretKey(Buffer.alloc(32))].map((key) =>
+        read(key, signature),
+      ),
+      read(null, signature, { challenge: c.random() }),
+    ],
+    [...Array(4).fill('INVALID/NOT_SIGNING_KEY'), 'INVALID/WEBAUTHN_CLIENT_DATA'],
+  );
+});
+
+test('an unknown COSE algorithm still requires an integer or text key type', () => {
+  const key = (type) =>
+    new Map([
+      [1, type],
+      [3, -70000],
+    ]);
+  const read = (type) => reasonOf(() => webauthn.cosePublicKey(key(type)));
+  for (const type of [2, 'synthetic'])
+    assert.equal(read(type), 'UNSUPPORTED/UNSUPPORTED_CREDENTIAL_ALGORITHM');
+  const challenge = c.random();
+  const registration = offeredRegistration(challenge, { key: key(null) });
+  assert.deepEqual(
+    [
+      ...[null, false, [], Buffer.from('key'), new Map()].map(read),
+      reasonOf(() =>
+        webauthn.verifyRegistration(registration, { challenge: c.random(), origin, rpID }),
+      ),
+    ],
+    [...Array(5).fill('INVALID/COSE_KEY'), 'INVALID/WEBAUTHN_CLIENT_DATA'],
+  );
+});
+
+test('an unknown packed algorithm refuses establishment-only certificate keys', () => {
+  const challenge = c.random();
+  const row = corpus.cases.find(({ id }) => id === 'ml-dsa-65-below-ml-dsa-65');
+  const registration = make.registration(row, challenge);
+  const base = decode(c.unb64u(registration.response.attestationObject));
+  const attStmt = base.get('attStmt');
+  attStmt.set('alg', -70000);
+  const leaf = attStmt.get('x5c')[0];
+  const [tbs, algorithm] = c.parseDER(leaf).children;
+  const withKey = (type) => {
+    const fields = tbs.children.map(({ raw }) => raw);
+    fields[6] = c.spki(generateKeyPairSync(type).publicKey);
+    const body = c.seq(...fields);
+    return c.seq(body, algorithm.raw, c.bit(c.sign(body, make.key('ml-dsa-65-root').privateKey)));
+  };
+  const verify = (cert, extra = {}) => {
+    attStmt.set('x5c', [cert]);
+    const response = { ...registration.response, attestationObject: c.b64u(encode(base)) };
+    return reasonOf(() =>
+      webauthn.verifyRegistration(
+        { ...registration, response },
+        {
+          challenge,
+          origin,
+          rpID,
+          at,
+          attestationRoots: make.roots(row),
+          ...extra,
+        },
+      ),
+    );
+  };
+  assert.equal(verify(leaf), 'UNSUPPORTED/ATTESTATION_ALGORITHM_UNSUPPORTED');
+  assert.deepEqual(
+    [
+      ...['x25519', 'x448', 'ml-kem-768'].map((type) => verify(withKey(type))),
+      verify(withKey('x25519'), { challenge: c.random() }),
+    ],
+    [...Array(3).fill('INVALID/ATTESTATION_ALGORITHM_UNSUPPORTED'), 'INVALID/WEBAUTHN_CLIENT_DATA'],
+  );
+});
+
+test('a generated signing key conflicts with an unselected parent algorithm', () => {
+  const row = corpus.creation.find(({ id }) => id === 'P-256-parent-credential');
+  const challenge = c.random();
+  const read = (generated, damage = false, { status, roots, members = [] } = {}) => {
+    const { input, attestationPolicy } = make.creation(
+      {
+        ...row,
+        generated,
+        statement: { alg: -9 },
+        status,
+      },
+      challenge,
+      version,
+      rawExtension(version),
+    );
+    const { response } = input.ceremony;
+    const object = decode(c.unb64u(response.attestationObject));
+    const auth = object.get('authData');
+    const start = 55 + auth.readUInt16BE(53);
+    const { value: cose, bytesRead } = decode(auth.subarray(start), { allowTrailing: true });
+    cose.set(3, -9);
+    for (const [label, change] of members) cose.set(label, change(cose.get(label)));
+    const changed = Buffer.concat([
+      auth.subarray(0, start),
+      encode(cose),
+      auth.subarray(start + bytesRead),
+    ]);
+    object.set('authData', changed);
+    const statement = object.get('attStmt');
+    statement.set(
+      'sig',
+      sign(
+        'sha256',
+        Buffer.concat([changed, c.sha256(c.unb64u(response.clientDataJSON))]),
+        make.key('attestation').privateKey,
+      ),
+    );
+    response.attestationObject = c.b64u(encode(object));
+    if (damage) withFault(input, generationFaults['the statement of the generated key'][1]);
+    if (roots) attestationPolicy.roots = roots;
+    return reasonOf(() =>
+      verifySigningKeyGeneration(input, {
+        challenge,
+        origin,
+        rpID,
+        version,
+        algorithms: [-9],
+        attestationPolicy,
+        at,
+      }),
+    );
+  };
+  assert.equal(read('other'), 'UNSUPPORTED/UNSUPPORTED_CREDENTIAL_ALGORITHM');
+  // Under an algorithm that is not registered, another key type, curve or coordinate is not known to
+  // be the same key.
+  const unregistered = [3, () => -70000];
+  assert.equal(
+    read('credential', false, { members: [unregistered] }),
+    'INVALID/RAW_KEY_ROLE_COLLISION',
+  );
+  const another = (value) =>
+    Buffer.concat([value.subarray(0, -1), Buffer.from([value.at(-1) ^ 1])]);
+  for (const member of [
+    [1, () => 'synthetic'],
+    [-1, () => 2],
+    [-2, another],
+    [-3, another],
+    [-3, () => true],
+  ])
+    assert.equal(
+      read('credential', false, { members: [unregistered, member] }),
+      'UNSUPPORTED/UNSUPPORTED_CREDENTIAL_ALGORITHM',
+      `member ${member[0]}`,
+    );
+  assert.deepEqual(
+    [
+      read('credential'),
+      read('credential', true),
+      read('credential', false, { status: { [row.child]: 'revoked' } }),
+      read('credential', false, { roots: [make.certificate('root-87')] }),
+    ],
+    [
+      'INVALID/RAW_KEY_ROLE_COLLISION',
+      'INVALID/RAW_ATTESTATION_SIGNATURE',
+      'INVALID/KEY_ATTESTATION_REVOKED',
+      'INVALID/KEY_ATTESTATION_UNTRUSTED_ROOT',
+    ],
+  );
+});
+
+test('the Ed25519 point helper reads a signature string as its UTF-8 bytes', () => {
+  const key = make.key('ed25519').publicKey,
+    small = Buffer.concat([Buffer.from([1]), Buffer.alloc(63)]);
+  assert.equal(hasSmallOrderPoint(key, 'not a byte string'), false);
+  assert.equal(hasSmallOrderPoint(key, 'a'.repeat(64)), false);
+  assert.equal(hasSmallOrderPoint(key, small), true);
+  assert.equal(hasSmallOrderPoint(key, small.toString()), true);
+});
+
+test('an unknown attestation key does not hide what else is wrong with a generated key', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: at * 1000 });
+  const own = structuredClone(corpus);
+  own.keys.unknown = { algorithm: '1.3.6.1.5.5.7.6.36', octets: 1584 };
+  for (const id of ['leaf-attestation', 'leaf-attestation-other'])
+    own.certificates[id] = { ...own.certificates[id], key: 'unknown' };
+  const read = (source, change, changePolicy = () => {}, status) => {
+    const made = packedAttestations(source, { rpID, origin }),
+      row = source.creation.find(({ id }) => id === 'P-256-parent-credential'),
+      challenge = c.random(),
+      { input, attestationPolicy } = made.creation(
+        { ...row, status },
+        challenge,
+        version,
+        rawExtension(version),
+      );
+    changePolicy(attestationPolicy);
+    return reasonOf(() =>
+      verifySigningKeyGeneration(change ? withFault(input, change) : input, {
+        challenge,
+        origin,
+        rpID,
+        version,
+        algorithms: [-9],
+        attestationPolicy,
+      }),
+    );
+  };
+  const unsupported = 'UNSUPPORTED/CERTIFICATE_KEY_ALGORITHM_UNSUPPORTED',
+    noModel = (policy) => (policy.models = []),
+    algorithm = ({ statement }) => statement.set('alg', -8),
+    [aaguid, changeAAGUID] = generationFaults['the AAGUID of the generated key'];
+  assert.equal(read(corpus), 'VALID');
+  assert.equal(read(own), unsupported);
+  for (const source of [corpus, own]) {
+    assert.equal(read(source, undefined, noModel), 'INVALID/RAW_AUTHENTICATOR_MODEL_POLICY');
+    assert.equal(read(source, algorithm), 'INVALID/RAW_ATTESTATION_ALGORITHM');
+    assert.equal(read(source, changeAAGUID), 'INVALID/' + aaguid);
+  }
+});

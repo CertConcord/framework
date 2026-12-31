@@ -9,7 +9,7 @@ import {archiveAuthorities, assessRawTimestampToken, assessRawTimestampTokenHeld
   tokenImprintAlgorithm} from './raw-timestamp.mjs';
 import {STATUS_AFTER_EXPIRY, assertStatusCovered, assertEvaluationTime, assessLongTermValues} from './cades-mtc.mjs';
 import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
-import {assertTsaCertificatesCovered, chainTsaStatus, heldArchiveOutcome} from './archive-tsa-status.mjs';
+import {assertTsaCertificatesCovered, chainTsaStatus, heldArchiveOutcome, heldSignerOutcome} from './archive-tsa-status.mjs';
 
 const fail = code => { throw new DerError(code); };
 const digest = bytes => createHash('sha256').update(bytes).digest();
@@ -149,7 +149,7 @@ const sameSet = (list, expected) => list.length === expected.length && expected.
 // section P1.2.19).
 function assessJadesMtcSignature_unchecked(input) {
   const held = {form: null};
-  return heldArchiveOutcome(jadesSignature(input, held), held.form);
+  return heldArchiveOutcome(heldSignerOutcome(jadesSignature(input, held), held.signer), held.form);
 }
 
 function jadesSignature({jwsJson, certificateDer, mtcPolicy, relative, timestamp, lt, archive,
@@ -281,7 +281,7 @@ function jadesSignature({jwsJson, certificateDer, mtcPolicy, relative, timestamp
         // when the MTC CA issued them; other added data is outside section 6.2.
         const laterRecords = later.flatMap(e => addedValues(e.value));
         longTerm = assessLongTermValues({carried, records: [...list('crlVals', 'CRL'), ...list('ocspVals', 'OCSP')],
-          laterRecords, lt: {...admittedLt, responderDer}, timestamp, certificateDer, stamp});
+          laterRecords, lt: {...admittedLt, responderDer}, timestamp, certificateDer, stamp}, held);
         crlEvidence = [...list('crlVals', 'CRL'), ...laterRecords].filter(x => x.kind === 'CRL').map(x => x.bytes);
         ocspEvidence = [...list('ocspVals', 'OCSP'), ...laterRecords].filter(x => x.kind === 'OCSP').map(x => x.bytes);
       }
@@ -335,7 +335,7 @@ function jadesSignature({jwsJson, certificateDer, mtcPolicy, relative, timestamp
       });
       // Archive TSA revocation evidence among the carried CRLs, used only negatively and for its time;
       // the parallel tokens of one arcTst share a position.
-      tsaCheck = chainTsaStatus({stamps: timing, admitted, crls: crlEvidence, ocsps: ocspEvidence,
+      tsaCheck = chainTsaStatus({evaluatedAt: lt.evaluatedAt, stamps: timing, admitted, crls: crlEvidence, ocsps: ocspEvidence,
         signature: {...timestamp, lowerMicros: BigInt(stamp.genTimeMicros) - BigInt(stamp.accuracyMicros),
           upperMicros: BigInt(stamp.claimedUpperBoundMicros)}});
       if (tsaCheck.failure?.decision === 'REJECTED') fail(tsaCheck.failure.code);
@@ -382,8 +382,8 @@ const OPEN_CODES = [...MTC_ISSUANCE_OPEN, RESPONDER_KEY_CERTIFICATE_UNDECIDED, '
 export const jadesDecisionOf = code => code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : OPEN_CODES.includes(code) ? 'INDETERMINATE' : 'REJECTED';
 
 // The JAdES entry before its held outcome (profile section P1.2.19), for tests of the steps: a held arcTst TSA form fault is in
-// held.form, and the result is the one the entry would give without that report. Its result is not a conclusion; no module
-// imports it.
+// held.form and a held name constraints fault of the signer in held.signer, and the result is the one the entry would give
+// without that report. Its result is not a conclusion; no module imports it.
 export function assessJadesMtcSignatureHeld(input, held) {
   if (!held || typeof held !== 'object') throw new TypeError('assessJadesMtcSignatureHeld needs a held object');
   return classicalEntry('JADES', input?.lt?.evaluatedAt, input, () => jadesSignature(input, held));

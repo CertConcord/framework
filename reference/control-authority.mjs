@@ -1,5 +1,5 @@
 import { requireAuthority, AuthorityError } from './authority-history.mjs';
-import { b64u, keyID, publicFromDER, requireThat } from './core.mjs';
+import { b64u, keyID, publicFromDER, PublicKeyAlgorithmError, requireThat } from './core.mjs';
 import { evaluatedCheck, verificationOutcome } from './verification-result.mjs';
 
 export function collectAuthorityFailure(check, failures) {
@@ -60,17 +60,18 @@ export function requireAuthorityQuorum(
         Buffer.isBuffer(member.publicKeyDER),
       'AUTHORITY_QUORUM_MEMBER',
     );
-    // One key can have several encodings, so it is identified by its imported form.
+    const failures = [];
     let key;
     try {
       key = b64u(keyID(publicFromDER(member.publicKeyDER)));
-    } catch {
-      requireThat(false, 'AUTHORITY_QUORUM_MEMBER');
+    } catch (error) {
+      requireThat(error instanceof PublicKeyAlgorithmError, 'AUTHORITY_QUORUM_MEMBER');
+      key = 'spki:' + b64u(member.publicKeyDER);
+      failures.push(error);
     }
     requireThat(!keys.has(key), 'AUTHORITY_QUORUM_DUPLICATE_KEY');
     keys.add(key);
-    const failures = [];
-    for (const time of stateTimes)
+    for (const time of failures.length ? [] : stateTimes)
       collectAuthorityFailure(
         () =>
           requireAuthority(resolver, {
@@ -135,28 +136,26 @@ export function requireAuthorities(
     }
   }
   // A post-quantum subset quorum repeats a quorum over its ML-DSA-87 members only. When
-  // they cannot reach it, the members outside the subset carried it: UNSUPPORTED.
-  for (const { postQuantumSubset, ...quorum } of quorums)
+  // they cannot reach it, the members outside the subset carried it: UNSUPPORTED. The same holds
+  // for a quorum over the counted mirrors of a credential log.
+  for (const { postQuantumSubset, countedMirrors, ...quorum } of quorums) {
+    const carried =
+      (postQuantumSubset && 'PQ_SUBSET_TRANSPARENCY_THRESHOLD') ||
+      (countedMirrors && 'CREDENTIAL_LOG_MIRROR_ALGORITHM');
     collectAuthorityFailure(
       () =>
         evaluatedCheck(evaluation, 'transparency', () => {
           try {
             return requireAuthorityQuorum(resolver, quorum);
           } catch (error) {
-            if (
-              postQuantumSubset &&
-              error instanceof AuthorityError &&
-              error.overall !== 'INDETERMINATE'
-            )
-              throw new AuthorityError({
-                overall: 'UNSUPPORTED',
-                reason: 'PQ_SUBSET_TRANSPARENCY_THRESHOLD',
-              });
+            if (carried && error instanceof AuthorityError && error.overall !== 'INDETERMINATE')
+              throw new AuthorityError({ overall: 'UNSUPPORTED', reason: carried });
             throw error;
           }
         }),
       failures,
     );
+  }
   const failure =
     failures.find((error) => error.overall === 'INVALID') ??
     failures.find((error) => error.overall === 'UNSUPPORTED') ??

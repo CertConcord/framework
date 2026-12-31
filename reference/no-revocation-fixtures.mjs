@@ -1,6 +1,6 @@
 // Test-only packages whose certificates carry noRevAvail beside what RFC 9608 section 3 forbids, or
 // a constraint on the certification path that is not marked critical (selectFault). No issuer here
-// makes such a certificate and the demos verify what they make, so this module changes six lines
+// makes such a certificate and the demos verify what they make, so this module changes seven lines
 // while other modules are loaded: tbsCertificate adds the extensions that `making` selects, and the
 // rules about these extensions are off until `making` ends or `judging` runs. A test imports this
 // module before the ones it tests, which it has to import dynamically.
@@ -18,6 +18,10 @@ const SWITCH = Symbol.for('certconcord.test.no-revocation'),
       '  extensions.push(...extraExtensions);\n',
       '  extensions.push(...extraExtensions);\n' +
         `  extensions.push(...(${access}.select?.({ ca, profileID, issuer, subject }) ?? []));\n`,
+    ],
+    'certificate-extension-admission.mjs': [
+      '  const extensions = new Map();\n',
+      `  if (${access}.select) return;\n  const extensions = new Map();\n`,
     ],
     'no-revocation.mjs': [
       '  if (!entry) return undefined;\n',
@@ -537,7 +541,8 @@ export async function* packageCases() {
   yield* mdocPackage(true);
 }
 
-const { verificationOutcome } = await load('verification-result.mjs'),
+const { issueUncheckedCertificateForTest } = await load('unchecked-certificate-fixtures.mjs'),
+  { verificationOutcome } = await load('verification-result.mjs'),
   T = 1_796_083_200;
 /** The result of a check that raises what it refuses, or that returns a result or a reason. */
 async function judged(check) {
@@ -555,7 +560,7 @@ const issueAny = (options, privateKey) => {
   const { select } = state;
   state.select = () => [];
   try {
-    return p.issueCertificate(options, privateKey);
+    return issueUncheckedCertificateForTest(options, privateKey);
   } finally {
     state.select = select;
   }

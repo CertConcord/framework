@@ -1,5 +1,6 @@
 import { Worker } from 'node:worker_threads';
 import { ProtocolError } from './core.mjs';
+import { VerificationError } from './verification-result.mjs';
 
 function failure(code, overall = 'INVALID') {
   const error = new ProtocolError(code);
@@ -22,13 +23,27 @@ async function structure(action, input, options = {}) {
   const snapshot = Buffer.from(input),
     parameters = copy(options);
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./pades-worker.mjs', import.meta.url), {
-      workerData: { action, input: snapshot, options: parameters },
-      resourceLimits: { maxOldGenerationSizeMb: 256, maxYoungGenerationSizeMb: 32, stackSizeMb: 4 },
-      stdout: true,
-      stderr: true,
-      execArgv: [],
-    });
+    let worker;
+    try {
+      worker = new Worker(new URL('./pades-worker.mjs', import.meta.url), {
+        workerData: { action, input: snapshot, options: parameters },
+        resourceLimits: {
+          maxOldGenerationSizeMb: 256,
+          maxYoungGenerationSizeMb: 32,
+          stackSizeMb: 4,
+        },
+        stdout: true,
+        stderr: true,
+        execArgv: [],
+      });
+    } catch (error) {
+      // Nothing was read yet, so a thread that cannot be created says nothing about the document.
+      return reject(
+        error?.name === 'DataCloneError'
+          ? failure('PADES_WORKER_OPTIONS')
+          : new VerificationError('PADES_WORKER_UNAVAILABLE', 'INDETERMINATE'),
+      );
+    }
     worker.stdout.resume();
     worker.stderr.resume();
     let settled = false;

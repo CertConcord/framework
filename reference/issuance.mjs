@@ -287,7 +287,16 @@ export class MTCIssuer {
       return issuance.certificate;
     }
     try {
-      return await this.#certify(issuance, { id, a, csr, admission, committed, verifyCosigners });
+      // The approval was consumed when the entry was appended. Mirrors that answer after it has
+      // expired do not void the request, on the first completion as on a retry.
+      return await this.#certify(issuance, {
+        id,
+        a,
+        csr,
+        admission,
+        committed: { committedAt: issuance.appendedAt ?? a.issuedAt },
+        verifyCosigners,
+      });
     } catch (error) {
       // DTI section 16: a deterministic failure after log.append converges to VOIDED in its
       // own transaction, so the leaf is distributed as a revoked range. A transient failure
@@ -327,7 +336,8 @@ export class MTCIssuer {
     );
     const signatures = [{ cosignerID: this.caID, signature: caSignature }];
     const responses = await Promise.allSettled(
-      this.mirrors.map((m) =>
+      // async: a synchronous throw is a mirror that did not answer, like a rejection.
+      this.mirrors.map(async (m) =>
         m.cosign({ caID: this.caID, logNumber: this.logNumber, source: this.log, size }),
       ),
     );

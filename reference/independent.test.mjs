@@ -94,6 +94,23 @@ test('DC API unsigned and multisigned requests enforce origin, authenticated cli
         },
       };
     assert.equal(parseVPRequest(multi, { verifierRoots: roots, origin }).client_id, client_id);
+    for (const header of [null, false, '', {}])
+      assert.throws(
+        () =>
+          parseVPRequest(
+            {
+              ...multi,
+              data: {
+                request: {
+                  payload: body,
+                  signatures: [{ protected: protectedHeader, signature, header }],
+                },
+              },
+            },
+            { verifierRoots: roots, origin },
+          ),
+        /NO_TRUSTED_SIGNATURE/,
+      );
     multi.data.request.signatures[0].signature = c.b64u(c.random(64));
     assert.throws(
       () => parseVPRequest(multi, { verifierRoots: roots, origin }),

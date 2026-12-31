@@ -12,111 +12,33 @@ import {
   spki,
   b64u,
   certificateFromDER,
+  PublicKeyAlgorithmError,
+  ProtocolError,
   publicFromJWK,
 } from './core.mjs';
 import {
   certificateSignedBy,
-  issuingRoot,
   issuingRoots,
+  namesIssuer,
+  pathRoot,
+  sameName,
+  unreadableIssuers,
   isEndEntity,
   parseCertificate,
   validateKeyUsage,
 } from './pki.mjs';
-import { reportingConstraints, reportingFaults } from './no-revocation.mjs';
+import { noteFaults as notePathFaults, reportingConstraints, reportingFaults } from './no-revocation.mjs';
 import { p1363ToDER } from './ecdsa.mjs';
 import { decodeJSON } from './json.mjs';
+import { authorizations, number, readAttestationDER, typed } from './attestation-der.mjs';
+
+export { readAttestationDER };
 
 export const ANDROID_KEY_OID = '1.3.6.1.4.1.11129.2.1.17';
 export const APPLE_NONCE_OID = '1.2.840.113635.100.8.11.1';
 const criticalOIDs = new Set(['2.5.29.19', '2.5.29.15', '2.5.29.37']);
 const fail = (condition, suffix) => requireThat(condition, 'KEY_ATTESTATION_' + suffix);
 
-// Bounded DER reader for Android's EXPLICIT high-number authorization tags.
-export function readAttestationDER(bytes) {
-  fail(Buffer.isBuffer(bytes) && bytes.length <= 65536, 'DER_SIZE');
-  let p = 0,
-    count = 0;
-  function read(end, depth) {
-    fail(++count <= 4096 && depth <= 16 && p + 2 <= end, 'DER_LIMIT');
-    const start = p,
-      first = bytes[p++],
-      cls = first >> 6,
-      constructed = Boolean(first & 32);
-    let tag = first & 31;
-    if (tag === 31) {
-      tag = 0;
-      let n = 0,
-        octet;
-      do {
-        fail(p < end && ++n <= 4, 'DER_TAG');
-        octet = bytes[p++];
-        fail(n !== 1 || (octet & 127) !== 0, 'DER_TAG');
-        tag = tag * 128 + (octet & 127);
-      } while (octet & 128);
-      fail(tag >= 31, 'DER_TAG');
-    }
-    fail(p < end, 'DER_LENGTH');
-    let len = bytes[p++];
-    if (len & 128) {
-      const n = len & 127;
-      fail(n > 0 && n <= 3 && p + n <= end && bytes[p] !== 0, 'DER_LENGTH');
-      len = 0;
-      for (let i = 0; i < n; i++) len = len * 256 + bytes[p++];
-      fail(len >= 128, 'DER_LENGTH');
-    }
-    const begin = p,
-      stop = p + len;
-    fail(stop <= end, 'DER_TRUNCATED');
-    let children;
-    if (constructed) {
-      children = [];
-      while (p < stop) children.push(read(stop, depth + 1));
-    } else p = stop;
-    const value = bytes.subarray(begin, stop);
-    if (cls === 0 && [2, 10].includes(tag))
-      fail(
-        !constructed &&
-          value.length > 0 &&
-          !(value[0] & 128) &&
-          !(value.length > 1 && value[0] === 0 && !(value[1] & 128)),
-        'DER_INTEGER',
-      );
-    if (cls === 0 && tag === 17) {
-      fail(constructed, 'DER_SET');
-      for (let i = 1; i < children.length; i++)
-        fail(Buffer.compare(children[i - 1].raw, children[i].raw) < 0, 'DER_SET');
-    }
-    return { cls, tag, constructed, value, children, raw: bytes.subarray(start, stop) };
-  }
-  const out = read(bytes.length, 0);
-  fail(p === bytes.length, 'DER_TRAILING');
-  return out;
-}
-const typed = (node, tag) => {
-  fail(node?.cls === 0 && node.tag === tag, 'FIELD');
-  return node;
-};
-const number = (node, tag = 2) => {
-  const bytes = typed(node, tag).value;
-  fail(bytes.length <= 7, 'INTEGER');
-  const n = Number(BigInt('0x' + bytes.toString('hex')));
-  fail(Number.isSafeInteger(n), 'INTEGER');
-  return n;
-};
-function authorizations(node) {
-  typed(node, 16);
-  const out = new Map();
-  let previous = -1;
-  for (const n of node.children) {
-    fail(
-      n.cls === 2 && n.constructed && n.children.length === 1 && n.tag > previous,
-      'AUTHORIZATIONS',
-    );
-    previous = n.tag;
-    out.set(n.tag, n.children[0]);
-  }
-  return out;
-}
 const numbers = (node) => typed(node, 17).children.map((n) => number(n));
 const octets = (node) => typed(node, 4).value;
 
@@ -136,6 +58,19 @@ const trustAnchors = (roots) =>
   roots.map((b) => (b instanceof X509Certificate ? b : certificateFromDER(b)));
 const issuedBy = (cert, issuer) =>
   cert.checkIssued(issuer) && certificateSignedBy(cert, issuer.publicKey);
+function unreadableAttestationIssuers(cert, roots) {
+  return unreadableIssuers(roots, (root) => namesIssuer(cert, root), (parsed) => {
+    const authorityID = parseCertificate(cert.raw, { deferUnsupported: true }).extensions.get('2.5.29.35');
+    const fields = authorityID ? parseDER(authorityID.value).children ?? [] : [];
+    const key = fields.find(({ tag }) => tag === 0x80),
+      names = fields.find(({ tag }) => tag === 0xa1)?.children.filter(({ tag }) => tag === 0xa4) ?? [],
+      number = fields.find(({ tag }) => tag === 0x82),
+      ski = parsed.extensions.get('2.5.29.14');
+    return (!key || !ski || equal(key.value, parseDER(ski.value).value)) &&
+      (!number || intValue({ tag: 2, value: number.value }) === parsed.serial) &&
+      (!names.length || names.some(({ children }) => children[0] && sameName(children[0].raw, parsed.issuer)));
+  });
+}
 function distinctCertificates(chain, x5c) {
   // The evidence hash covers the submitted bytes, so each entry must be exactly one certificate.
   fail(
@@ -147,7 +82,7 @@ function distinctCertificates(chain, x5c) {
 // The path constraints of `anchor` are not read.
 const noteFaults = (chain, hold, anchor) => {
   for (const [i, cert] of chain.entries())
-    hold(parseCertificate(cert.raw).extensions, 'KEY_ATTESTATION', {
+    hold(parseCertificate(cert.raw, { deferUnsupported: true }).extensions, 'KEY_ATTESTATION', {
       place: cert === anchor ? undefined : i === 0 ? 'LEAF' : 'CA',
     });
 };
@@ -159,12 +94,13 @@ const currentStatus = (s, at) =>
   Buffer.isBuffer(s.evidenceHash) &&
   s.evidenceHash.length === 64;
 /** Checks the certificates of a path, leaf first, and returns the earliest end of their validity. */
-function checkPath(chain, at, rules, visit, selected) {
+function checkPath(chain, at, rules, keyFailures, visit, selected) {
   let expiry = Infinity;
   let nonSelfIssuedCAsBelow = 0;
   for (let i = 0; i < chain.length; i++) {
     const cert = chain[i],
-      parsed = parseCertificate(cert.raw);
+      parsed = parseCertificate(cert.raw, { deferUnsupported: true });
+    if (parsed.keyFailure) keyFailures.push(parsed.keyFailure);
     fail(parsed.notBefore <= at && parsed.notAfter > at, 'CERTIFICATE_TIME');
     expiry = Math.min(expiry, parsed.notAfter);
     for (const [id, ext] of parsed.extensions)
@@ -202,9 +138,19 @@ function checkPath(chain, at, rules, visit, selected) {
         fail(pathLength >= BigInt(nonSelfIssuedCAsBelow), 'PATH_LENGTH');
     }
     if (i + 1 < chain.length) {
-      // The search for the root has verified the signature under the one that it selected.
-      fail(chain[i + 1] === selected || issuedBy(cert, chain[i + 1]), 'CHAIN_SIGNATURE');
-      visit?.(cert, chain[i + 1]);
+      // The search for the root has checked the one that it selected.
+      const issuer = chain[i + 1];
+      if (issuer !== selected) {
+        try {
+          fail(
+            issuedBy(cert, issuer) || unreadableAttestationIssuers(cert, [issuer]).length,
+            'CHAIN_SIGNATURE',
+          );
+        } catch (error) {
+          if (!(error instanceof PublicKeyAlgorithmError)) throw error;
+        }
+      }
+      visit?.(cert, issuer);
     }
     if (i > 0 && !equal(parsed.issuer, parsed.subject)) nonSelfIssuedCAsBelow++;
   }
@@ -225,8 +171,9 @@ export function verifiedChain(x5c, policy, at, hold) {
  */
 export function refuseWrongChain(x5c, policy, at, hold) {
   return reportingFaults(hold, (hold) => {
-    const { chain, selected } = selectedChain(x5c, policy);
-    checkPath(chain, at, strict, undefined, selected);
+    const { chain, selected } = selectedChain(x5c, policy, at);
+    const keyFailures = [];
+    checkPath(chain, at, strict, keyFailures, undefined, selected);
     for (const [i, cert] of chain.slice(0, -1).entries()) {
       let s;
       try {
@@ -237,10 +184,14 @@ export function refuseWrongChain(x5c, policy, at, hold) {
       fail(s?.status !== 'REVOKED', 'REVOKED');
     }
     noteFaults(chain, hold, chain.at(-1));
-    return { leaf: parseCertificate(chain[0].raw), rootHash: sha256(chain.at(-1).raw) };
+    notePathFaults(hold, keyFailures);
+    return {
+      leaf: parseCertificate(chain[0].raw, { deferUnsupported: true }),
+      rootHash: sha256(chain.at(-1).raw),
+    };
   });
 }
-function selectedChain(x5c, { roots, status }) {
+function selectedChain(x5c, { roots, status }, at) {
   fail(
     Array.isArray(x5c) &&
       x5c.length >= 1 &&
@@ -249,26 +200,45 @@ function selectedChain(x5c, { roots, status }) {
     'CHAIN',
   );
   fail(Array.isArray(roots) && roots.length > 0 && typeof status === 'function', 'TRUST_POLICY');
-  const chain = x5c.map((b) => certificateFromDER(b)),
-    anchors = trustAnchors(roots);
+  let chain;
+  try {
+    chain = x5c.map((b) => certificateFromDER(b));
+  } catch (error) {
+    if (!(error instanceof ProtocolError) || error.code !== 'CERTIFICATE_STRUCTURE') throw error;
+    fail(false, 'CHAIN_ENCODING');
+  }
+  const anchors = trustAnchors(roots);
   distinctCertificates(chain, x5c);
   let root = anchors.find((r) => equal(r.raw, chain.at(-1).raw)),
     selected;
   if (!root) {
-    root = selected = issuingRoot(chain.at(-1), anchors, (r) => chain.at(-1).checkIssued(r));
+    const last = chain.at(-1);
+    root = pathRoot(
+      last,
+      anchors,
+      (r) => last.checkIssued(r),
+      () => unreadableAttestationIssuers(last, anchors),
+      (candidate, noted) => {
+        checkPath([...chain, candidate], at, strict, [], undefined, candidate);
+        noteFaults([candidate], noted, candidate);
+      },
+    );
     fail(root, 'UNTRUSTED_ROOT');
+    selected = root;
     chain.push(root);
   }
   fail(chain.length >= 2, 'SELF_ATTESTED');
   return { chain, selected };
 }
 function chainFacts(x5c, policy, at, hold) {
-  const { chain, selected } = selectedChain(x5c, policy),
-    evidence = [];
+  const { chain, selected } = selectedChain(x5c, policy, at),
+    evidence = [],
+    keyFailures = [];
   const expiry = checkPath(
     chain,
     at,
     strict,
+    keyFailures,
     (cert, issuer) => {
       // Status is fetched or validated by the trusted server adapter, never supplied as a client claim.
       const s = policy.status(cert, { at, issuer });
@@ -278,9 +248,10 @@ function chainFacts(x5c, policy, at, hold) {
     selected,
   );
   noteFaults(chain, hold, chain.at(-1));
+  notePathFaults(hold, keyFailures);
   return {
     chain,
-    leaf: parseCertificate(chain[0].raw),
+    leaf: parseCertificate(chain[0].raw, { deferUnsupported: true }),
     expiresAt: expiry,
     statusEvidenceHash: H('AttestationStatus', evidence),
     rootHash: sha256(chain.at(-1).raw),
@@ -315,31 +286,52 @@ function undecidedPathReason(x5c, { roots, status }, at, hold) {
     last = sent.at(-1),
     leafIsAnchor = anchors.some((r) => equal(r.raw, sent[0].raw));
   // Several anchors can have the name and key of the issuer, for example a renewed root.
-  const { issuers } = issuingRoots(
-      last,
-      anchors,
-      (r) => !equal(r.raw, last.raw) && last.checkIssued(r),
-    ),
+  const named = (r) => !equal(r.raw, last.raw) && last.checkIssued(r),
+    { issuers } = issuingRoots(last, anchors, named),
     paths = issuers.map((r) => [...sent, r]);
   if (sent.length > 1 && anchors.some((r) => equal(r.raw, last.raw))) paths.unshift(sent);
+  if (!paths.length && !leafIsAnchor) {
+    const others = anchors.filter((r) => !equal(r.raw, last.raw));
+    paths.push(...unreadableAttestationIssuers(last, others).map((anchor) => [...sent, anchor]));
+  }
   const anchored = paths.length > 0;
   if (!anchored) {
     fail(!anchors.length || leafIsAnchor, 'UNTRUSTED_ROOT');
     paths.push(sent);
   }
-  let path, refusal;
+  let path, keyFailures, refusal, readableRefusal;
   for (const candidate of paths)
     try {
-      checkPath(candidate, at, webauthn);
-      path = candidate;
-      break;
+      const failures = [];
+      checkPath(candidate, at, webauthn, failures);
+      if (!path || !failures.length) {
+        path = candidate;
+        keyFailures = failures;
+      }
+      if (!failures.length) break;
     } catch (error) {
       refusal ??= error;
+      if (!readableRefusal) {
+        try {
+          if (certificateFromDER(candidate.at(-1).raw).publicKey) readableRefusal = error;
+        } catch {
+          // Keep searching for a failure under a readable anchor.
+        }
+      }
     }
-  if (!path) throw refusal;
+  if (!path) throw readableRefusal ?? refusal;
   // An anchor that is sent as the leaf is an anchor. A certificate that issued itself is the root of
   // the sender, also when no anchor is configured.
-  const top = leafIsAnchor ? path[0] : issuedBy(last, last) ? last : undefined;
+  let top;
+  if (leafIsAnchor) top = path[0];
+  else {
+    try {
+      if (issuedBy(last, last)) top = last;
+    } catch (error) {
+      if (!(error instanceof PublicKeyAlgorithmError)) throw error;
+    }
+  }
+  notePathFaults(hold, keyFailures);
   if (anchored) noteFaults(path.slice(0, -1), hold);
   else noteFaults(path, hold, top);
   let reason = anchored ? null : leafIsAnchor ? 'TRUST_ANCHOR_IS_LEAF' : 'TRUST_ANCHOR_MISSING';
@@ -375,7 +367,7 @@ function androidKeyFacts(evidence, { holderPublicKey, challenge, at = now(), pol
   // Only the first attestation extension walking from the trusted root is authoritative.
   // This profile requires that certificate to be the submitted holder leaf.
   const occurrences = chain.chain.map((c) =>
-    parseCertificate(c.raw).extensions.has(ANDROID_KEY_OID),
+    parseCertificate(c.raw, { deferUnsupported: true }).extensions.has(ANDROID_KEY_OID),
   );
   fail(occurrences[0] && occurrences.slice(1).every((x) => !x), 'ANDROID_EXTENSION_POSITION');
   const kd = readAttestationDER(chain.leaf.extensions.get(ANDROID_KEY_OID).value);

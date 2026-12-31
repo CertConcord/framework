@@ -43,6 +43,7 @@
     "vectors/pqc-intermediate-parameter-set.json": "81d988345a96ca91700f23b0937874bc104109d4d256b43a7290855212cf9863",
     "vectors/pqc-holder-parameter-set.json": "3b477821486158826675b91aceae15552d01faf342cdac6036d33999ef9f7414",
     "vectors/pqc-presented-document.json": "fe3e4db556189458c6ddc05110188ee5bc57ec36bbbe75bc725f427fdbd85048",
+    "vectors/pqc-presented-grant.json": "144de090ed7d8f790afe00de4c5251efd7ee6bde968852b91ace6b5506c5f0e1",
     "vectors/status-evidence-preflight.json": "ece5ad0144087efe6697d7ce8f0e678249b40e19cb1f819a16f94618fed076cb",
     "vectors/pq-status-token.json": "09eea1f200849247fccd228ecfc054e1eb412b4128e12190275fd20958684b2a",
     "vectors/pq-status-nbf-exp.json": "4131969df3fe6b0af9f0ae1e45bc6ceb1b8fc9c8624139e68f2f0ce5e39132f0",

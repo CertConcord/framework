@@ -59,6 +59,7 @@ import {
   timestampKeyInDoubt,
   timestampStatusQuery,
   timestampTokenInfo,
+  parseTSTInfo,
 } from './timestamp.mjs';
 
 // A classical token under the post-quantum subset, an intact token outside the selected
@@ -90,6 +91,7 @@ const UNREADABLE = 'unreadable';
 const revocableLayer = (info, publicKey, profileFailure, revocation) => ({
   revocation,
   key: keyIdentity(publicKey),
+  hasKey: Boolean(publicKey),
   poeUpperBound: info.poeUpperBound,
   // Coverage needs only a post-quantum TSA key inside the selected profile; the subset selection
   // is a separate relying-party choice.
@@ -137,7 +139,8 @@ const earlier = (a, b) => (b === undefined || a < b ? a : b);
  * `knowledgeTime` is the time for these without `at`.
  */
 function judgedLayers(layers, { at, doubts = [], knowledgeTime } = {}) {
-  // The earliest time from which each key is in doubt. A key that cannot be read may be any of them.
+  // The earliest time from which each key is in doubt. A key that cannot be read may be any of
+  // them, so a doubt about it counts for every key, and a doubt about any key counts for it.
   const inDoubt = new Map(),
     doubt = (key, from) => inDoubt.set(key, Math.min(from, inDoubt.get(key) ?? Infinity)),
     doubtFrom = (key) =>
@@ -164,7 +167,8 @@ function judgedLayers(layers, { at, doubts = [], knowledgeTime } = {}) {
   const elsewhere = (own, time) => {
     let failure;
     for (const [against, key] of sources) {
-      if (against === own || !sameKey(key(), sources.get(own)())) continue;
+      const requested = sources.get(own);
+      if (against === own || (key !== requested && !sameKey(key(), requested()))) continue;
       const known = against(time, at);
       if (known?.overall === 'INVALID') return known;
       failure ??= known;
@@ -200,7 +204,7 @@ function judgedLayers(layers, { at, doubts = [], knowledgeTime } = {}) {
     const from = inDoubt.size ? doubtFrom(layer.key()) : Infinity,
       doubted = from !== Infinity && !(existedBy < from);
     if (doubted) judged[index].doubted = true;
-    if (layer.poeUpperBound <= (at ?? Number.MAX_VALUE) && !doubted && !status.length) {
+    if (layer.hasKey && layer.poeUpperBound <= (at ?? Number.MAX_VALUE) && !doubted && !status.length) {
       proves.add(layer);
       existedBy = Math.min(existedBy, layer.poeUpperBound);
       cover = earlier(layer.postQuantumCover, cover);
@@ -208,8 +212,8 @@ function judgedLayers(layers, { at, doubts = [], knowledgeTime } = {}) {
   }
   return { judged, proves, existedBy, cover };
 }
-/** Whether two keys are the same. One that cannot be read may be any key. */
-const sameKey = (a, b) => a === b || a === UNREADABLE || b === UNREADABLE;
+/** Whether two keys are known to be the same. */
+const sameKey = (a, b) => a !== UNREADABLE && a === b;
 const worst = (failures) =>
   ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']
     .map((overall) => failuresWith(overall, failures)[0])
@@ -300,26 +304,56 @@ const failuresWith = (overall, failures) =>
   failures.filter((error) => error && verificationOutcome(error).overall === overall);
 const layerFailures = (layers, options) =>
   judgedLayers(layers, options).judged.map(({ failure }) => failure);
-// A walk that stops at a later layer still reports an INVALID result first, also one that a CRL
-// shows in the layers before; a collected layer result outranks an INDETERMINATE one. After a
-// complete walk the later layers cover the CRLs of the earlier ones.
-function collectedWalk(walk, { subsetFailures, layers }) {
-  let value;
+// Under the subset a key that is known to be classical covers nothing, whatever else is known.
+function classicalUnderSubset({ certificate, postQuantumSubset } = {}) {
+  if (postQuantumSubset !== POST_QUANTUM_SUBSET) return undefined;
+  let publicKey;
   try {
-    value = walk();
-  } catch (error) {
-    const { overall } = verificationOutcome(error);
-    if (overall === 'INVALID') throw error;
-    const [invalid] = failuresWith('INVALID', layerFailures(layers));
-    throw invalid ?? (overall === 'INDETERMINATE' ? (subsetFailures[0] ?? error) : error);
+    ({ publicKey } = parseCertificate(certificate, { deferUnsupported: true }));
+  } catch {
+    return undefined;
   }
-  const [invalid] = failuresWith('INVALID', layerFailures(layers));
-  if (invalid) throw invalid;
-  return value;
+  return publicKey && !postQuantumSubsetKey(publicKey)
+    ? new VerificationError('PQ_SUBSET_CLASSICAL_TIMESTAMP', 'UNSUPPORTED', 'time')
+    : undefined;
 }
-// Raised last, when nothing else is wrong with the record.
-function requireUnrevokedLayers(layers) {
-  const [failure] = failuresWith('INDETERMINATE', layerFailures(layers));
+// A kept layer contributes its stated time to order checks and supplies no protection. `trust`
+// gives the options under which it was checked.
+function retainTimestamp(token, layer, check, trust) {
+  try {
+    return check();
+  } catch (error) {
+    if (verificationOutcome(error).overall === 'INVALID') throw error;
+    layer.kept = error;
+    layer.classical = classicalUnderSubset(trust());
+    try {
+      return parseTSTInfo(statedContent(token));
+    } catch {
+      return undefined;
+    }
+  }
+}
+
+function integrityLayer(token, options, collected, hold) {
+  const layer = {};
+  const info = retainTimestamp(
+    token,
+    layer,
+    () => timestampLayer(token, options, collected, hold),
+    () => options,
+  );
+  if (layer.kept) {
+    collected.kept.push(layer.kept);
+    if (layer.classical) collected.subsetFailures.push(layer.classical);
+  }
+  return info;
+}
+
+function integrityFailures({ layers, subsetFailures, kept }, unsupported = []) {
+  const failure = worst([
+    ...kept, ...unsupportedFailures(unsupported), ...subsetFailures,
+    ...layerFailures(layers),
+  ]);
   if (failure) throw failure;
 }
 
@@ -445,11 +479,8 @@ function atsParts(n) {
   hashOID ??= statedImprint(token)?.hashOID;
   return { hashOID, reduced, token, attributes };
 }
-// The message imprint that a token states, or undefined when its structure does not show one. No
-// signature, certificate or profile is checked here: the value only selects the hash algorithm of
-// an ArchiveTimeStamp that omits it, and the reading of a hash renewal. The verification of the
-// token that follows compares both with the token again and decides the result.
-function statedImprint(token) {
+// The encapsulated TSTInfo bytes, without authenticating the token.
+function statedContent(token) {
   try {
     const root = parseDER(token),
       [type, wrapped] = root.children;
@@ -473,8 +504,19 @@ function statedImprint(token) {
       content.children[0].tag !== 4
     )
       return undefined;
+    return content.children[0].value;
+  } catch {
+    return undefined;
+  }
+}
+// The message imprint that a token states, or undefined when its structure does not show one. No
+// signature, certificate or profile is checked here: the value only selects the hash algorithm of
+// an ArchiveTimeStamp that omits it, and the reading of a hash renewal. The verification of the
+// token that follows compares both with the token again and decides the result.
+function statedImprint(token) {
+  try {
     // Only the messageImprint of the TSTInfo is read; its other fields decide nothing here.
-    const stated = parseDER(content.children[0].value).children[2],
+    const stated = parseDER(statedContent(token)).children[2],
       hashOID = oidText(stated.children[0].children[0]),
       imprint = stated.children[1];
     if (!hashes[hashOID] || imprint.tag !== 4) return undefined;
@@ -600,8 +642,8 @@ function walkERS(raw, data, verifyToken) {
         expected = value;
       }
       latest = verifyToken(a.token, { imprint: expected, hashOID }, { chain: i, timestamp: k });
-      requireThat(!contradictsOrder(previous, latest), 'ERS_TIME_ORDER');
-      previous = latest;
+      requireThat(!latest || !contradictsOrder(previous, latest), 'ERS_TIME_ORDER');
+      if (latest) previous = latest;
       records.push({ ...latest, chain: i, hashOID });
     }
   }
@@ -630,21 +672,14 @@ export function verifyERS(raw, data, trust) {
   return reportingFaults(undefined, (hold) => ersIntegrity(raw, data, trust, hold));
 }
 function ersIntegrity(raw, data, trust, hold) {
-  const collected = { subsetFailures: [], layers: [] },
-    { subsetFailures, layers } = collected,
+  const collected = { subsetFailures: [], layers: [], kept: [] },
     carried = carriedRevocation();
-  const { chains, records, unsupported, renewalOrders } = collectedWalk(
-    () =>
-      walkERS(raw, data, (token, binding, place) =>
-        carried.evaluate(place, token, () =>
-          timestampLayer(token, { ...trust, ...binding }, collected, hold),
-        ),
-      ),
-    collected,
+  const { chains, records, unsupported, renewalOrders } = walkERS(raw, data, (token, binding, place) =>
+    carried.evaluate(place, token, () =>
+      integrityLayer(token, { ...trust, ...binding }, collected, hold),
+    ),
   );
-  if (unsupported.length) throw unsupportedFailures(unsupported)[0];
-  if (subsetFailures.length) throw subsetFailures[0];
-  requireUnrevokedLayers(layers);
+  integrityFailures(collected, unsupported);
   return {
     chains,
     poeUpperBound: records.at(-1).poeUpperBound,
@@ -698,7 +733,10 @@ function originalProof(
   const resolve = (token) => {
     try {
       return resolveTimestamp(Buffer.from(token));
-    } catch {
+    } catch (error) {
+      // A decision about the selected TSA stays. Whatever leaves the selection open is one reason.
+      if (error instanceof VerificationError && ['INVALID', 'UNSUPPORTED'].includes(error.overall))
+        throw error;
       throw new VerificationError('ERS_TSA_TRUST_UNAVAILABLE', 'INDETERMINATE', 'time');
     }
   };
@@ -741,7 +779,7 @@ function originalProof(
           hold,
         ),
       );
-      const cert = parseCertificate(trust.certificate),
+      const cert = parseCertificate(trust.certificate, { deferUnsupported: true }),
         [{ revocation }] = layers,
         { failure: revoked } = revocation();
       requireThat(
@@ -778,7 +816,7 @@ function originalProof(
         signature: () => cmsSignatureValue(token),
         certificate: trust.certificate,
       };
-      const unsupportedAlgorithm = classicalAlgorithmFailure([original]);
+      const unsupportedAlgorithm = cert.keyFailure ?? classicalAlgorithmFailure([original]);
       if (unsupportedAlgorithm) failures.push(unsupportedAlgorithm);
       else if (!classicalSignatureCounts(original, { at: P, policy: s2 }))
         failures.push(new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', 'time'));
@@ -852,6 +890,99 @@ function verifyPreservation(walk, raw, data, policy, hold, doubts, registered) {
   );
 }
 
+// The hash of a chain has to last until the first timestamp of the next chain, or until `at` in the
+// last one, whatever the refused layers show. When that first timestamp is refused, its time is
+// unknown, but it covers the ones before it and is not from before them.
+function checkHashRenewals(records, layers, { at, hashValidUntil }) {
+  let earliest = 0n;
+  for (const [index, { chain, hashOID, genTimeMicros, accuracyMicros }] of records.entries()) {
+    if (!layers[index].kept) {
+      const from = BigInt(genTimeMicros) - BigInt(accuracyMicros);
+      if (from > earliest) earliest = from;
+    }
+    const next = records[index + 1];
+    if (next?.chain === chain) continue;
+    const needed = !next
+        ? BigInt(untilMicros(at))
+        : layers[index + 1].kept
+          ? earliest
+          : BigInt(next.genTimeMicros) + BigInt(next.accuracyMicros),
+      until = Object.hasOwn(hashValidUntil, hashOID) ? untilMicros(hashValidUntil[hashOID]) : null;
+    // A lifetime that is not given or is no time is missing, which the runs report.
+    if (until > 0) requireThat(needed < BigInt(until), 'ERS_HASH_RENEWAL_LATE');
+  }
+}
+
+// The component receives exact bounds for each continuous run of admitted layers.
+function checkPreservationRuns(records, layers, revocation, policy, failures) {
+  const { at, dataValidUntil, hashValidUntil } = policy;
+  const deadlines = typeof hashValidUntil === 'object' && !Array.isArray(hashValidUntil)
+    ? Object.fromEntries(Object.entries(hashValidUntil).map(([oid, until]) => [oid, untilMicros(until)]))
+    : hashValidUntil;
+  for (let start = 0; start < records.length;) {
+    if (layers[start].kept) {
+      start++;
+      continue;
+    }
+    let end = start + 1;
+    while (end < records.length && !layers[end].kept) end++;
+    const firstChain = records[start].chain,
+      run = records.slice(start, end).map((r, index) => {
+        const layer = layers[start + index],
+          { revokedAt, doubted } = revocation.get(layer);
+        return {
+          chain: r.chain - firstChain,
+          hashOID: r.hashOID,
+          genTimeMicros: r.genTimeMicros,
+          accuracyMicros: r.accuracyMicros,
+          poeUpperBoundMicros: (BigInt(r.genTimeMicros) + BigInt(r.accuracyMicros)).toString(),
+          validUntilMicros: untilMicros(Math.min(r.validUntil, doubted && !layer.hasKey ? Infinity : revokedAt)),
+        };
+      });
+    const last = run.at(-1);
+    let atMicros = untilMicros(at), hashValidUntilMicros = deadlines;
+    if (end < records.length) {
+      atMicros = last.poeUpperBoundMicros;
+      // A preceding interval can end later than the last interval of the run.
+      for (const { poeUpperBoundMicros } of run)
+        if (BigInt(poeUpperBoundMicros) > BigInt(atMicros)) atMicros = poeUpperBoundMicros;
+      const openEnd = (BigInt(atMicros) + 1n).toString();
+      if (last.validUntilMicros !== null && BigInt(last.validUntilMicros) > BigInt(last.poeUpperBoundMicros))
+        last.validUntilMicros = openEnd;
+      // The next hash renewal is unknown. Keep the requirement for an assessed hash lifetime.
+      if (typeof deadlines === 'object' && !Array.isArray(deadlines)) {
+        const hashEnd = deadlines[last.hashOID];
+        hashValidUntilMicros = { ...deadlines, ':open-chain': hashEnd && BigInt(hashEnd) > 0n ? openEnd : hashEnd };
+        for (const fact of run)
+          if (fact.chain === last.chain) fact.hashOID = ':open-chain';
+      }
+    }
+    const assess = (hashes) =>
+      assertPreservationLifetimesMicros(run, {
+        atMicros,
+        dataValidUntilMicros: start === 0
+          ? untilMicros(dataValidUntil)
+          : (BigInt(run[0].poeUpperBoundMicros) + 1n).toString(),
+        hashValidUntilMicros: hashes,
+      }, (code) => requireThat(false, code));
+    try {
+      assess(hashValidUntilMicros);
+    } catch (error) {
+      if (error.code !== 'ERS_HASH_LIFETIME_REQUIRED') throw error;
+      // The lifetimes that are known are checked with the unknown ones open, because one of them
+      // can have ended already.
+      const open = (run.reduce((latest, { poeUpperBoundMicros: upper }) =>
+        BigInt(upper) > latest ? BigInt(upper) : latest, BigInt(atMicros)) + 1n).toString();
+      assess(Object.fromEntries(run.map(({ hashOID }) => {
+        const until = Object.hasOwn(hashValidUntilMicros, hashOID) ? hashValidUntilMicros[hashOID] : undefined;
+        return [hashOID, until && BigInt(until) > 0n ? until : open];
+      })));
+      failures.push(new VerificationError(error.code, 'INDETERMINATE', 'time'));
+    }
+    start = end;
+  }
+}
+
 function preservationResult(
   walk,
   raw,
@@ -873,24 +1004,24 @@ function preservationResult(
   );
   const s2 = classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage });
   const failures = [],
-    layers = [];
+    layers = [],
+    admitted = [],
+    refusedSources = [];
   let verified,
     judgement,
     walked = false;
   try {
-    verified = walk(raw, data, (token, binding, place) => {
-      const layer = {};
-      layers.push(layer);
-      const trust = resolveTimestamp(Buffer.from(token));
-      requireThat(
+    const verifyLayer = (token, binding, place, layer) => {
+      const trust = (layer.trust = resolveTimestamp(Buffer.from(token)));
+      if (!(
         trust?.certificate &&
           trust.issuerKey &&
           typeof trust.policy === 'string' &&
           trust.policy.length > 0 &&
           deadline(trust.validUntil) &&
-          typeof trust.status === 'function',
-        'ERS_TSA_TRUST_REQUIRED',
-      );
+          typeof trust.status === 'function'
+      ))
+        throw new VerificationError('ERS_TSA_TRUST_REQUIRED', 'INDETERMINATE', 'time');
       const read = () => {
         const { info, subsetFailure, profileFailure, revocation } = carried.evaluate(
             place,
@@ -903,16 +1034,12 @@ function preservationResult(
                 hold,
               ),
           ),
-          cert = parseCertificate(trust.certificate);
+          cert = parseCertificate(trust.certificate, { deferUnsupported: true });
+        layer.profileFailure = cert.keyFailure ?? profileFailure;
+        if (!(Number.isFinite(info.accuracy) && info.accuracy >= 0 && Number.isFinite(info.poeUpperBound)))
+          throw new VerificationError('ERS_ACCURACY_REQUIRED', 'INDETERMINATE', 'time');
         Object.assign(layer, revocableLayer(info, cert.publicKey, profileFailure, revocation));
-        layer.profileFailure = profileFailure;
         layer.classical = subsetFailure;
-        requireThat(
-          Number.isFinite(info.accuracy) &&
-            info.accuracy >= 0 &&
-            Number.isFinite(info.poeUpperBound),
-          'ERS_ACCURACY_REQUIRED',
-        );
         requireThat(
           info.poeLowerBound >= cert.notBefore &&
             info.poeUpperBound < cert.notAfter &&
@@ -925,7 +1052,9 @@ function preservationResult(
       try {
         evaluated = read();
       } catch (error) {
-        registered?.push(...toldByRefused(token, trust, s2, at));
+        const sources = toldByRefused(token, trust, s2, at);
+        registered?.push(...sources);
+        if (verificationOutcome(error).overall !== 'INVALID') refusedSources.push(...sources);
         throw error;
       }
       const { info, cert, subsetFailure, profileFailure } = evaluated,
@@ -934,7 +1063,8 @@ function preservationResult(
         notBefore: cert.notBefore,
         postQuantumSubset: trust.postQuantumSubset,
       });
-      registered?.push(toldByLayer(layers, layer, cert.publicKey));
+      admitted.push(layer);
+      registered?.push(toldByLayer(admitted, layer, cert.publicKey));
       // Continue checking the remaining signed tokens and protection intervals.
       // Missing status cannot conceal an independently provable invalid record.
       const refused = layer.status.atBound();
@@ -953,55 +1083,44 @@ function preservationResult(
       layer.signature = () => cmsSignatureValue(token);
       layer.certificate = trust.certificate;
       return { ...info, validUntil };
+    };
+    verified = walk(raw, data, (token, binding, place) => {
+      const layer = {};
+      layers.push(layer);
+      return retainTimestamp(
+        token,
+        layer,
+        () => verifyLayer(token, binding, place, layer),
+        () => layer.trust,
+      );
     });
     walked = true;
     // Coverage by a later layer can be what makes a CRL count. Its reason comes before the one of
     // the lifetimes.
-    judgement = judgedLayers(layers, { doubts, knowledgeTime: at });
+    judgement = judgedLayers(admitted, { doubts: [...(doubts ?? []), ...refusedSources], knowledgeTime: at });
     const [revoked] = failuresWith(
       'INVALID',
       judgement.judged.map(({ failure }) => failure),
     );
     if (revoked) throw revoked;
-    const revokedAt = judgement.judged.map((judged) => judged.revokedAt);
-    // The selected component's rules take exact signed microseconds, not rounded bounds.
-    assertPreservationLifetimesMicros(
-      verified.records.map((r, index) => ({
-        chain: r.chain,
-        hashOID: r.hashOID,
-        genTimeMicros: r.genTimeMicros,
-        accuracyMicros: r.accuracyMicros,
-        poeUpperBoundMicros: (BigInt(r.genTimeMicros) + BigInt(r.accuracyMicros)).toString(),
-        validUntilMicros: untilMicros(Math.min(r.validUntil, revokedAt[index])),
-      })),
-      {
-        atMicros: untilMicros(at),
-        dataValidUntilMicros: untilMicros(dataValidUntil),
-        // Only own deadlines are policy; a non-record value reaches the component unchanged.
-        hashValidUntilMicros:
-          typeof hashValidUntil === 'object' && !Array.isArray(hashValidUntil)
-            ? Object.fromEntries(
-                Object.entries(hashValidUntil).map(([oid, until]) => [oid, untilMicros(until)]),
-              )
-            : hashValidUntil,
-      },
-      (code) => requireThat(false, code),
-    );
+    // A direct revocation was checked above. A key in doubt that cannot be read
+    // has no proven time interval to shorten by its revocation deadline.
+    const revocation = new Map(admitted.map((layer, index) => [layer, judgement.judged[index]]));
+    checkPreservationRuns(verified.records, layers, revocation, {
+      at, dataValidUntil, hashValidUntil,
+    }, failures);
+    checkHashRenewals(verified.records, layers, { at, hashValidUntil });
     failures.push(...unsupportedFailures(verified.unsupported));
   } catch (error) {
     const missing =
       error instanceof ProtocolError &&
-      ['ERS_TSA_TRUST_REQUIRED', 'ERS_ACCURACY_REQUIRED', 'ERS_HASH_LIFETIME_REQUIRED'].includes(
-        error.code,
-      );
+      error.code === 'ERS_HASH_LIFETIME_REQUIRED';
     failures.unshift(missing ? new VerificationError(error.code, 'INDETERMINATE', 'time') : error);
   }
-  // A walk that stops leaves the coverage of the earlier layers undetermined. What is INVALID
-  // without it is reported, although the layers that were not read could leave it open.
   const { judged, proves, existedBy } =
       judgement ??
       judgedLayers(
-        layers.filter((layer) => layer.revocation),
+        admitted,
         { doubts, knowledgeTime: at },
       ),
     shown = judged.map(({ failure }) => failure);
@@ -1009,17 +1128,16 @@ function preservationResult(
   // A classical layer that a later post-quantum layer covers does not fail the preservation
   // result. The record's existence is then proven at the earliest upper bound T_r among the
   // covering layers after the last classical layer: every later layer is post-quantum, and the
-  // lifetime rule chains them. Any other classical layer is refused. A walk that stops at a
-  // later layer, before that layer is verified, leaves the earlier layer's coverage
-  // undetermined; the stop decides. A layer under a key in doubt covers nothing unless it is proven
-  // itself.
+  // lifetime rule chains them. A later kept layer leaves coverage undetermined. A layer under
+  // a key in doubt covers nothing unless it is proven itself.
   const covered = earliestFrom(layers, (layer) =>
       layer.postQuantum && proves.has(layer) ? layer.poeUpperBound : undefined,
     ),
-    coveredAt = (index) => covered[index + 1];
+    coveredAt = (index) => covered[index + 1],
+    lastKept = layers.findLastIndex((layer) => layer.kept);
   for (const [index, layer] of layers.entries()) {
     if (layer.profileFailure) failures.push(layer.profileFailure);
-    const undetermined = !walked && index < layers.length - 1;
+    const undetermined = index < lastKept || (!walked && index < layers.length - 1);
     if (layer.classical && !undetermined && coveredAt(index) === undefined)
       failures.push(layer.classical);
   }
@@ -1031,12 +1149,12 @@ function preservationResult(
       proves.has(layer) ? layer.postQuantumCover : undefined,
     ),
     postQuantumCover = (index) => postQuantumCovers[index + 1];
-  const unsupportedAlgorithm = walked ? classicalAlgorithmFailure(layers) : undefined;
+  const unsupportedAlgorithm = walked ? classicalAlgorithmFailure(admitted) : undefined;
   if (unsupportedAlgorithm) failures.push(unsupportedAlgorithm);
   else if (
     walked &&
     !layers.every((layer, index) =>
-      classicalSignatureCounts(
+      layer.kept || index < lastKept || classicalSignatureCounts(
         {
           algorithm: layer.algorithm,
           role: 'ERS_TIMESTAMP',
@@ -1049,6 +1167,7 @@ function preservationResult(
     )
   )
     failures.push(new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', 'time'));
+  failures.unshift(...layers.flatMap(({ kept }) => kept ? [kept] : []));
   // By position: resolveTimestamp can raise a value such as null.
   for (const overall of ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']) {
     const index = failures.findIndex((error) => verificationOutcome(error).overall === overall);
@@ -1101,6 +1220,14 @@ function xmlDocument(xml) {
       if (attribute.namespaceURI === 'http://www.w3.org/2000/xmlns/' && attribute.value)
         requireThat(/^[A-Za-z][A-Za-z0-9+.-]*:/.test(attribute.value), 'XMLERS_RELATIVE_NAMESPACE');
   return d;
+}
+// xs:base64Binary with its padding (RFC 6283 sections 3.1.2 and 3.1.3). White space can break the
+// text into lines. Buffer.from alone ignores every other character.
+function base64Text(node) {
+  const text = node.textContent.replace(/[ \t\r\n]/g, ''),
+    value = Buffer.from(text, 'base64');
+  requireThat(value.toString('base64') === text, 'XMLERS_BASE64');
+  return value;
 }
 const children = (node) => Array.from(node.childNodes).filter((n) => n.nodeType === 1);
 function child(node, name) {
@@ -1241,7 +1368,7 @@ function walkXMLERS(xml, data, verifyToken) {
           );
           const values = children(level).map((v) => {
             requireThat(v.localName === 'DigestValue', 'XMLERS_DIGEST');
-            return Buffer.from(v.textContent, 'base64');
+            return base64Text(v);
           });
           requireThat(
             values.length > 0 && values.every((v) => v.length === h(Buffer.alloc(0)).length),
@@ -1273,12 +1400,12 @@ function walkXMLERS(xml, data, verifyToken) {
         'XMLERS_TIMESTAMP',
       );
       latest = verifyToken(
-        Buffer.from(token.textContent, 'base64'),
+        base64Text(token),
         { imprint: expected, hashOID },
         { chain: i, timestamp: j },
       );
-      requireThat(!contradictsOrder(previous, latest), 'XMLERS_TIME_ORDER');
-      previous = latest;
+      requireThat(!latest || !contradictsOrder(previous, latest), 'XMLERS_TIME_ORDER');
+      if (latest) previous = latest;
       records.push({ ...latest, chain: i, hashOID });
     }
   }
@@ -1289,20 +1416,14 @@ export function verifyXMLERS(xml, data, trust) {
   return reportingFaults(undefined, (hold) => xmlersIntegrity(xml, data, trust, hold));
 }
 function xmlersIntegrity(xml, data, trust, hold) {
-  const collected = { subsetFailures: [], layers: [] },
-    { subsetFailures, layers } = collected,
+  const collected = { subsetFailures: [], layers: [], kept: [] },
     carried = carriedRevocation();
-  const { chains, records, renewalOrders } = collectedWalk(
-    () =>
-      walkXMLERS(xml, data, (token, binding, place) =>
-        carried.evaluate(place, token, () =>
-          timestampLayer(token, { ...trust, ...binding }, collected, hold),
-        ),
-      ),
-    collected,
+  const { chains, records, renewalOrders } = walkXMLERS(xml, data, (token, binding, place) =>
+    carried.evaluate(place, token, () =>
+      integrityLayer(token, { ...trust, ...binding }, collected, hold),
+    ),
   );
-  if (subsetFailures.length) throw subsetFailures[0];
-  requireUnrevokedLayers(layers);
+  integrityFailures(collected);
   return {
     chains,
     poeUpperBound: records.at(-1).poeUpperBound,

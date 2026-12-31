@@ -1,3 +1,4 @@
+import { KeyObject } from 'node:crypto';
 import { decode } from './cose.mjs';
 import {
   requireThat,
@@ -37,14 +38,27 @@ export { cosePublicKey, clientData, authenticatorData };
  */
 export function verifyRegistration(
   response,
-  { challenge, origin, rpID, uv = true, attestationRoots = [], attestationStatus, at = now() },
+  {
+    challenge,
+    origin,
+    rpID,
+    uv = true,
+    attestationRoots = [],
+    attestationStatus,
+    at = now(),
+    pubKeyCredParams,
+  },
 ) {
   const pathReason = ({ chain, certificate, registration }) => {
     if (!chain) return undefined;
     requirePackedCertificate(certificate, registration.aaguid);
     return attestationPathReason(chain, { roots: attestationRoots, status: attestationStatus }, at);
   };
-  const read = readRegistration(response, { challenge, origin, rpID, uv }, pathReason),
+  const read = readRegistration(
+      response,
+      { challenge, origin, rpID, uv, pubKeyCredParams },
+      pathReason,
+    ),
     { registration, chain } = read;
   if (!chain) return registration;
   const attestationReason = pathReason(read);
@@ -76,6 +90,11 @@ export function verifyAssertionBytes(
     'ASSERTION_AUTH_DATA',
   );
   if (data.flags & 128) authenticatorExtensions(decode(auth.subarray(37)));
+  requireThat(
+    publicKey instanceof KeyObject && ['public', 'private'].includes(publicKey.type),
+    'NOT_SIGNING_KEY',
+  );
+  requireThat(signature instanceof Uint8Array && signature.length > 0, 'ASSERTION_SIGNATURE');
   const supported = isSupportedKey(publicKey);
   requireThat(
     // A key that cannot sign is wrong, not unsupported: verify() refuses it.
@@ -248,6 +267,7 @@ export function authorizeHumanActivation({
         x.audience === activation.audience &&
         x.expiresAt > now() &&
         x.expiresAt <= activation.expiresAt &&
+        capability.signature instanceof Uint8Array &&
         verify(D('CapabilityActivation', x), capability.signature, registered.publicKey),
       'CAPABILITY_ACTIVATION',
     );

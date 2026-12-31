@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPublicKey, verify, X509Certificate } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import * as c from './core.mjs';
+import * as p from './pki.mjs';
 import { inflateSync } from 'node:zlib';
 import { evaluateMdocSigningDocument, createMdocStatusResolver,
   verifyPqMdocStatusList } from './mdoc-signing-pq.mjs';
@@ -123,4 +125,39 @@ test('signed revoked status becomes stale at a distinct earlier TTL cutoff', () 
   assert.equal(verifyPqMdocStatusList(frozen.tokens.revoked, {
     publicKey, uri: frozen.uri, index: 8, at: 300, stateTime: 120,
   }).status, 'INVALID');
+});
+
+test('direct PQ mdoc status refuses unreadable notBefore and notAfter', () => {
+  const publicKey = c.publicFromDER(Buffer.from(frozen.publicKeySPKI, 'base64'));
+  const issuer = c.generate('ml-dsa-87');
+  const subject = p.name('Status validity');
+  const raw = p.issueCertificate({
+    publicKey, subject, issuer: subject, serial: 1, notBefore: 1, notAfter: 200,
+  }, issuer.privateKey);
+  const check = (signingCertificate) => verifyPqMdocStatusList(frozen.tokens.clear, {
+    publicKey, uri: frozen.uri, index: 0, at: 120, signingCertificate,
+  });
+  assert.equal(check(raw).status, 'GOOD');
+  // The fields of a certificate without its signature, and a certificate with an octet after it.
+  for (const inexact of [c.seq(c.parseDER(raw).children[0].raw), Buffer.concat([raw, Buffer.of(0)])]) {
+    const { status, reason } = check(inexact);
+    assert.deepEqual([status, reason], ['INVALID', 'MDOC_STATUS_INVALID']);
+  }
+  const [tbs, algorithm] = c.parseDER(raw).children;
+  const results = [];
+  for (const index of [0, 1]) {
+    const fields = tbs.children.map(({ raw }) => raw);
+    const times = tbs.children[4].children.map(({ raw, value, tag }, i) => {
+      if (i !== index) return raw;
+      const changed = Buffer.from(value);
+      changed[0] = 0xff;
+      return c.der(tag, changed);
+    });
+    fields[4] = c.seq(...times);
+    const body = c.seq(...fields);
+    const malformed = c.seq(body, algorithm.raw, c.bit(c.sign(body, issuer.privateKey)));
+    const result = check(malformed);
+    results.push([result.status, result.reason]);
+  }
+  assert.deepEqual(results, Array(2).fill(['INVALID', 'MDOC_STATUS_INVALID']));
 });

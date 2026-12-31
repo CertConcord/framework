@@ -1,5 +1,8 @@
+import { isUtf8 } from 'node:buffer';
 import { mlDsa87KeyID, subtreeInput } from './vendor/tlog-cosignature-ml-dsa/extension.mjs';
 import {
+  maxCheckpointBytes,
+  maxCheckpointSignatures,
   parseCheckpointEnvelope,
   assertCheckpointLogSignature,
   encodeSubtreeRequest,
@@ -227,10 +230,30 @@ function mergeSignatureBlock(note, signatures, identity) {
     '\n' +
     cp.signatures
       .filter((s) => !selected(s))
-      .map((s) => '— ' + s.name + ' ' + base64(Buffer.concat([s.keyID, s.signature])) + '\n')
+      .map(signatureLine)
       .join('') +
     signatures
   );
+}
+const signatureLine = (s) =>
+  '— ' + s.name + ' ' + base64(Buffer.concat([s.keyID, s.signature])) + '\n';
+// A published checkpoint ends with the line of its cosigner and stays within the limits that every
+// reader applies. Beyond them it has the line of the log and that last line; nobody has verified
+// the others.
+function publishedNote(note, log) {
+  const start = note.indexOf('\n\n') + 2,
+    lines = note.slice(start, -1).split('\n');
+  if (lines.length <= maxCheckpointSignatures && Buffer.byteLength(note) <= maxCheckpointBytes)
+    return note;
+  const prefix = `— ${log.name} `,
+    keyID = noteKeyID(log.name, log.publicKey, log.scheme),
+    line = lines.find(
+      (value) =>
+        value.startsWith(prefix) &&
+        equal(unbase64(value.slice(prefix.length)).subarray(0, 4), keyID),
+    );
+  // Without the line of the log, a reader refuses the checkpoint, and the next one replaces it.
+  return note.slice(0, start) + (line ? line + '\n' : '') + lines.at(-1) + '\n';
 }
 // An Ed25519 log signature covers the whole body, extension lines included. A checkpoint
 // carrying extension lines is authenticated first, so a forged one is INVALID and only an
@@ -335,26 +358,19 @@ function lastWitnessTime(state) {
   return latest(state, lines.map(signedTime));
 }
 // A mirror row holds the submitted checkpoint, whose other lines nobody has verified. Only a
-// line that verifies under the current key counts, so a submitter cannot set the time.
-function lastMirrorTime(state, signer) {
-  if (!state?.note) return latest(state ?? {}, []);
+// line that verifies under the current key counts, so a submitter cannot set the time. The time
+// zero makes no statement about the tree, so such a line is no cosignature.
+function storedMirrorSignature(checkpoint, signer) {
   const publicKey = signer.publicKey ?? createPublicKey(signer.privateKey),
     keyID = noteKeyID(signer.name, publicKey, signer.scheme),
-    { body, signatures } = parseCheckpoint(state.note);
-  return latest(
-    state,
-    signatures
-      .filter((s) => s.name === signer.name && equal(s.keyID, keyID) && s.signature.length > 8)
-      .filter((s) =>
-        verifyCrypto(
-          null,
-          signingInput(body, signer, signedTime(s)),
-          publicKey,
-          s.signature.subarray(8),
-        ),
-      )
-      .map(signedTime),
-  );
+    { body, signatures } = checkpoint;
+  // A parsed checkpoint has at most one line of a name and key.
+  const line = signatures.find((s) => s.name === signer.name && equal(s.keyID, keyID));
+  return line?.signature.length > 8 &&
+    signedTime(line) !== 0n &&
+    verifyCrypto(null, signingInput(body, signer, signedTime(line)), publicKey, line.signature.subarray(8))
+    ? line
+    : undefined;
 }
 export class TlogWitness {
   constructor({ journal, signer, logs, namespace = 'witness' }) {
@@ -429,9 +445,12 @@ export async function submitWitness(url, request, { signer, checkpoint, allowLoo
     headers: { 'content-type': 'text/plain' },
     allowLoopback,
   });
-  if (r.status === 409)
-    return { status: 'CONFLICT', size: decimal(r.body.toString('utf8').trimEnd()) };
+  if (r.status === 409) {
+    requireThat(r.body.every((byte) => byte < 128), 'NOTE_DECIMAL');
+    return { status: 'CONFLICT', size: decimal(r.body.toString('latin1').trimEnd()) };
+  }
   requireThat(r.status === 200, 'WITNESS_HTTP');
+  requireThat(isUtf8(r.body), 'CHECKPOINT_ENCODING');
   const combined = mergeCosignatures(checkpoint, r.body.toString('utf8'), signer);
   verifyNote(combined, signer);
   return { status: 'SIGNED', checkpoint: combined };
@@ -454,18 +473,82 @@ export function mirrorUpload(origin, entries, start = 0, { maxPackages = Infinit
   return Buffer.concat(parts);
 }
 export function indexedMirrorUpload(origin, store, start, end = store.head().size) {
+  const header = [vector(Buffer.from(origin), 1), uint(start, 8), uint(end, 8), uint(0, 2)];
+  if (start === end) {
+    store.entries(start, end);
+    return Buffer.concat(header);
+  }
   const base = Math.floor(start / 256) * 256,
     limit = Math.min(end, base + 256),
     proof = store.consistency(base, limit, end);
   return Buffer.concat([
-    vector(Buffer.from(origin), 1),
-    uint(start, 8),
-    uint(end, 8),
-    uint(0, 2),
+    ...header,
     ...store.entries(start, limit).map((e) => vector(e, 2)),
     uint(proof.length, 1),
     ...proof,
   ]);
+}
+// An add-entries request with one full tile at its largest: the header (origin of up to 255
+// octets with its length, start, end, empty ticket), 256 entries of up to 65535 octets with
+// their lengths, the proof count and 63 hashes.
+const MIRROR_REQUEST_LIMIT = 1 + 255 + 8 + 8 + 2 + 256 * (2 + 65535) + 1 + 63 * 32;
+function mirrorInput(input, gzip) {
+  if (!gzip) return Buffer.from(input);
+  try {
+    return gunzipSync(input, { maxOutputLength: MIRROR_REQUEST_LIMIT });
+  } catch (error) {
+    requireThat(error.code !== 'ERR_BUFFER_TOO_LARGE', 'MIRROR_REQUEST_LIMIT');
+    throw error;
+  }
+}
+// The answer 409 names a pending checkpoint that the mirror still takes: the one of the request, or
+// the current one when the published checkpoint is already larger.
+function mirrorConflict(mirror, origin, end) {
+  const published = mirror.journal.get('mirror-data', origin)?.value.size ?? 0,
+    known = mirror.journal.get('mirror-checkpoint-history', origin + ':' + end),
+    size = known && end >= BigInt(published)
+      ? end : mirror.journal.get('mirror-pending', origin).value.size;
+  return {
+    status: 409,
+    type: 'text/x.tlog.mirror-info',
+    body: `${size}\n${mirror.storedSize(origin)}\n\n`,
+  };
+}
+function publishMirrorCheckpoint(mirror, cp) {
+  const row = mirror.journal.get('mirror-data', cp.origin),
+    state = row?.value;
+  if (cp.size < BigInt(state?.size ?? 0)) return mirrorConflict(mirror, cp.origin, cp.size);
+  const log = mirror.logs.get(cp.origin),
+    previous = state?.note && parseCheckpoint(publishedNote(state.note, log)),
+    signature = previous && storedMirrorSignature(previous, mirror.signer);
+  if (signature && previous.body === cp.body) {
+    if (latest(state, []) < signedTime(signature))
+      mirror.journal.put(
+        'mirror-data',
+        cp.origin,
+        { ...state, cosignedAt: signedTime(signature) },
+        row.revision,
+      );
+    return { status: 200, type: 'text/plain', body: signatureLine(signature) };
+  }
+  const timestamp = now();
+  requireThat(
+    BigInt(timestamp) >= latest(state ?? {}, signature ? [signedTime(signature)] : []),
+    'MIRROR_CLOCK',
+  );
+  const cosignature = noteSignature(cp.body, mirror.signer, { timestamp });
+  mirror.journal.put(
+    'mirror-data',
+    cp.origin,
+    {
+      ...state,
+      size: cp.size,
+      note: publishedNote(mergeCosignatures(cp.note, cosignature, mirror.signer), log),
+      cosignedAt: BigInt(timestamp),
+    },
+    row?.revision ?? -1,
+  );
+  return { status: 200, type: 'text/plain', body: cosignature };
 }
 export class TlogMirror {
   constructor({ journal, signer, logs, maxEntries = 2 ** 40 }) {
@@ -497,11 +580,13 @@ export class TlogMirror {
     });
   }
   addEntries(input, { gzip = false } = {}) {
-    return this.journal.transaction(() => this.appendEntries(input, { gzip }));
+    const result = this.journal.transaction(() => this.appendEntries(input, { gzip }));
+    if (!result.checkpoint) return result;
+    return this.journal.transaction(() => publishMirrorCheckpoint(this, result.checkpoint));
   }
   appendEntries(input, { gzip = false } = {}) {
-    const b = gzip ? gunzipSync(input, { maxOutputLength: 16 * 1024 * 1024 }) : Buffer.from(input);
-    requireThat(b.length <= 16 * 1024 * 1024, 'MIRROR_REQUEST_LIMIT');
+    const b = mirrorInput(input, gzip);
+    requireThat(b.length <= MIRROR_REQUEST_LIMIT, 'MIRROR_REQUEST_LIMIT');
     let pos = 0;
     function read(n) {
       requireThat(pos + n <= b.length, 'MIRROR_TRUNCATED');
@@ -525,15 +610,9 @@ export class TlogMirror {
       pending = this.journal.get('mirror-pending', origin);
     requireThat(pending, 'MIRROR_NO_CHECKPOINT');
     const store = this.store(origin);
-    let row = this.journal.get('mirror-data', origin),
-      state = row?.value ?? { size: 0, note: '' };
-    const conflict = () => ({
-      status: 409,
-      type: 'text/x.tlog.mirror-info',
-      body: `${history ? end : pending.value.size}\n${store.head().size}\n\n`,
-    });
-    if (!history || start > BigInt(store.head().size) || end < BigInt(state.size))
-      return conflict();
+    const state = this.journal.get('mirror-data', origin)?.value;
+    if (!history || start > BigInt(store.head().size) || end < BigInt(state?.size ?? 0))
+      return mirrorConflict(this, origin, end);
     const cp = parseCheckpoint(history.value.note);
     let index = Number(start),
       committed = 0;
@@ -577,32 +656,17 @@ export class TlogMirror {
       };
     requireThat(pos === b.length, 'MIRROR_TRAILING');
     requireThat(equal(store.root(Number(end)), cp.root), 'MIRROR_CHECKPOINT_ROOT');
-    const timestamp = now();
-    requireThat(
-      BigInt(timestamp) >= lastMirrorTime(row?.value, this.signer),
-      'MIRROR_CLOCK',
-    );
-    const cosignature = noteSignature(cp.body, this.signer, { timestamp });
-    this.journal.put(
-      'mirror-data',
-      origin,
-      {
-        ...state,
-        size: end,
-        note: mergeCosignatures(cp.note, cosignature, this.signer),
-        cosignedAt: BigInt(timestamp),
-      },
-      row?.revision ?? -1,
-    );
-    return { status: 200, type: 'text/plain', body: cosignature };
+    return { checkpoint: cp };
   }
   checkpoint(origin) {
     const r = this.journal.get('mirror-data', origin);
     requireThat(r?.value.note, 'MIRROR_UNCOMMITTED');
     requireThat(this.logs.has(origin), 'WITNESS_UNKNOWN_LOG');
-    const checkpoint = verifyPublishedCheckpoint(r.value.note, this.logs.get(origin));
+    const log = this.logs.get(origin),
+      note = publishedNote(r.value.note, log),
+      checkpoint = verifyPublishedCheckpoint(note, log);
     requireThat(checkpoint.origin === origin, 'MIRROR_CHECKPOINT_ORIGIN');
-    return r.value.note;
+    return note;
   }
   entryBundle(origin, tile, { width = 256 } = {}) {
     const state = this.journal.get('mirror-data', origin)?.value;
@@ -713,18 +777,21 @@ export function verifySubtreeResponse(text, context, signer) {
 }
 export function createTransparencyHandler(service) {
   return async (req, res) => {
+    let uploadHeaders;
     try {
       const path = new URL(req.url, 'https://localhost').pathname;
       let result;
-      if (req.method === 'POST' && path.endsWith('/add-checkpoint'))
-        result = service.addCheckpoint(
-          (await readBody(req, { maxBytes: 1024 * 1024 })).toString('utf8'),
-        );
-      else if (req.method === 'POST' && path.endsWith('/add-entries')) {
+      let cacheControl = 'no-store';
+      if (req.method === 'POST' && path.endsWith('/add-checkpoint')) {
+        const body = await readBody(req, { maxBytes: 1024 * 1024 });
+        requireThat(isUtf8(body), 'CHECKPOINT_ENCODING');
+        result = service.addCheckpoint(body.toString('utf8'));
+      } else if (req.method === 'POST' && path.endsWith('/add-entries')) {
+        uploadHeaders = { 'accept-encoding': 'gzip' };
         requireThat(service instanceof TlogMirror, 'MIRROR_REQUIRED');
-        const encoding = req.headers['content-encoding'];
+        const encoding = req.headers['content-encoding']?.toLowerCase();
         requireThat(!encoding || encoding === 'gzip', 'MIRROR_CONTENT_ENCODING');
-        result = service.addEntries(await readBody(req, { maxBytes: 16 * 1024 * 1024 }), {
+        result = service.addEntries(await readBody(req, { maxBytes: MIRROR_REQUEST_LIMIT }), {
           gzip: encoding === 'gzip',
         });
       } else if (req.method === 'POST' && path.endsWith('/sign-subtree')) {
@@ -744,7 +811,7 @@ export function createTransparencyHandler(service) {
             (o) => sha256(Buffer.from(o)).toString('hex') === hash,
           );
         requireThat(origin, 'WITNESS_UNKNOWN_LOG');
-        let note;
+        let note, unsigned;
         if (service instanceof TlogMirror) note = service.checkpoint(origin);
         else {
           const row = service.journal.get(service.namespace, origin);
@@ -754,7 +821,8 @@ export function createTransparencyHandler(service) {
             'WITNESS_STORED_SIGNATURE_REQUIRED',
           );
           note = row.value.note;
-          if (row.value.cosignature !== '') {
+          unsigned = row.value.cosignature === '';
+          if (!unsigned) {
             const cp = parseCheckpoint(note),
               issued = parseCheckpoint(cp.body + '\n' + row.value.cosignature).signatures,
               log = service.logs.get(origin);
@@ -764,11 +832,12 @@ export function createTransparencyHandler(service) {
                   equal(issued[0].keyID, noteKeyID(log.name, log.publicKey, log.scheme))),
               'WITNESS_STORED_SIGNATURE',
             );
-            note = mergeSignatureBlock(note, row.value.cosignature, issued[0]);
+            note = publishedNote(mergeSignatureBlock(note, row.value.cosignature, issued[0]), log);
           }
         }
         const published = verifyPublishedCheckpoint(note, service.logs.get(origin));
         requireThat(published.origin === origin, 'CHECKPOINT_ORIGIN');
+        requireThat(!unsigned, 'WITNESS_UNKNOWN_LOG');
         result = { status: 200, type: 'text/plain; charset=utf-8', body: note };
       } else if (req.method === 'GET' && service instanceof TlogMirror && path.includes('/tile/')) {
         const match =
@@ -794,11 +863,16 @@ export function createTransparencyHandler(service) {
               ? service.entryBundle(origin, tile, { width })
               : service.hashTile(origin, Number(match[2]), tile, { width }),
         };
+        if (!match[4]) cacheControl = 'public, max-age=31536000, immutable';
       } else {
-        res.writeHead(404);
+        res.writeHead(404, { 'cache-control': 'no-store' });
         return res.end();
       }
-      res.writeHead(result.status, { 'content-type': result.type, 'cache-control': 'no-store' });
+      res.writeHead(result.status, {
+        'content-type': result.type,
+        'cache-control': cacheControl,
+        ...uploadHeaders,
+      });
       res.end(result.body);
     } catch (e) {
       const code = e.code ?? e.message,
@@ -816,7 +890,11 @@ export function createTransparencyHandler(service) {
               : code === 'WITNESS_CLOCK' || code === 'MIRROR_CLOCK'
                 ? 503
                 : 400;
-      res.writeHead(status, { 'content-type': 'text/plain' });
+      res.writeHead(status, {
+        'content-type': 'text/plain',
+        'cache-control': 'no-store',
+        ...uploadHeaders,
+      });
       res.end(/^[A-Z0-9_]+$/.test(code) ? code : 'INVALID_REQUEST');
     }
   };

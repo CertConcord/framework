@@ -398,7 +398,9 @@ test('path constraints: a signer certificate that no verifier reads is not made'
     [commonName, 'CERTIFICATE_COMMON_NAME_TYPE'],
   ]) {
     assert.throws(() => issue({ subject }), { code });
-    assert(Buffer.isBuffer(issue({ subject, ca: true })));
+    if (code === 'CERTIFICATE_EMPTY_SUBJECT')
+      assert.throws(() => issue({ subject, ca: true }), { code: 'CERTIFICATE_CA_SUBJECT_NAME' });
+    else assert(Buffer.isBuffer(issue({ subject, ca: true })));
   }
 });
 
@@ -407,6 +409,7 @@ test('path constraints: a ca getter is called once', () => {
   let calls = 0;
   const options = {
       ...constrainedOptions(),
+      extraExtensions: [p.extension('2.5.29.36', c.seq(c.der(0x80, Buffer.of(0))), true)],
       get ca() {
         return ++calls === 1;
       },

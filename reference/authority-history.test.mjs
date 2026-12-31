@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
-import { AuthorityError, createAuthorityResolver, lowerBoundQuery, requireAuthority, revocationProbe } from './authority-history.mjs';
+import { AuthorityError, authorityStatus, createAuthorityResolver, lowerBoundQuery, requireAuthority, revocationProbe } from './authority-history.mjs';
+import { protectedAuthorityResolver } from './available-checks.mjs';
 import { requireAuthorities } from './control-authority.mjs';
 
 function fixture() {
@@ -396,4 +398,71 @@ test('a resolver exception joins the other authority failures instead of escapin
   assert.throws(() => requireAuthorities(resolver, [{ role: 'PERMIT_AUTHORITY' }]),
     (error) => error instanceof AuthorityError && error.overall === 'INDETERMINATE' &&
       error.code === 'AUTHORITY_RESOLVER_UNAVAILABLE');
+});
+
+test('an authority status can name the reason of a revocation', () => {
+  const authorityID = Buffer.alloc(64, 1), trustDomainID = Buffer.alloc(32, 2),
+    good = { authorityID, trustDomainID, scope: 'AUTHORITY', status: 'GOOD', publishedAt: 100, nextUpdate: 200 },
+    revoked = { ...good, status: 'REVOKED', effectiveTime: 50 },
+    at = (statement, stateTime) =>
+      authorityStatus(statement, { authorityID, trustDomainID, stateTime, knowledgeTime: 150 });
+  for (const reason of ['unspecified', 'keyCompromise', 'cACompromise', 'affiliationChanged',
+    'superseded', 'cessationOfOperation', 'privilegeWithdrawn', 'aACompromise']) {
+    // The reason changes no time: before the effective time the statement stays VALID.
+    assert.deepEqual(at({ ...revoked, reason }, 50),
+      { overall: 'INVALID', reason: 'AUTHORITY_REVOKED', status: 'REVOKED', revocationReason: reason });
+    assert.deepEqual(at({ ...revoked, reason }, 49), at(revoked, 49));
+    assert.equal(at({ ...revoked, compromiseStart: 20, reason }, 20).reason, 'AUTHORITY_REVOKED');
+  }
+  assert.deepEqual(at(revoked, 50), { overall: 'INVALID', reason: 'AUTHORITY_REVOKED', status: 'REVOKED' });
+  // A hold can end, but a revocation of an authority cannot.
+  for (const reason of ['certificateHold', 'removeFromCRL', 'KeyCompromise', 'constructor', '', 1, null, undefined, ['superseded']])
+    for (const stateTime of [49, 50])
+      assert.deepEqual(at({ ...revoked, reason }, stateTime),
+        { overall: 'INVALID', reason: 'AUTHORITY_STATUS_SCHEMA' }, String(reason));
+  for (const status of ['GOOD', 'UNKNOWN'])
+    assert.equal(at({ ...good, status, reason: 'superseded' }, 50).reason, 'AUTHORITY_STATUS_SCHEMA');
+  assert.equal(at(good, 50).overall, 'VALID');
+});
+
+test('authority status schema keeps the optional final revocation reasons', () => {
+  const schema = readFileSync(new URL('./schemas.cddl', import.meta.url), 'utf8'),
+    status = /^authority-status = \{([^}]+)\}/m.exec(schema)?.[1],
+    reason = /^authority-revocation-reason = (.+(?:\n  .+)*)/m.exec(schema)?.[1];
+  assert.match(status, /\? reason: authority-revocation-reason\b/);
+  assert.deepEqual([...reason.matchAll(/"([A-Za-z]+)"/g)].map((entry) => entry[1]).sort(),
+    ['unspecified', 'keyCompromise', 'cACompromise', 'affiliationChanged',
+      'superseded', 'cessationOfOperation', 'privilegeWithdrawn', 'aACompromise'].sort());
+});
+
+test('ordinary TSA retirement does not answer a later key probe as a compromise', () => {
+  const authorityID = Buffer.alloc(64, 1), trustDomainID = Buffer.alloc(32, 2),
+    query = { authorityID, trustDomainID, stateTime: 80, knowledgeTime: 150,
+      role: 'TIMESTAMP_AUTHORITY', revocationProbe: true },
+    statement = {
+      authorityID, trustDomainID, scope: 'AUTHORITY', status: 'REVOKED',
+      publishedAt: 100, nextUpdate: 200, effectiveTime: 60,
+    },
+    decide = (reason, extra = {}, changes = {}) =>
+      authorityStatus({ ...statement, reason, ...extra }, { ...query, ...changes });
+  assert.equal(decide('keyCompromise').reason, 'AUTHORITY_REVOKED');
+  for (const reason of ['unspecified', 'affiliationChanged', 'superseded', 'cessationOfOperation']) {
+    assert.equal(decide(reason).reason, 'AUTHORITY_EXPIRED');
+    assert.equal(decide(reason, { compromiseStart: 59 }).reason, 'AUTHORITY_REVOKED');
+    assert.equal(decide(reason, {}, { role: 'ISSUER' }).reason, 'AUTHORITY_REVOKED');
+    assert.equal(decide(reason, {}, { revocationProbe: false }).reason, 'AUTHORITY_REVOKED');
+    // Only a current statement that is understood says that the key is not at risk.
+    for (const [extra, expected] of [
+      [{ critical: [] }, 'INVALID/AUTHORITY_EXPIRED'],
+      [{ critical: ['other'] }, 'UNSUPPORTED/AUTHORITY_STATUS_CRITICAL_UNSUPPORTED'],
+      [{ critical: 'other' }, 'INVALID/AUTHORITY_STATUS_SCHEMA'],
+      [{ nextUpdate: 151 }, 'INVALID/AUTHORITY_EXPIRED'],
+      [{ nextUpdate: 150 }, 'INDETERMINATE/AUTHORITY_STATUS_STALE'],
+    ]) {
+      const { overall, reason: code } = decide(reason, extra);
+      assert.equal(`${overall}/${code}`, expected);
+      for (const revoked of [{ compromiseStart: 59 }, { reason: 'keyCompromise' }])
+        assert.equal(decide(reason, { ...extra, ...revoked }).reason, 'AUTHORITY_REVOKED');
+    }
+  }
 });

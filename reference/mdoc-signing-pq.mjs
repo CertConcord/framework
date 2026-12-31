@@ -15,7 +15,8 @@ import { verifyMdocStatusList } from './mdoc.mjs';
 import { decodeJWS } from './jose.mjs';
 import { decodeJSON } from './json.mjs';
 import { decode, get, sign1SignatureValue } from './cose.mjs';
-import { parseDER, certificateFromDER } from './core.mjs';
+import { parseDER, certificateFromDER, ProtocolError, PublicKeyAlgorithmError } from './core.mjs';
+import { certificateValidity } from './pki.mjs';
 import {
   classicalDeadlineFailure,
   classicalDeadlinePolicy,
@@ -108,9 +109,10 @@ export function verifyPqMdocStatusList(
   try {
     const { header, payload } = decodeJWS(token);
     const claims = decodeJSON(payload);
+    // The selected profile takes this spelling only.
+    if (header.typ !== 'statuslist+jwt') return statusResult('INVALID', 'JWS_TYPE');
     if (
       header.alg !== 'ML-DSA-65' ||
-      header.typ !== 'statuslist+jwt' ||
       !Number.isSafeInteger(claims.ttl) ||
       claims.ttl <= 0 ||
       claims.ttl > 300 ||
@@ -125,11 +127,12 @@ export function verifyPqMdocStatusList(
     // mdoc-signing #55: a token issued outside its signing leaf's validity is INVALID, ahead of
     // any freshness result, so an expired TTL cannot turn it into STALE.
     if (signingCertificate !== undefined) {
-      const leaf = certificateFromDER(nativeUint8Copy(signingCertificate));
+      if (!exactCertificate(signingCertificate)) return statusResult('INVALID', 'MDOC_STATUS_INVALID');
+      const { notBefore, notAfter } = certificateValidity(nativeUint8Copy(signingCertificate));
       if (
         !Number.isSafeInteger(claims.iat) ||
-        claims.iat < leaf.validFromDate.getTime() / 1000 ||
-        claims.iat >= leaf.validToDate.getTime() / 1000
+        claims.iat < notBefore ||
+        claims.iat >= notAfter
       )
         return statusResult('INVALID', 'MDOC_STATUS_INVALID');
     }
@@ -309,8 +312,9 @@ export function evaluateMdocSigningDocument(input) {
       leaf = certificateFromDER(retained.certificate);
       // Node reports the extended key usage under this name.
       issuerPurposes = leaf.keyUsage ?? [];
-    } catch {
-      requireThat(false, 'MDOC_CERTIFICATE');
+    } catch (error) {
+      requireThat(false, error instanceof ProtocolError && error.code === 'CERTIFICATE_STRUCTURE'
+        ? 'MDOC_CERTIFICATE_ENCODING' : 'MDOC_CERTIFICATE');
     }
     // OpenSSL also reads certificates that are not DER, such as one with a long-form tag, and
     // the component then misses their extensions.
@@ -321,8 +325,9 @@ export function evaluateMdocSigningDocument(input) {
     }
     try {
       issuerKey = leaf.publicKey;
-    } catch {
-      requireThat(false, 'MDOC_CERTIFICATE');
+    } catch (error) {
+      // The component judges the rest of the evidence before a key algorithm that is not implemented.
+      requireThat(error instanceof PublicKeyAlgorithmError, 'MDOC_CERTIFICATE');
     }
     if (legacy) {
       // The component verifies every signature, including the holder proof, at H and

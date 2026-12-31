@@ -619,6 +619,7 @@ const entries = {
         privateKey: issuer.privateKey,
         records: new Map([['7', { status: 'GOOD' }]]),
         thisUpdate: at - 10,
+        clock: { read: () => ({ genTime: at - 10 }) },
       });
     return verifyOCSP(response, {
       request,

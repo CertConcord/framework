@@ -17,6 +17,8 @@ import {
   expectOverall,
   cmsView,
 } from './pades-fixtures.mjs';
+import { inspectPAdESContainer } from './pades-structure.mjs';
+import { PDFObjectParser } from 'pdf-lib';
 import { rewriteCMS } from './cades-fixtures.mjs';
 import { CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
@@ -379,3 +381,77 @@ for (const [name, options, reason, overall = 'UNSUPPORTED'] of [
     assert.equal(result.overall, overall, JSON.stringify(result));
     assert.equal(result.reason, reason);
   });
+
+/** A PDF of one revision with these texts of its objects and the offsets of these objects. */
+function tableOf(body, offsets) {
+  const start = Buffer.byteLength(body, 'latin1'),
+    size = offsets.length + 1;
+  return Buffer.from(
+    `${body}xref\n0 ${size}\n0000000000 65535 f \n${offsets
+      .map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`)
+      .join('')}trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF\n`,
+    'latin1',
+  );
+}
+test('objects that overlap are refused before each of them has read the same bytes', (t) => {
+  const skipped = [],
+    parser = Object.getPrototypeOf(PDFObjectParser.prototype),
+    { skipComment } = parser;
+  t.mock.method(parser, 'skipComment', function () {
+    const found = skipComment.call(this);
+    if (found) skipped.push(this);
+    return found;
+  });
+  const read = (count, reversed) => {
+    // Each object starts in the comment of the one before, and all have the same end.
+    let body = '%PDF-1.7\n';
+    const offsets = [];
+    for (let number = 1; number <= count; number++) {
+      offsets.push(body.length);
+      body += `${reversed ? count + 1 - number : number} 0 obj %`;
+    }
+    if (reversed) offsets.reverse();
+    skipped.length = 0;
+    assert.throws(() => inspectPAdESContainer(tableOf(body + '\nnull\nendobj\n', offsets)), {
+      code: 'PADES_UNINDEXED_OR_OVERLAPPING_OBJECT',
+      overall: 'INVALID',
+    });
+    return skipped.length;
+  };
+  assert.equal(read(500), read(2));
+  // The object without another one in it is read first here.
+  assert.equal(read(500, true), read(2, true));
+  // The number in a free entry is no offset.
+  const free = tableOf('%PDF-1.7\n1 0 obj null endobj\n', [9, 15]).toString('latin1');
+  assert.throws(
+    () => inspectPAdESContainer(Buffer.from(free.replace('015 00000 n', '015 00000 f'), 'latin1')),
+    { code: 'PADES_CATALOG' },
+  );
+  // Two entries for one offset.
+  assert.throws(() => inspectPAdESContainer(tableOf('%PDF-1.7\n1 0 obj null endobj\n', [9, 9])), {
+    code: 'PADES_OBJECT_OVERLAP',
+  });
+});
+test('a signed revision gives the same result alone and with a later revision', selected, () => {
+  const alone = inspectPAdESContainer(b),
+    whole = inspectPAdESContainer(independentTimestamp(f, b).pdf);
+  assert.equal(alone.signatures.length, 1);
+  assert.deepEqual(whole.signatures[0], alone.signatures[0]);
+  assert.deepEqual(whole.revisions.slice(0, alone.revisions.length), alone.revisions);
+  // The stream of an object of the first revision ends in the bytes that are appended.
+  const head = '%PDF-1.7\n1 0 obj << /Length 0000 >>\nstream\n',
+    first = tableOf(`${head}data\nendstream\nendobj\n`, [9]).toString('latin1'),
+    changed = first.replace('0000', String(first.length - head.length).padStart(4, '0')),
+    appended = `${changed}\nendstream\nendobj\n`,
+    second = `${appended}xref\n0 1\n0000000000 65535 f \ntrailer\n<< /Size 2 /Root 1 0 R /Prev ${first.indexOf(
+      'xref\n',
+    )} >>\nstartxref\n${appended.length}\n%%EOF\n`;
+  for (const [text, code] of [
+    [changed, 'PADES_STREAM_LENGTH'],
+    [second, 'PADES_OBJECT_OVERLAP'],
+  ])
+    assert.throws(() => inspectPAdESContainer(Buffer.from(text, 'latin1')), {
+      overall: 'INVALID',
+      code,
+    });
+});

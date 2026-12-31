@@ -1,4 +1,4 @@
-import { SIGNING_DOCTYPE } from './base.mjs';
+import { refuseGrantSelection, SIGNING_DOCTYPE } from './base.mjs';
 import { boundedCborView, DEFAULT_CBOR_MAX_ITEMS, encode } from './cbor.mjs';
 import { requireThat } from './errors.mjs';
 import { isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
@@ -97,7 +97,9 @@ function retainItem(bytes) {
 // Copies the credential and the holder proof out of a DeviceResponse, byte for byte. No signature is checked here,
 // and nothing outside the two parts is signed. Only the complete entries give the parts a meaning.
 export function readDeviceResponse(bytes, options = {}) {
-  const docType = selectDocType(options), outer = walk(retainItem(bytes)).members(0);
+  const docType = selectDocType(options), retained = retainItem(bytes);
+  refuseGrantSelection(options.grantedElement);
+  const outer = walk(retained).members(0);
   const version = walk(member(outer, 'version')).text();
   requireThat(/^1\.[0-9]+$/.test(version), 'MDOC_DEVICE_RESPONSE_VERSION', 'UNSUPPORTED');
   requireThat(walk(member(outer, 'status')).head(0).value === 0n, 'MDOC_DEVICE_RESPONSE_STATUS');
@@ -121,6 +123,7 @@ export function makeDeviceResponse(options) {
   const docType = selectDocType(options), { credential, deviceSigned } = options;
   // Each part is one item. Otherwise its bytes could take the place of other members.
   const parts = [deviceSigned, credential].map(retainItem);
+  refuseGrantSelection(options.grantedElement);
   const one = Buffer.from([0x81]), three = Buffer.from([0xa3]);
   const response = Buffer.concat([three, encode('status'), encode(0), encode('version'), encode('1.0'), encode('documents'), one,
     three, encode('docType'), encode(docType), encode('deviceSigned'), parts[0], encode('issuerSigned'), parts[1]]);

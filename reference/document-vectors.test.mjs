@@ -473,9 +473,17 @@ test('published retained proof vectors preserve exact inputs and component outco
     assert.equal(positive.historicalAuthorization.overall, 'INDETERMINATE');
     assert.equal(positive.historicalAuthorization.reason, 'ECP_MISSING_OBJECT');
 
-    for (const [kind, patch, preservationReason] of [
-      ['missing-proof', { evidenceRecord: null }, 'MALFORMED_EVIDENCE'],
-      ['empty-proof', { evidenceRecord: { $hex: '' } }, 'DER_LIMIT_OR_TRUNCATION'],
+    for (const [kind, patch, preservation] of [
+      [
+        'missing-proof',
+        { evidenceRecord: null },
+        { overall: 'INDETERMINATE', reason: 'HISTORICAL_BYTES_UNPROVEN' },
+      ],
+      [
+        'empty-proof',
+        { evidenceRecord: { $hex: '' } },
+        { overall: 'INVALID', reason: 'DER_LIMIT_OR_TRUNCATION' },
+      ],
       ['before-first-proof', { historicalKnowledgeTime: P - 1 }, null],
     ])
       await t.test(`${format}: ${kind}`, (caseTest) => {
@@ -503,8 +511,8 @@ test('published retained proof vectors preserve exact inputs and component outco
 
         if (kind !== 'before-first-proof') {
           assert.deepEqual(details.originalProof, { overall: 'INDETERMINATE', reason });
-          assert.deepEqual(actual.preservation, { overall: 'INVALID', reason: preservationReason });
-          assert.equal(actual.overall, 'INVALID');
+          assert.deepEqual(actual.preservation, preservation);
+          assert.equal(actual.overall, preservation.overall);
           assert.equal(actual.historicalKnowledgeTime, P);
           return;
         }

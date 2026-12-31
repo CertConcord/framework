@@ -114,10 +114,10 @@
     },
     {
       "id": "tokenStatusList",
-      "url": "https://www.ietf.org/archive/id/draft-ietf-oauth-status-list-22.txt",
-      "sha256": "655219ce5c7fc2edff060f423c4800d04db769290a236efb1b38bf19c5396fda",
-      "bytes": 160031,
-      "retrievedAt": "2026-12-17T02:37:06Z"
+      "url": "https://www.rfc-editor.org/rfc/rfc10100.txt",
+      "sha256": "e48f3cf3512a8a77dc70a466262662e6916e9641b3b7e95fae3433c5742645f6",
+      "bytes": 133634,
+      "retrievedAt": "2026-12-31T04:12:16Z"
     },
     {
       "id": "digitalCredentialsAPI",
@@ -426,14 +426,16 @@
     {
       "id": "appleIdentityServices",
       "url": "https://developer.apple.com/documentation/identitydocumentservices.md",
-      "sha256": "f0652c3f21d7baae86891e2a835e92bf2777406296d113cd9182224452a05021",
-      "bytes": 4572
+      "sha256": "05a514e539a78aa58b1268f418dbbf22864bea55d06f25aa12bd884d58a5d1cf",
+      "bytes": 5479,
+      "retrievedAt": "2026-12-31T04:12:52Z"
     },
     {
       "id": "appleIdentityProvider",
-      "url": "https://developer.apple.com/documentation/identitydocumentservices/implenting-as-an-identity-document-provider.md",
-      "sha256": "10fa201bcd4a12202eeb3ac3df9e3d4ae67c29ac10943d848bb4e76582bf95a8",
-      "bytes": 11523
+      "url": "https://developer.apple.com/documentation/identitydocumentservices/implementing-as-an-identity-document-provider.md",
+      "sha256": "6741e6e56e0500c39956ae95249366e6e515d8d0327c7c7724fa5d3d8a8aa504",
+      "bytes": 22706,
+      "retrievedAt": "2026-12-31T04:12:52Z"
     },
     {
       "id": "appleIdentityWeb",
@@ -444,20 +446,23 @@
     {
       "id": "appleIdentityEntitlement",
       "url": "https://developer.apple.com/tutorials/data/documentation/bundleresources/entitlements/com.apple.developer.identity-document-services.document-provider.mobile-document-types.json",
-      "sha256": "98229cc3e6db07adf8a1e0476a490bd2331aa3eff1b2fbaf9b86c13686ca4b0b",
-      "bytes": 7183
+      "sha256": "c640f6af787f79056c104e6bdf23f646ebb736418e8e9ece15593ef1f99598f4",
+      "bytes": 8672,
+      "retrievedAt": "2026-12-31T04:12:52Z"
     },
     {
       "id": "appleIdentityRegistration",
       "url": "https://developer.apple.com/documentation/identitydocumentservices/mobiledocumentregistration.md",
-      "sha256": "a35fcc84c4de74b6fc840c8c0638bddceb8a47739e633909d8e817157d890c58",
-      "bytes": 2943
+      "sha256": "4e0ff891d1aef3149a46efeb4aeca1332eec46069a6dbf3a92dc2c6ee92eda72",
+      "bytes": 2944,
+      "retrievedAt": "2026-12-31T04:12:52Z"
     },
     {
       "id": "appleIdentityContext",
       "url": "https://developer.apple.com/documentation/identitydocumentservicesui/iso18013mobiledocumentrequestcontext.md",
-      "sha256": "555903e06fd67142cbbeff12fe956207485364de9027a8e82d39afdd25c1868b",
-      "bytes": 2480
+      "sha256": "10e4fd99d6ea8cf6053a1b29ae85079eee417ee3275f55c04d0791629d4c9e93",
+      "bytes": 1989,
+      "retrievedAt": "2026-12-31T04:12:52Z"
     },
     {
       "id": "appleIdentityDocumentRequest",
@@ -474,8 +479,30 @@
     {
       "id": "appleIdentityRequestType",
       "url": "https://developer.apple.com/documentation/identitydocumentservices/identitydocumentwebpresentmentrawrequest/requesttype-swift.enum.md",
-      "sha256": "68d301a6d8eaa87c5d2957bb6e86f881bd5bc254216d3ef435e240eb724c6702",
-      "bytes": 1486
+      "sha256": "783424fa1c341f2c757dd3415f6465a92fa9a8fd050ae6d9cab6832f117df304",
+      "bytes": 1726,
+      "retrievedAt": "2026-12-31T04:12:52Z"
+    },
+    {
+      "id": "appleIdentityCredentialEntitlement",
+      "url": "https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.identity-document-services.document-provider.verifiable-credential-types.md",
+      "sha256": "882695f79335a36e56f3e14ff3d6464bffbb2ef64c87651c5ea8d5dc6c7b7973",
+      "bytes": 1396,
+      "retrievedAt": "2026-12-31T04:12:52Z"
+    },
+    {
+      "id": "appleIdentityCredentialRegistration",
+      "url": "https://developer.apple.com/documentation/identitydocumentservices/verifiablecredentialregistration.md",
+      "sha256": "43c70d5ce78233ca68bc764367bf045a39b249f17a96f023a22b032a56a93a58",
+      "bytes": 2943,
+      "retrievedAt": "2026-12-31T04:12:52Z"
+    },
+    {
+      "id": "appleIdentityOpenID4VPScene",
+      "url": "https://developer.apple.com/documentation/identitydocumentservicesui/openid4vprawrequestscene.md",
+      "sha256": "197efac740760199bac4e59e1d4fa2f0e367437ad0fa14163bb425d439dc0fdf",
+      "bytes": 2090,
+      "retrievedAt": "2026-12-31T04:12:52Z"
     },
     {
       "id": "appleDigitalID",

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash, X509Certificate } from 'node:crypto';
-import { dcbor, decodeCBOR } from './core.mjs';
+import { dcbor, decodeCBOR, isNFC } from './core.mjs';
 import { encode, decode, get } from './cose.mjs';
 import { issuerCertificate, verifyIssuerSigned } from './mdoc.mjs';
 
@@ -151,3 +151,73 @@ for (const row of vectors.outerFields)
     const other = row.name === 'issuerAuth' ? 'nameSpaces' : 'issuerAuth';
     assert.deepEqual(after.get(other), before.get(other));
   });
+
+test('DCBOR takes text with a long run of marks in Normalization Form C only', (t) => {
+  const bytes = (text) => {
+      const value = Buffer.from(text);
+      assert(value.length > 255 && value.length < 65536);
+      return Buffer.concat([Buffer.from([0x79, value.length >> 8, value.length & 255]), value]);
+    },
+    check = (text) => {
+      const accepted = text === text.normalize('NFC');
+      assert.equal(isNFC(text), accepted, JSON.stringify(text));
+      if (accepted) {
+        assert.equal(decodeCBOR(bytes(text)), text);
+        assert.deepEqual(dcbor(text), bytes(text));
+      } else {
+        assert.throws(() => decodeCBOR(bytes(text)), { code: 'NONCANONICAL_TEXT' });
+        assert.throws(() => dcbor(text), { code: 'NONCANONICAL_TEXT' });
+      }
+      return accepted;
+    };
+  assert.equal(check('q' + '\u0323'.repeat(200) + '\u0301'.repeat(200)), true);
+  assert.equal(check('q' + '\u0323'.repeat(200) + '\u0301'.repeat(200) + '\u0323'), false);
+  assert.equal(check('q' + '\u0301'.repeat(200)), true);
+  assert.equal(check('a' + '\u0301'.repeat(200)), false);
+  assert.equal(check('q' + '\u0340'.repeat(200)), false);
+  assert.equal(check('\u0915' + '\u0903'.repeat(200)), true);
+  assert.equal(check('q' + '\u{1d165}'.repeat(200)), true);
+  // Marks of several combining classes, of class zero, that compose and that decompose, in the
+  // canonical order and with two neighbours exchanged.
+  const pool = [
+    '\u0334',
+    '\u093c',
+    '\u3099',
+    '\u05b0',
+    '\u0327',
+    '\u0323',
+    '\u0301',
+    '\u0308',
+    '\u0345',
+    '\u0903',
+    '\u09be',
+    '\u0344',
+  ];
+  let state = 11,
+    accepted = 0;
+  const next = (limit) => (state = (state * 48271) % 2147483647) % limit;
+  for (let i = 0; i < 1500; i++) {
+    const run = Array.from({ length: 31 + next(60) }, () => pool[next(pool.length - next(2))]).join(
+        '',
+      ),
+      ordered = ('q' + 'z'.repeat(200) + run).normalize('NFC'),
+      chars = [...ordered],
+      at = 202 + next(chars.length - 204);
+    accepted += check(ordered);
+    [chars[at], chars[at + 1]] = [chars[at + 1], chars[at]];
+    check(chars.join(''));
+    check('z'.repeat(256) + run);
+  }
+  assert.equal(accepted, 1500);
+  // Marks that are out of order are found before the whole text is normalized.
+  const { normalize } = String.prototype,
+    lengths = [];
+  t.mock.method(String.prototype, 'normalize', function (...form) {
+    lengths.push(this.length);
+    return normalize.apply(this, form);
+  });
+  assert.throws(() => decodeCBOR(bytes('q' + '\u0301\u0323'.repeat(200))), {
+    code: 'NONCANONICAL_TEXT',
+  });
+  assert(lengths.length > 0 && Math.max(...lengths) <= 4);
+});

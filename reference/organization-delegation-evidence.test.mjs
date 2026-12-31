@@ -998,3 +998,21 @@ for (const location of ['external-status', 'retained-status', 'authorization'])
       f.close();
     }
   });
+
+test('displayed text has to be in Normalization Form C', () => {
+  const f = createOrganizationFixture();
+  try {
+    const result = (displayText) => {
+      const input = f.pureInput(),
+        { overall, reason } = evaluateOrganizationRequest({ ...input, sim: { ...input.sim, displayText } });
+      return `${overall}/${reason}`;
+    };
+    // The text is not the one of the operation, so another text in the form is still refused.
+    for (const text of ['\u00e9', 'q' + '\u0323'.repeat(200)])
+      assert.equal(result(text), 'INVALID/ORG_OPERATION_SCOPE');
+    for (const text of ['e\u0301', 'q' + '\u0301\u0323'.repeat(200)])
+      assert.equal(result(text), 'INVALID/ORG_TEXT');
+  } finally {
+    f.close();
+  }
+});

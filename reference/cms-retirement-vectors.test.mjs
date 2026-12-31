@@ -217,8 +217,8 @@ test('fixed retirement replay separates all three decisions offline at explicit 
     ],
     [
       'missing-proof',
-      'INVALID',
-      'INVALID',
+      'INDETERMINATE',
+      'INDETERMINATE',
       'INDETERMINATE',
       'INDETERMINATE',
       'historicalAuthorization',
@@ -347,7 +347,10 @@ test('fixed retirement replay separates all three decisions offline at explicit 
   assert.equal(positive.historicalAuthorization.reason, 'ECP_MISSING_OBJECT');
   assert.equal(Object.hasOwn(positive.historicalAuthorization, 'proofOfExistenceUpperBound'), false);
   assert.equal(positive.originalProof.proofOfExistenceUpperBound, P);
-  assert.equal(rows.get('missing-proof').actual.preservation.reason, 'MALFORMED_EVIDENCE');
+  assert.deepEqual(rows.get('missing-proof').actual.preservation, {
+    overall: 'INDETERMINATE',
+    reason: 'HISTORICAL_BYTES_UNPROVEN',
+  });
   assert.equal(
     rows.get('history-conflict').actual.currentAdmissibility.reason,
     'HISTORY_MANIFEST_CHAIN',

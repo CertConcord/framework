@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { gzipSync } from 'node:zlib';
 import { generateKeyPairSync } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -633,8 +634,51 @@ test('witness publication retains an empty issued response across reopen', async
   });
   assert.equal(service.addCheckpoint(tlog.witnessRequest(0, [], note), { sign: false }).body, '');
   const before = f.snapshot();
-  assert.equal(await publishedNote(f), note);
-  await f.reopen({ signer: { ...generateKeyPairSync('ml-dsa-87') } });
-  assert.equal(await publishedNote(f), note);
-  assert.deepEqual(f.snapshot(), before);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await fetch(
+      f.base + '/' + sha256(Buffer.from(f.log.name)).toString('hex') + '/checkpoint',
+    );
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(f.snapshot(), before);
+    if (attempt === 0) await f.reopen({ signer: { ...generateKeyPairSync('ml-dsa-87') } });
+  }
+  // A stored checkpoint that the log did not sign is reported as that.
+  const row = f.journal.get('witness', f.log.name);
+  f.journal.put(
+    'witness',
+    f.log.name,
+    { ...row.value, note: note.replace('\n0\n', '\n1\n') },
+    row.revision,
+  );
+  const forged = await fetch(
+    f.base + '/' + sha256(Buffer.from(f.log.name)).toString('hex') + '/checkpoint',
+  );
+  assert.equal(forged.status, 403);
+});
+
+test('a witness publishes a checkpoint with as many lines as a request may have', async (t) => {
+  const f = await fixture(t, 'witness');
+  const others = Array.from(
+    { length: 63 },
+    (_, i) => `— other.example/${i} ${Buffer.alloc(12, 1).toString('base64')}\n`,
+  ).join('');
+  const answer = await f.post(tlog.witnessRequest(0, [], f.checkpoint([]) + others));
+  assert.equal(answer.status, 200);
+  await f.published([]);
+  assert.equal(await publishedNote(f), f.checkpoint([]) + answer.body);
+});
+
+test('a mirror reads the content coding without regard to case', async (t) => {
+  const f = await fixture(t, 'mirror');
+  const entries = [Buffer.from('compressed')];
+  assert.equal((await f.post(tlog.witnessRequest(0, [], f.checkpoint(entries)))).status, 200);
+  const send = (coding) =>
+    fetch(f.base + '/add-entries', {
+      method: 'POST',
+      headers: { 'content-encoding': coding },
+      body: gzipSync(tlog.mirrorUpload(f.log.name, entries)),
+    });
+  assert.equal((await send('br')).status, 400);
+  assert.equal((await send('GZIP')).status, 200);
 });

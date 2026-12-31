@@ -31,7 +31,7 @@ export const MTC_ALGORITHMS = Object.freeze({
   'ml-dsa-87': Object.freeze({oid: '2.16.840.1.101.3.4.3.19', identifierHex: '300b0609608648016503040313', joseAlg: 'ML-DSA-87', signatureLength: 4627})
 });
 
-// SLH-DSA (FIPS 205) pure parameter sets a caller may admit: the 192 and 256 sets of ETSI TS 119 312 V2.1.1 Table 3.2,
+// SLH-DSA (FIPS 205) pure parameter sets a caller may admit: the 192 and 256 sets of ETSI TS 119 312 V2.2.1 Table 3.2,
 // each with its RFC 9909 section 3 identifier, without parameters, and the one digest RFC 9814 section 4 pairs with it
 // in CMS. SLH-DSA is not classical, but no path admits it unless its caller passes the SLH-DSA option.
 const slhDsaSet = (n, digest) => Object.freeze({oid: `2.16.840.1.101.3.4.3.${n}`, digest,
@@ -678,14 +678,16 @@ export function certificatePublicKey(cert) {
 }
 
 // A text that is the same for two certificates that hold the same public key: for an EC key the curve and both coordinates,
-// whatever form the point has, the hybrid form (06 or 07, as in samePointMarked) on P-256, P-384 and P-521 included; for every
-// other key the bits of its SubjectPublicKeyInfo, so that one RSAPublicKey under several identifiers is one key. An EC key that
+// whatever form the point has, the hybrid form (06 or 07, as in samePointMarked) on P-256, P-384 and P-521 included; for an RSA key
+// under any of its identifiers the modulus, since who knows one private key of a modulus can compute every other one; for every
+// other key the bits of its SubjectPublicKeyInfo. An EC key that
 // the platform does not read is compared by its bits. null for any other key that certificate() marked, which is not compared.
 export function publicKeyIdentity(cert) {
   const bits = cert.publicKeyBits, [algorithm] = children(one(cert.spkiDer, 0x30)), fields = children(algorithm);
   const curve = algorithmOid(algorithm) === KEY_OID.ec && fields[1]?.tag === 0x06 ? oid(fields[1]) : null, size = EC_POINT_OCTETS[curve];
   if (size !== undefined && [4, 6, 7].includes(bits[0]) && bits.length === 1 + 2 * size) return `${curve} 04${bits.subarray(1).toString('hex')}`;
   if (cert.keyFault) return null;
+  if (RSA_KEY_OIDS.has(algorithmOid(algorithm))) return `RSA ${positiveInteger(children(one(bits, 0x30))[0])}`;
   if (curve !== null) {
     try {
       const {namedCurve} = certificatePublicKey(cert).asymmetricKeyDetails;
@@ -804,9 +806,10 @@ export function signerConstraints(cert) {
   }
 }
 
-// link: the code prefix of the issued certificate for the pinned-link rules.
+// link: the code prefix of the issued certificate for the pinned-link rules. holdForm: a name constraints fault of the link is
+// passed to it and not refused (pinnedLink).
 export function admittedIssuer(target, issuer, expectedSha256, stateAt,
-  criticalCode = 'ISSUER_CRITICAL_EXTENSION_UNSUPPORTED', link = 'ISSUER', {admitSlhDsa = false} = {}) {
+  criticalCode = 'ISSUER_CRITICAL_EXTENSION_UNSUPPORTED', link = 'ISSUER', {admitSlhDsa = false, holdForm = null} = {}) {
   assertVersionForm(issuer);
   if (issuer.sha256 !== expectedSha256) bad('ISSUER_NOT_ADMITTED');
   if (!target.issuer.equals(issuer.subject)) bad('TARGET_ISSUER_MISMATCH');
@@ -819,14 +822,14 @@ export function admittedIssuer(target, issuer, expectedSha256, stateAt,
   rejectUnprocessedCritical(issuer, [OID.basicConstraints, OID.keyUsage, ...ISSUER_EXTENSIONS], criticalCode);
   // A CA certificate never carries noRevAvail (RFC 9608 section 3): ISSUER_ or TIMESTAMP_ISSUER_NO_REVOCATION_CONFLICT.
   if (issuer.extensions.has('2.5.29.56')) bad(criticalCode.replace('CRITICAL_EXTENSION_UNSUPPORTED', 'NO_REVOCATION_CONFLICT'));
-  pinnedLink(issuer, target, link);
+  pinnedLink(issuer, target, link, {holdForm});
 }
 
 // The caller has already verified the exact target's MTCProof. This checks the
 // separately admitted CA representation; its superior certificate path remains
-// an external trust input.
+// an external trust input. holdForm: as for admittedIssuer.
 export function admittedMtcIssuer(target, issuer, expectedSha256, stateAt,
-  {caName, caSpki, minSerial, maxSerial, afterExpiry = false}) {
+  {caName, caSpki, minSerial, maxSerial, afterExpiry = false, holdForm = null}) {
   assertVersionForm(issuer);
   if (issuer.sha256 !== expectedSha256) bad('ISSUER_NOT_ADMITTED');
   if (!target.issuer.equals(issuer.subject) || !issuer.subject.equals(caName))
@@ -836,7 +839,7 @@ export function admittedMtcIssuer(target, issuer, expectedSha256, stateAt,
     'MTC_CA_CRITICAL_EXTENSION_UNSUPPORTED');
   if (issuer.extensions.has('2.5.29.56')) bad('MTC_CA_NO_REVOCATION_CONFLICT');
   // The pinned MTC CA representation over the MTC certificate it stands for.
-  pinnedLink(issuer, target, 'MTC_TARGET');
+  pinnedLink(issuer, target, 'MTC_TARGET', {holdForm});
   if (!issuer.spkiDer.equals(caSpki))
     bad('MTC_CA_KEY');
   const extension = issuer.extensions.get(OID.mtcCaSha256);
@@ -861,9 +864,12 @@ export function admittedMtcIssuer(target, issuer, expectedSha256, stateAt,
 // cA form fault counts as that of a right delegate, since it can only take a positive result away; a readable cA TRUE
 // still refuses.
 // deferNameForm (the archive TSA status step only): a delegate whose directoryName cannot be compared with the issuer's name
-// constraints is reported after every other check of its role (RESPONDER_NAME_FORM_UNSUPPORTED is returned, else null).
+// constraints is reported after every other check of its role (RESPONDER_NAME_FORM_UNSUPPORTED is returned, else null); a delegate
+// whose only violation is a name covered by an empty excluded base is held (RESPONDER_NAME_CONSTRAINTS is returned).
+// holdNameForm (ordinary status, the status history and TSA retirement): a name constraints fault of the delegate's link is passed to it and not refused
+// (pinnedLink holdForm).
 export function admittedResponder(responder, issuer, producedAt, statusChecked = false, {admitSlhDsa = false, formAdmitted = false,
-  deferNameForm = false} = {}) {
+  deferNameForm = false, holdNameForm = null} = {}) {
   if (!formAdmitted) assertVersionForm(responder);
   if (!responder.issuer.equals(issuer.subject)) bad('RESPONDER_NOT_DELEGATED');
   try { if (!x509Verified('responder-certificate', responder, issuer, {admitSlhDsa})) bad('RESPONDER_NOT_DELEGATED'); }
@@ -878,7 +884,7 @@ export function admittedResponder(responder, issuer, producedAt, statusChecked =
   // The responder signs at producedAt, which must lie in its private key usage period (X.509 section 9.2.2.5).
   if (outsideKeyUsage(responder, producedAt)) bad('RESPONDER_PRIVATE_KEY_USAGE');
   // The issuer was admitted for its own role; the link rules also bind its delegate.
-  const nameForm = pinnedLink(issuer, responder, 'RESPONDER', {deferNameForm});
+  const nameForm = pinnedLink(issuer, responder, 'RESPONDER', {deferNameForm, holdForm: holdNameForm});
   const basic = formAdmitted ? readableBasicConstraints(responder) : basicConstraintsValue(responder);
   if (!basic.present || basic.ca) bad('RESPONDER_CA_CONSTRAINT');
   const usage = responder.extensions.get(OID.keyUsage);

@@ -191,8 +191,13 @@ export function verifyPreservedDocument({
       },
     };
   };
+  const requireRecord = (missing) => {
+    if (missing)
+      throw new VerificationError('HISTORICAL_BYTES_UNPROVEN', 'INDETERMINATE', 'time');
+  };
   const preserve = (registered) =>
     evaluate(() => {
+      requireRecord(evidenceRecord == null);
       const { result, ...evaluated } = evaluateERSPreservation(
         evidenceRecord,
         originalBytes,
@@ -243,11 +248,10 @@ export function verifyPreservedDocument({
     };
   const timestampStatuses = [];
   const originalProof = evaluate(() => {
-    if (
+    requireRecord(
       evidenceRecord == null ||
-      (evidenceRecord instanceof Uint8Array && evidenceRecord.length === 0)
-    )
-      throw new VerificationError('HISTORICAL_BYTES_UNPROVEN', 'INDETERMINATE', 'time');
+        (evidenceRecord instanceof Uint8Array && evidenceRecord.length === 0),
+    );
     const { result, countsAt, ...evaluated } = evaluateERSOriginalProof(
       evidenceRecord,
       originalBytes,

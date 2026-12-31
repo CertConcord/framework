@@ -148,7 +148,7 @@ export const sources = {
   tpmCertify: 'https://tpm2-tools.readthedocs.io/en/latest/man/tpm2_certify.1/',
   acmeProfiles: 'https://www.ietf.org/archive/id/draft-ietf-acme-profiles-02.txt',
   sdJWTVC: 'https://www.ietf.org/archive/id/draft-ietf-oauth-sd-jwt-vc-28.txt',
-  tokenStatusList: 'https://www.ietf.org/archive/id/draft-ietf-oauth-status-list-22.txt',
+  tokenStatusList: 'https://www.rfc-editor.org/rfc/rfc10100.txt',
   digitalCredentialsAPI: 'https://www.w3.org/TR/2026/WD-digital-credentials-20260904/',
   multipazMdoc:
     'https://raw.githubusercontent.com/openwallet-foundation/multipaz/0.100.0/multipaz/src/commonMain/kotlin/org/multipaz/mdoc/util/MdocUtil.kt',
@@ -164,7 +164,7 @@ export const sources = {
     'https://raw.githubusercontent.com/eu-digital-identity-wallet/eudi-doc-architecture-and-reference-framework/v1.4.0/docs/annexes/annex-2/annex-2-high-level-requirements.md',
   appleIdentityServices: 'https://developer.apple.com/documentation/identitydocumentservices.md',
   appleIdentityProvider:
-    'https://developer.apple.com/documentation/identitydocumentservices/implenting-as-an-identity-document-provider.md',
+    'https://developer.apple.com/documentation/identitydocumentservices/implementing-as-an-identity-document-provider.md',
   appleIdentityWeb:
     'https://developer.apple.com/documentation/identitydocumentservices/requesting-a-mobile-document-on-the-web.md',
   appleIdentityEntitlement:
@@ -179,6 +179,12 @@ export const sources = {
     'https://developer.apple.com/documentation/identitydocumentservices/iso18013mobiledocumentrequest/elementinfo.md',
   appleIdentityRequestType:
     'https://developer.apple.com/documentation/identitydocumentservices/identitydocumentwebpresentmentrawrequest/requesttype-swift.enum.md',
+  appleIdentityCredentialEntitlement:
+    'https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.identity-document-services.document-provider.verifiable-credential-types.md',
+  appleIdentityCredentialRegistration:
+    'https://developer.apple.com/documentation/identitydocumentservices/verifiablecredentialregistration.md',
+  appleIdentityOpenID4VPScene:
+    'https://developer.apple.com/documentation/identitydocumentservicesui/openid4vprawrequestscene.md',
   appleDigitalID:
     'https://developer.apple.com/documentation/identitydocumentservices/verifying-a-mobile-document-from-a-passport.md',
   scittMMR01: 'https://www.ietf.org/archive/id/draft-ietf-scitt-receipts-mmr-profile-01.txt',

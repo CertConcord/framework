@@ -15,7 +15,7 @@ The `csc-v2.2.0.0-es256` provider selects [CSC API 2.2.0.0](https://cloudsignatu
 
 The stronger `SCAL = "2"` requirement is a CertConcord selection, not a claim that CSC 2.2 forbids SCAL 1. CSC's SCAL field describes the hash-to-authorization relationship; it is not evidence of full CEN SCAL 2 assurance, trusted display, non-exportability or qualified-signature status. Custody and execution assurance still require the selected [DSCP](../spec/bindings/DSCP-draft-03.md) and [EBP](../spec/bindings/EBP-draft-03.md) evidence.
 
-The adapter accepts only HTTP 200 JSON responses. HTTP 202 authorization handles, asynchronous signing results and missing or expired activation data fail closed. It performs no automatic polling, retry, token refresh or SAD reuse. An interrupted remote operation remains subject to the gateway's unknown-result rules; transport failure is not proof that no signature was created.
+The adapter accepts only HTTP 200 JSON responses. It compares the JSON media type without regard to case and permits media type parameters. HTTP 202 authorization handles, asynchronous signing results and missing or expired activation data fail closed. It performs no automatic polling, retry, token refresh or SAD reuse. An interrupted remote operation remains subject to the gateway's unknown-result rules; transport failure is not proof that no signature was created.
 
 ## Container and intent binding
 

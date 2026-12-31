@@ -136,6 +136,10 @@ assert.deepEqual(
   [],
   'Import a received public key with publicFromDER, publicFromJWK or certificateFromDER',
 );
+for (const { path } of manifest.files)
+  if (path.startsWith('reference/') && path.endsWith('.mjs') &&
+      !path.startsWith('reference/vendor/') && !/[.-]test\.mjs$/.test(path))
+    assert(!/\bvalid(?:From|To)Date\b/.test(read(path)), 'Read certificate validity with parseCertificate or certificateValidity: ' + path);
 const components = json('components.lock.json').components;
 assert.equal(new Set(components.map(c => c.name)).size, components.length);
 for (const component of components) {

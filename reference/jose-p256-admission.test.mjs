@@ -4,13 +4,91 @@ import {
   createHash,
   createPublicKey,
   generateKeyPairSync,
+  sign,
   verify,
   X509Certificate,
 } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { importPublicJWK, joseAlgorithm, signJWS, thumbprint, verifyJWS } from './jose.mjs';
+import { importPublicJWK, joseAlgorithm, signJWS, thumbprint, verifyJWS, verifyJWT } from './jose.mjs';
 import { OpenIDWallet } from './wallet.mjs';
 import { bindClassicalFixture } from './classical-fixtures.mjs';
+
+const headerKey = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }));
+const rawJWS = (headers, payload = Buffer.from('{}'), detached = false) => {
+  const header = Buffer.from(JSON.stringify({ alg: 'ES256', ...headers })).toString('base64url'),
+    encoded = headers.b64 === false ? payload : Buffer.from(payload.toString('base64url')),
+    signature = sign('sha256', Buffer.concat([Buffer.from(header + '.'), encoded]), {
+      key: headerKey.privateKey, dsaEncoding: 'ieee-p1363',
+    });
+  return [header, detached ? '' : encoded.toString(), signature.toString('base64url')].join('.');
+};
+
+test('JWS requires a string protected key ID for signing and verification', () => {
+  assert.equal(verifyJWS(signJWS({}, headerKey.privateKey, { kid: 'key' }),
+    headerKey.publicKey).header.kid, 'key');
+  for (const kid of [9, false, null, ['key']]) {
+    assert.throws(() => signJWS({}, headerKey.privateKey, { kid }), { code: 'JWS_STRUCTURE' });
+    assert.throws(() => verifyJWS(rawJWS({ kid }), headerKey.publicKey), { code: 'JWS_STRUCTURE' });
+  }
+});
+
+test('JWS producer refuses empty, duplicate, absent and registered critical names', () => {
+  const header = { extension: true, crit: ['extension'] };
+  assert.equal(verifyJWS(signJWS({}, headerKey.privateKey, header), headerKey.publicKey,
+    { critical: ['extension'] }).header.extension, true);
+  for (const crit of [[], ['extension', 'extension'], ['missing'], ['alg'], ['epk']])
+    assert.throws(() => signJWS({}, headerKey.privateKey, { ...header, epk: {}, crit }),
+      { code: 'JWS_CRITICAL' });
+  assert.throws(() => signJWS({}, headerKey.privateKey, { ...header, extension: undefined }),
+    { code: 'JWS_CRITICAL' });
+  assert.throws(() => signJWS({}, headerKey.privateKey, { crit: ['b64', 'b64'] },
+    { detached: true, unencoded: true }), { code: 'JWS_CRITICAL' });
+});
+
+test('JWS requires a critical marker even for explicit base64 encoding', () => {
+  const header = { b64: true, crit: ['b64'] };
+  assert.equal(verifyJWS(signJWS({}, headerKey.privateKey, header), headerKey.publicKey).header.b64, true);
+  assert.throws(() => signJWS({}, headerKey.privateKey, { b64: true }), { code: 'JWS_CRITICAL' });
+  assert.throws(() => verifyJWS(rawJWS({ b64: true }), headerKey.publicKey), { code: 'JWS_CRITICAL' });
+});
+
+test('JOSE verifier enforces the application algorithm allow-list', () => {
+  const token = rawJWS({});
+  verifyJWS(token, headerKey.publicKey, { allowedAlgorithms: ['ES256'] });
+  assert.throws(() => verifyJWS(token, headerKey.publicKey, { allowedAlgorithms: ['Ed25519'] }),
+    { code: 'JWS_ALGORITHM' });
+});
+
+for (const [label, header, options, code] of [
+  ['empty crit', { crit: [] }, {}, 'JWS_CRITICAL'],
+  ['duplicate crit', { crit: ['extension', 'extension'], extension: true }, { critical: ['extension'] }, 'JWS_CRITICAL'],
+  ['non-Boolean b64', { b64: 'true', crit: ['b64'] }, {}, 'JWS_B64'],
+  ['unmarked unencoded payload', { b64: false }, { detached: Buffer.from('{}') }, 'JWS_UNENCODED'],
+]) {
+  test('JOSE verifier rejects ' + label, () => {
+    verifyJWS(rawJWS({}), headerKey.publicKey);
+    assert.throws(() => verifyJWS(rawJWS(header, undefined, !!options.detached),
+      headerKey.publicKey, options), { code });
+  });
+}
+
+test('JWT verification refuses an unencoded payload', () => {
+  assert.deepEqual({ ...verifyJWT(rawJWS({}), headerKey.publicKey).claims }, {});
+  assert.throws(() => verifyJWT(rawJWS({ b64: false, crit: ['b64'] }, Buffer.alloc(0), true),
+    headerKey.publicKey), { code: 'JWS_UNENCODED' });
+});
+
+test('JWS signing requires explicit unencoded mode for a b64 critical header', () => {
+  const pair = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime256v1' })),
+    payload = Buffer.from('synthetic.detached.payload');
+  const valid = signJWS(payload, pair.privateKey, {}, { detached: true, unencoded: true });
+  assert.deepEqual(verifyJWS(valid, pair.publicKey, { detached: payload }).payload, payload);
+  assert.throws(() => signJWS(payload, pair.privateKey, { b64: false }), { code: 'JWS_UNENCODED' });
+  assert.throws(() => signJWS(payload, pair.privateKey, { crit: ['b64'] }), { code: 'JWS_CRITICAL' });
+  // The value true is the default encoding, so nothing is wrong with naming it.
+  const named = signJWS(payload, pair.privateKey, { crit: ['b64'], b64: true });
+  assert.deepEqual(verifyJWS(named, pair.publicKey).payload, payload);
+});
 
 const vectors = JSON.parse(
   readFileSync(new URL('./vectors/jose-p256-admission.json', import.meta.url)),
@@ -301,5 +379,41 @@ test('JOSE P-256 wallet still checks the pinned leaf and trust root', async (t) 
     await assert.rejects(subject.discover(), { message: error });
     assert.equal(subject.metadata, undefined);
     assert.equal(subject.issuerPublicKey, undefined);
+  }
+});
+
+test('JWS critical names must survive JSON serialization and be extension names', () => {
+  const valid = { extension: 0, crit: ['extension'] };
+  assert.equal(verifyJWS(signJWS({}, headerKey.privateKey, valid), headerKey.publicKey,
+    { critical: ['extension'] }).header.extension, 0);
+  for (const name of ['alg', 'jku', 'jwk', 'kid', 'x5u', 'x5c', 'x5t', 'x5t#S256', 'typ', 'cty',
+    'epk', 'apu', 'apv', 'iv', 'tag', 'p2s', 'p2c'])
+    assert.throws(() => signJWS({}, headerKey.privateKey, { [name]: 'value', crit: [name] }),
+      { code: 'JWS_CRITICAL' }, name);
+  assert.throws(() => signJWS({}, headerKey.privateKey, { crit: ['crit'] }), { code: 'JWS_CRITICAL' });
+  const own = { ['__proto__']: 0, crit: ['__proto__'] };
+  assert.equal(verifyJWS(signJWS({}, headerKey.privateKey, own), headerKey.publicKey,
+    { critical: ['__proto__'] }).header['__proto__'], 0);
+  assert.throws(() => signJWS({}, headerKey.privateKey, { crit: ['__proto__'] }),
+    { code: 'JWS_CRITICAL' });
+  assert.throws(() => signJWS({}, headerKey.privateKey, { 3: 'value', crit: [3] }),
+    { code: 'JWS_CRITICAL' });
+  for (const extension of [undefined, () => true, Symbol('value')])
+    assert.throws(() => signJWS({}, headerKey.privateKey, { ...valid, extension }),
+      { code: 'JWS_CRITICAL' });
+  assert.throws(() => signJWS({}, headerKey.privateKey, { crit: 'x', x: 0 }),
+    { code: 'JWS_CRITICAL' });
+  assert.throws(() => signJWS({}, headerKey.privateKey, { crit: ['b64'], b64: 0 }),
+    { code: 'JWS_B64' });
+});
+
+test('unencoded JWS retains extension names and inserts b64 at most once', () => {
+  const payload = Buffer.from('synthetic payload');
+  for (const crit of [['extension'], ['extension', 'b64']]) {
+    const token = signJWS(payload, headerKey.privateKey, { crit, extension: 0 },
+      { detached: true, unencoded: true });
+    assert.deepEqual(verifyJWS(token, headerKey.publicKey, {
+      detached: payload, critical: ['extension'],
+    }).header.crit, ['extension', 'b64']);
   }
 });

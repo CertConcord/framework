@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import crypto from 'node:crypto';
+import { syncBuiltinESMExports } from 'node:module';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -310,7 +312,7 @@ test('reservations of an earlier release, and those it deleted, are read correct
     assert.deepEqual(references(), expected);
     // An earlier release writes a reservation without its reference row.
     for (const { id } of f.logJournal.list(RESERVATIONS + ':status'))
-      f.logJournal.delete(RESERVATIONS + ':status', id, 0);
+      f.logJournal.transaction(() => f.logJournal.delete(RESERVATIONS + ':status', id, 0));
     assert.deepEqual(references(), expected);
     const [a, b] = requests;
     f.network.available = true;
@@ -319,7 +321,7 @@ test('reservations of an earlier release, and those it deleted, are read correct
     // It also deletes a reservation and leaves the reference row; that row then holds nothing.
     const held = reference(f, a).idx;
     f.logJournal.put(RESERVATIONS + ':status', JSON.stringify([a.reservationKey, held, uri]), {});
-    f.logJournal.delete(RESERVATIONS, a.reservationKey, 0);
+    f.logJournal.transaction(() => f.logJournal.delete(RESERVATIONS, a.reservationKey, 0));
     assert(!references().includes(held));
     assert.equal(outcome(b), 'ISSUED');
   } finally {
@@ -445,4 +447,60 @@ test('processes that share a SQLite journal open one next list and never share a
     journal.close();
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test('list URI settings are checked before allocating or signing', (t) => {
+  const journal = new Journal(),
+    identity = issuerIdentity(),
+    create = (options) => new StatusList({ journal, ...identity, size: SIZE, ...options }),
+    sign = t.mock.method(crypto, 'sign');
+  syncBuiltinESMExports();
+  t.after(() => {
+    journal.close();
+    sign.mock.restore();
+    syncBuiltinESMExports();
+  });
+  const wrong = '/status/1', first = 'https://[::1]/status#first', second = 'urn:example:second';
+  assert.throws(() => create({ uri: wrong }), { code: 'STATUS_LIST_URI', message: /statusURI/ });
+  assert.throws(() => new CredentialIssuer({
+    issuer: ISSUER, journal, ...identity, clients: new Map(), statusURIFor: () => wrong,
+  }), { code: 'STATUS_LIST_URI', message: /statusURIFor\(1\)/ });
+  assert.equal(journal.get('status-list', wrong), undefined);
+  const list = create({ uri: first, uriFor: () => 'https://example.test/%Q' });
+  assert.equal(list.allocate().status_list.uri, first);
+  fillList(journal, first, { size: SIZE });
+  assert.throws(() => list.allocate(), { code: 'STATUS_LIST_URI', message: /statusURIFor\(2\)/ });
+  assert.equal(journal.get('status-list-rotation', first), undefined);
+  assert.throws(() => list.sign(wrong, Buffer.alloc(SIZE)), { code: 'STATUS_LIST_URI' });
+  assert.equal(sign.mock.callCount(), 0);
+  assert.equal(create({ uri: first, uriFor: () => second }).allocate().status_list.uri, second);
+});
+
+test('a legacy relative list is published but receives no fresh or reserved index', (t) => {
+  const journal = new Journal(),
+    { privateKey, publicKey, certificate } = issuerIdentity(),
+    uri = '/retained-list';
+  t.after(() => journal.close());
+  journal.put('status-list', uri, { bytes: Buffer.alloc(SIZE), used: [1] });
+  const list = new StatusList({ journal, uri, privateKey, certificate, size: SIZE });
+  list.revoke(1);
+  const token = list.published().token;
+  assert.equal(verifyStatusList(token, { publicKey, uri, index: 1 }).status, 'REVOKED');
+  const before = journal.get('status-list', uri);
+  for (const attempt of [() => list.allocate(), () => list.allocate({ reserved: { uri, idx: 0 } })]) {
+    assert.throws(attempt, { code: 'STATUS_LIST_URI' });
+    assert.deepEqual(journal.get('status-list', uri), before);
+    assert.equal(list.published().token, token);
+  }
+  // An issuer that starts again with this list still publishes it.
+  const issuer = new CredentialIssuer({
+    issuer: ISSUER, journal, privateKey, certificate, clients: new Map(), statusURIFor: () => uri,
+  });
+  assert.equal(verifyStatusList(issuer.status.published().token, { publicKey, uri, index: 1 }).status, 'REVOKED');
+  // Once it is full, the next list follows it.
+  fillList(journal, uri, { size: SIZE });
+  const next = 'urn:example:next';
+  assert.throws(() => list.allocate(), { code: 'STATUS_LIST_FULL' });
+  list.uriFor = () => next;
+  assert.equal(list.allocate().status_list.uri, next);
 });

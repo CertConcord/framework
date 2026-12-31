@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import * as c from './core.mjs';
 import { algID, parseCertificate } from './pki.mjs';
 import { issueOCSP, ocspRequest, verifyCRL, verifyOCSP } from './revocation.mjs';
+import { uncheckedOCSPResponse } from './unchecked-ocsp-fixtures.mjs';
 import { validateCAdESMaterial } from './cades-validation.mjs';
 import { epoch, fixture, opensslAvailable } from './cades-fixtures.mjs';
 
@@ -86,24 +87,26 @@ function response([type, identifier], status) {
   const { publicKey, privateKey } = generateKeyPairSync(type),
     issuer = c.seq(),
     request = ocspRequest({ issuer, issuerPublicKey: publicKey, serial: 7n });
-  const raw = issueOCSP(request.raw, {
-    issuer,
-    issuerPublicKey: publicKey,
-    // A placeholder signature, replaced below by one under the key of the issuer.
-    privateKey: generateKeyPairSync('ml-dsa-87').privateKey,
-    records: new Map([['7', { status, revokedAt: epoch - 10 }]]),
-    thisUpdate: epoch,
-  });
-  const basic = c.parseDER(c.parseDER(raw).children[1].children[0].children[1].value),
-    tbs = basic.children[0].raw;
-  const signed = c.seq(tbs, algID(identifier), c.bit(sign(null, tbs, privateKey)));
-  return {
-    raw: c.seq(
-      c.der(10, Buffer.from([0])),
-      c.der(0xa0, c.seq(c.oid('1.3.6.1.5.5.7.48.1.1'), c.octet(signed))),
-    ),
-    options: { request: request.raw, issuerPublicKey: publicKey, at: epoch + 1 },
-  };
+  const options = { request: request.raw, issuerPublicKey: publicKey, at: epoch + 1 },
+    record = { status, revokedAt: epoch - 10 };
+  const raw =
+    type === ML_DSA_87[0]
+      ? issueOCSP(request.raw, {
+          issuer,
+          issuerPublicKey: publicKey,
+          privateKey,
+          records: new Map([['7', record]]),
+          thisUpdate: epoch,
+          clock: { read: () => ({ genTime: epoch }) },
+        })
+      : uncheckedOCSPResponse(request.raw, {
+          issuerPublicKey: publicKey,
+          algorithm: algID(identifier),
+          signResponse: (tbs) => sign(null, tbs, privateKey),
+          record,
+          thisUpdate: epoch,
+        });
+  return { raw, options };
 }
 for (const status of ['GOOD', 'REVOKED'])
   test('an SLH-DSA OCSP response with ' + status + ' decides no status', () => {

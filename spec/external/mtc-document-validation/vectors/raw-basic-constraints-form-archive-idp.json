@@ -115,10 +115,8 @@
    "crls": [
     "crl-00-after"
    ],
-   "note": "onlyContainsUserCerts written FALSE; the revocation listed after the stamp counts",
-   "expected": {
-    "sameAs": "ai-noidp-listed-after"
-   }
+   "note": "onlyContainsUserCerts written FALSE; the revocation listed after the stamp does not refuse it, so the CRL cannot be assessed",
+   "expected": "UNREAD_RECORD DER_MALFORMED"
   },
   {
    "id": "ai-00-unlisted-plus-right",

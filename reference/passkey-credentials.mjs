@@ -1,6 +1,9 @@
+import { validCredentialAlgorithms } from './webauthn-registration.mjs';
 import { requireOperationAuthorities, requireOperationControlPins } from './control-authority.mjs';
 import { requireAuthority } from './authority-history.mjs';
 import {
+  ProtocolError,
+  afterFailure,
   D,
   H,
   fields,
@@ -32,7 +35,7 @@ import {
   storeParentCounter,
 } from './raw-signing.mjs';
 import { deriveARKG, ARKG_OPERATION } from './arkg.mjs';
-import { issueCRL } from './revocation.mjs';
+import { isCRLReason, issueCRL } from './revocation.mjs';
 import {
   activationClassicalSignatures,
   carryActivationSignatures,
@@ -59,6 +62,15 @@ const savedParent = (r) => ({
   ...(r.aaguid ? { aaguid: r.aaguid } : {}),
 });
 const restoredParent = (r) => ({ ...r, publicKey: publicFromDER(r.publicKeyDER) });
+// The proof of a response to a dispatched request under the keys of its binding.
+const dispatchedProof = (dispatch, binding, response) =>
+  verifyRawSigningAssertion(response, restoredParent(dispatch.registration), {
+    challenge: dispatch.request.challenge,
+    version: binding.version,
+    algorithm: binding.algorithm,
+    publicKey: publicFromDER(binding.documentSPKI),
+    tbs: dispatch.tbs,
+  });
 const idText = (id) => (typeof id === 'string' ? id : b64u(id));
 const possessionContext = (context, generation, csrInfo, publicKey, additionalArgs) => ({
   schemaVersion: 1,
@@ -116,6 +128,7 @@ export class PasskeySigningRegistry {
     identityEvidenceHash,
     version = 'previewSign5-2026-09-09',
     algorithms = [-9],
+    pubKeyCredParams,
   }) {
     rawExtension(version);
     requireThat(
@@ -129,7 +142,8 @@ export class PasskeySigningRegistry {
         algorithms.length > 0 &&
         algorithms.length <= 3 &&
         new Set(algorithms).size === algorithms.length &&
-        algorithms.every((a) => [-9, -300, ARKG_OPERATION].includes(a)),
+        algorithms.every((a) => [-9, -300, ARKG_OPERATION].includes(a)) &&
+        validCredentialAlgorithms(pubKeyCredParams),
       'PASSKEY_ENROLLMENT_FIELDS',
     );
     requireThat(parseDER(subject).tag === 48, 'PASSKEY_SUBJECT');
@@ -146,6 +160,7 @@ export class PasskeySigningRegistry {
       origin: this.origin,
       version,
       algorithms,
+      ...(pubKeyCredParams === undefined ? {} : { pubKeyCredParams: [...pubKeyCredParams] }),
       issuedAt: now(),
       expiresAt: now() + 120,
     };
@@ -166,6 +181,7 @@ export class PasskeySigningRegistry {
         rpID: this.rpID,
         version: context.version,
         algorithms: context.algorithms,
+        pubKeyCredParams: context.pubKeyCredParams,
         attestationPolicy: this.attestationPolicy,
       },
       hold,
@@ -742,36 +758,10 @@ export class PasskeySigningService {
     }
     const dispatch = this.journal.get('passkey-dispatch', id)?.value;
     requireThat(dispatch, 'PASSKEY_DISPATCH_REQUIRED');
-    // A governed abandonment is terminal: a late response cannot complete the operation.
-    // Its first observation is kept as evidence (original bytes and observation time);
-    // it is not a receipt.
-    const resolution = this.journal.get('passkey-resolution', id);
-    if (resolution) {
-      const response = dcbor({ assertion, signature });
-      if (response.length <= 262144)
-        this.journal.transaction(() => {
-          if (!this.journal.get('passkey-late-response', id))
-            this.journal.put('passkey-late-response', id, {
-              response,
-              observedAt: now(),
-              resolution: resolution.value.outcome,
-            });
-        });
-      requireThat(false, 'PASSKEY_OPERATION_RESOLVED');
-    }
+    this.#refuseLate(id, dispatch, { assertion, signature });
     try {
       const { r, p, activationHash } = await this.check(dispatch);
-      const proof = verifyRawSigningAssertion(
-        { assertion, signature },
-        restoredParent(dispatch.registration),
-        {
-          challenge: dispatch.request.challenge,
-          version: r.binding.version,
-          algorithm: r.binding.algorithm,
-          publicKey: publicFromDER(r.binding.documentSPKI),
-          tbs: dispatch.tbs,
-        },
-      );
+      const proof = dispatchedProof(dispatch, r.binding, { assertion, signature });
       return this.journal.transaction(() => {
         const again = this.journal.get('passkey-result', id);
         if (again) {
@@ -819,9 +809,49 @@ export class PasskeySigningService {
         return result;
       });
     } catch (e) {
-      this.journal.uncertain(id);
-      throw e;
+      let reported = afterFailure(e, () => this.journal.uncertain(id));
+      // The operation can have been resolved since the first look.
+      try {
+        this.#refuseLate(id, dispatch, { assertion, signature });
+      } catch (late) {
+        if (late?.code === 'PASSKEY_OPERATION_RESOLVED') reported = late;
+      }
+      throw reported;
     }
+  }
+  // A governed abandonment is terminal: a response that arrives later cannot complete the operation.
+  // The first valid one is kept as evidence (original bytes and observation time); it is not a receipt.
+  #refuseLate(id, dispatch, response) {
+    const resolution = this.journal.get('passkey-resolution', id);
+    if (!resolution) return;
+    const bytes = dcbor(response);
+    if (bytes.length <= 262144)
+      this.journal.transaction(() => {
+        const old = this.journal.get('passkey-late-response', id);
+        if (old?.value.verified) return;
+        const enrollment = this.journal.get('passkey-enrollment', b64u(dispatch.bindingID));
+        // An earlier version stored responses unchecked, also one that is over the limits of CBOR.
+        const valid = (encoded) => {
+          try {
+            dispatchedProof(dispatch, enrollment.value.binding, decodeCBOR(encoded));
+            return true;
+          } catch {
+            return false;
+          }
+        };
+        if (!valid(bytes)) return;
+        const kept =
+          old && valid(old.value.response)
+            ? old.value
+            : { response: bytes, observedAt: now(), resolution: resolution.value.outcome };
+        this.journal.put(
+          'passkey-late-response',
+          id,
+          { ...kept, verified: true },
+          old?.revision ?? -1,
+        );
+      });
+    throw new ProtocolError('PASSKEY_OPERATION_RESOLVED');
   }
   /**
    * PSCP section 10 reconciliation: the registration authority that admitted the binding
@@ -871,9 +901,11 @@ export class PasskeySigningService {
       return value;
     });
   }
-  // Evidence of a response observed after a governed resolution; never a receipt.
+  // Evidence of a response observed after a governed resolution; never a receipt. `verified` is false
+  // for a record from before responses were checked.
   lateResponse(operationID) {
-    return this.journal.get('passkey-late-response', idText(operationID))?.value ?? null;
+    const kept = this.journal.get('passkey-late-response', idText(operationID))?.value;
+    return kept ? { ...kept, verified: kept.verified === true } : null;
   }
   getOperationResult(operationID) {
     const result = this.journal.result(idText(operationID)),
@@ -1070,6 +1102,7 @@ export function publishPasskeyCRL({
   registry,
   issuer,
   privateKey,
+  authorityKeyIdentifier,
   existingEntries,
   nextUpdate = now() + 300,
 }) {
@@ -1082,11 +1115,14 @@ export function publishPasskeyCRL({
     const merge = (entry) => {
       const serial = String(entry.serial),
         old = inventory.get(serial);
-      inventory.set(serial, {
+      requireThat(isCRLReason(entry.reason), 'CRL_ENTRY');
+      const merged = {
         ...old,
         ...entry,
         serial,
-        reason: old && old.reason !== 6 ? old.reason : entry.reason,
+        // A hold gives way to any later entry, and a missing reason to one that is no hold.
+        reason: !old || old.reason === 6 || (old.reason === undefined && entry.reason !== 6)
+          ? entry.reason : old.reason,
         revokedAt: old ? Math.min(old.revokedAt, entry.revokedAt) : entry.revokedAt,
         ...(old?.invalidityDate !== undefined || entry.invalidityDate !== undefined
           ? {
@@ -1096,7 +1132,9 @@ export function publishPasskeyCRL({
               ),
             }
           : {}),
-      });
+      };
+      if (merged.reason === undefined) delete merged.reason;
+      inventory.set(serial, merged);
     };
     for (const entry of [...(previous?.value.entries ?? []), ...existingEntries]) merge(entry);
     for (const row of journal.list('passkey-enrollment')) {
@@ -1121,7 +1159,7 @@ export function publishPasskeyCRL({
     }
     const entries = [...inventory.values()];
     const number = (previous?.value.number ?? 0) + 1;
-    const crl = issueCRL({ issuer, privateKey, number, entries, nextUpdate });
+    const crl = issueCRL({ issuer, privateKey, authorityKeyIdentifier, number, entries, nextUpdate });
     journal.put('passkey-crl', id, { number, crl, entries }, previous?.revision ?? -1);
     return crl;
   });

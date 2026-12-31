@@ -136,6 +136,7 @@ test('the times of an OCSP response', () => {
       privateKey: key.privateKey,
       records: new Map([['7', { status: 'REVOKED', revokedAt: at - 50, reason: 1 }]]),
       thisUpdate: at,
+      clock: { read: () => ({ genTime: at }) },
       nextUpdate: at + 100,
     }),
     outer = c.parseDER(raw).children,
@@ -183,7 +184,7 @@ test('the message time of a CMP message', () => {
       privateKey: pair.privateKey,
       transactionID,
       bodyTag: 19,
-      body: c.seq(),
+      body: c.der(5, Buffer.alloc(0)),
       messageTime: at,
     }),
     [header, body] = c.parseDER(raw).children,
@@ -269,4 +270,206 @@ test('the signing time of a CAdES signature and the CRLs of CAdES and PAdES', se
       if (!inner) seen.add(contained(changed));
     }
   assert.deepEqual([...seen], [CODE]);
+});
+
+test('CMP validates the selected body wrapper types', () => {
+  const sender = p.name('Sender'),
+    recipient = p.name('Recipient'),
+    pair = c.generate('ml-dsa-65'),
+    read = (bodyTag, body) =>
+      verifyCMP(
+        protectCMP({
+          sender,
+          recipient,
+          privateKey: pair.privateKey,
+          transactionID: Buffer.alloc(32, 1),
+          bodyTag,
+          body,
+          messageTime: at,
+        }),
+        { sender, recipient, publicKey: pair.publicKey, at },
+      );
+  for (const tag of [3, 4, 24]) {
+    assert.equal(read(tag, c.seq()).body.tag, 48);
+    assert.throws(() => read(tag, c.octet(Buffer.alloc(0))), { code: 'CMP_BODY' });
+  }
+  assert.equal(read(19, c.der(5, Buffer.alloc(0))).body.tag, 5);
+  assert.throws(() => read(19, c.der(5, Buffer.alloc(1))), { code: 'CMP_BODY' });
+  assert.throws(() => read(19, c.seq()), { code: 'CMP_BODY' });
+  assert.equal(read(20, c.octet(Buffer.alloc(0))).body.tag, 4);
+});
+
+test('CMP gives a context error for a header without a recipient', () => {
+  const sender = p.name('Sender'),
+    recipient = p.name('Recipient'),
+    pair = c.generate('ml-dsa-65'),
+    raw = protectCMP({
+      sender,
+      recipient,
+      privateKey: pair.privateKey,
+      transactionID: Buffer.alloc(32, 1),
+      bodyTag: 19,
+      body: c.der(5, Buffer.alloc(0)),
+      messageTime: at,
+    }),
+    [header, body] = c.parseDER(raw).children,
+    changed = c.seq(...header.children.slice(0, 2).map((field) => field.raw)),
+    read = (bytes) => verifyCMP(bytes, { sender, recipient, publicKey: pair.publicKey, at });
+  assert.equal(read(raw).bodyTag, 19);
+  assert.throws(
+    () =>
+      read(
+        c.seq(
+          changed,
+          body.raw,
+          c.der(0xa0, c.bit(c.sign(c.seq(changed, body.raw), pair.privateKey))),
+        ),
+      ),
+    { code: 'CMP_ADDRESS_OR_VERSION' },
+  );
+  const addressed = c.seq(...header.children.slice(0, 3).map((field) => field.raw));
+  assert.throws(
+    () =>
+      read(
+        c.seq(
+          addressed,
+          body.raw,
+          c.der(0xa0, c.bit(c.sign(c.seq(addressed, body.raw), pair.privateKey))),
+        ),
+      ),
+    { code: 'CMP_PROTECTION_ALGORITHM' },
+  );
+});
+
+test('CMP checks the UTF-8 bytes of the signed certificate profile', () => {
+  const sender = p.name('Sender'),
+    recipient = p.name('Recipient'),
+    pair = c.generate('ml-dsa-65');
+  const raw = protectCMP({
+    sender,
+    recipient,
+    privateKey: pair.privateKey,
+    bodyTag: 19,
+    body: c.der(5, Buffer.alloc(0)),
+    messageTime: at,
+    profile: 'x',
+  });
+  const [header, body] = c.parseDER(raw).children;
+  const info = header.children.at(-1).children[0].children[0];
+  const changed = c.seq(
+    ...header.children.slice(0, -1).map((field) => field.raw),
+    c.der(0xa8, c.seq(c.seq(info.children[0].raw, c.seq(c.der(12, Buffer.from([0xff])))))),
+  );
+  const check = (message) =>
+    verifyCMP(message, { sender, recipient, publicKey: pair.publicKey, at });
+  assert.equal(check(raw).profile, 'x');
+  assert.throws(
+    () =>
+      check(
+        c.seq(
+          changed,
+          body.raw,
+          c.der(0xa0, c.bit(c.sign(c.seq(changed, body.raw), pair.privateKey))),
+        ),
+      ),
+    { code: 'CMP_PROFILE' },
+  );
+});
+
+test('a certificate time node cannot mask the high bit of a digit', () => {
+  const node = c.parseDER(p.generalizedTime(at));
+  assert.equal(p.parseCertificateTime(node), at);
+  const value = Buffer.from(node.value);
+  value[0] |= 0x80;
+  assert.throws(() => p.parseCertificateTime({ ...node, value }), { code: 'CERTIFICATE_TIME' });
+});
+
+test('certificate names require primitive attribute strings', () => {
+  const pair = c.generate('ml-dsa-65'),
+    plain = p.name('Primitive');
+  const cert = p.issueCertificate(
+    {
+      publicKey: pair.publicKey,
+      subject: plain,
+      issuer: plain,
+      serial: 1,
+      ca: true,
+    },
+    pair.privateKey,
+  );
+  const [tbs, algorithm] = c.parseDER(cert).children;
+  const name = (id, constructed) =>
+    c.seq(
+      c.set(
+        c.seq(
+          c.oid(id),
+          constructed ? c.der(0x2c, c.der(12, Buffer.from('x'))) : c.der(12, Buffer.from('x')),
+        ),
+      ),
+    );
+  const reasons = [];
+  for (const [index, id] of [
+    [3, '2.5.4.3'],
+    [5, '2.5.4.10'],
+    [5, '2.5.4.3'],
+  ]) {
+    const certificate = (constructed) => {
+      const fields = tbs.children.map(({ raw }) => raw);
+      fields[index] = name(id, constructed);
+      const body = c.seq(...fields);
+      return c.seq(body, algorithm.raw, c.bit(c.sign(body, pair.privateKey)));
+    };
+    assert.equal(p.parseCertificate(certificate(false)).serial, 1n);
+    reasons.push(outcome(() => p.parseCertificate(certificate(true))));
+  }
+  assert.deepEqual(reasons, [
+    'INVALID/CERTIFICATE_NAME_STRING',
+    'INVALID/CERTIFICATE_NAME_STRING',
+    'INVALID/CERTIFICATE_COMMON_NAME_TYPE',
+  ]);
+});
+
+test('CMP gives its own reason for a header or general information in another form', () => {
+  const sender = p.name('Sender'),
+    recipient = p.name('Recipient'),
+    pair = c.generate('ml-dsa-65'),
+    [header, body] = c.parseDER(
+      protectCMP({
+        sender,
+        recipient,
+        privateKey: pair.privateKey,
+        transactionID: Buffer.alloc(32, 1),
+        bodyTag: 19,
+        body: c.der(5, Buffer.alloc(0)),
+        messageTime: at,
+        profile: 'example',
+      }),
+    ).children,
+    read = (changed) =>
+      verifyCMP(
+        c.seq(
+          changed,
+          body.raw,
+          c.der(0xa0, c.bit(c.sign(c.seq(changed, body.raw), pair.privateKey))),
+        ),
+        { sender, recipient, publicKey: pair.publicKey, at },
+      ),
+    fields = header.children.map((field) => field.raw),
+    information = (value) => read(c.seq(...fields.slice(0, -1), c.der(0xa8, value))),
+    [type, names] = header.children.at(-1).children[0].children[0].children.map((node) => node.raw);
+  assert.equal(header.children.at(-1).tag, 0xa8);
+  assert.equal(read(header.raw).profile, 'example');
+  assert.equal(information(c.seq(c.seq(type, names))).profile, 'example');
+  assert.throws(() => read(c.integer(1)), { code: 'CMP_MESSAGE' });
+  for (const value of [
+    c.integer(1),
+    c.seq(),
+    c.seq(c.integer(1)),
+    c.seq(c.seq()),
+    c.seq(c.seq(type)),
+    c.seq(c.seq(c.integer(1), names)),
+    c.seq(...Array(2).fill(c.seq(type, names))),
+  ])
+    assert.throws(() => information(value), { code: 'CMP_GENERAL_INFO' }, value.toString('hex'));
+  assert.throws(() => information(c.seq(c.seq(type, c.integer(1)))), { code: 'CMP_PROFILE' });
 });

@@ -89,6 +89,22 @@ test('retained history denies the reserved role while preserving coverage and in
   assert.equal(f.resolver([revoked])(reserved).reason, 'AUTHORITY_REVOKED');
 });
 
+test('retained history keeps the reason of a revocation', (t) => {
+  const f = fixture(t),
+    history = (reason) => [f.snapshot({ records: [{ ...f.record, status: { ...f.record.status,
+      status: 'REVOKED', effectiveTime: f.start + 15, reason } }] })],
+    admit = (entry) => authenticateRetainedAuthorityEntry({
+      ...f.configuration, entry, knowledgeTime: f.start + 20, strictRecords: true }),
+    known = history('superseded'), unknown = history('certificateHold');
+  assert.equal(admit(known[0]).serial, 0);
+  assert.throws(() => admit(unknown[0]), { code: 'HISTORY_STATUS_BINDING' });
+  const ask = (entries, stateTime) => f.resolver(entries)({ ...f.query, stateTime }).reason;
+  assert.equal(ask(known, f.start + 14), 'AUTHORITY_ADMITTED');
+  assert.equal(ask(known, f.start + 15), 'AUTHORITY_REVOKED');
+  assert.equal(ask(unknown, f.start + 14), 'AUTHORITY_STATUS_SCHEMA');
+  assert.equal(ask(unknown, f.start + 15), 'AUTHORITY_REVOKED');
+});
+
 test('retained history ignores a record with an RSA key that cannot be used', (t) => {
   const f = fixture(t),
     exported = c.spki(generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey),
@@ -428,7 +444,8 @@ test('retained RTM and RFC3161 evidence support offline role history and late co
   assert.equal(f.resolver([first, later, erased])({ ...f.query, knowledgeTime: f.start + 160 }).reason, 'AUTHORITY_REVOKED');
 });
 
-test('lost renewal responses reconcile the exact retained timestamp without another TSA execution', async (t) => {
+for (const recordable of [true, false])
+test(`lost renewal responses reconcile the exact retained timestamp without another TSA execution${recordable ? '' : ', also when the loss is not recorded'}`, async (t) => {
   const f = fixture(t), directory = mkdtempSync(join(tmpdir(), 'certconcord-renewal-')), path = join(directory, 'journal.sqlite');
   let journal = new Journal(path), calls = 0, retainedToken;
   const dataHash = c.sha512(Buffer.from('retained operation'));
@@ -445,7 +462,11 @@ test('lost renewal responses reconcile the exact retained timestamp without anot
   try {
     let coordinator = create();
     coordinator.clock = () => f.start;
+    // The first failure is reported also when the journal cannot record it.
+    let recorded = 0;
+    if (!recordable) journal.uncertain = () => { recorded++; throw Error('journal unavailable'); };
     await assert.rejects(coordinator.renew(request), /response lost/);
+    assert.equal(recorded, recordable ? 0 : 1);
     assert.equal(calls, 1);
     journal.close(); journal = new Journal(path);
     coordinator = create();
@@ -560,6 +581,18 @@ test('a TSA that is no longer appointed later is not a revoked one', (t) => {
   for (const change of [{}, { roles: ['PERMIT_AUTHORITY'] }, { validFrom: f.start + 170 }])
     assert.deepEqual(ask([{ ...tsa, ...change, status: revoked }]),
       ['AUTHORITY_REVOKED', 'INDETERMINATE/TSA_REVOKED_NO_POE']);
+  // With a reason that says nothing about the key, earlier tokens are not in doubt.
+  for (const [changes, expected] of [
+    [{ reason: 'unspecified' }, proven], [{ reason: 'affiliationChanged' }, proven],
+    [{ reason: 'superseded' }, proven], [{ reason: 'cessationOfOperation' }, proven],
+    [{ reason: 'keyCompromise' }, 'INDETERMINATE/TSA_REVOKED_NO_POE'],
+    [{ reason: 'superseded', compromiseStart: f.start + 140 }, 'INDETERMINATE/TSA_REVOKED_NO_POE'],
+  ]) assert.deepEqual(ask([{ ...tsa, status: { ...revoked, ...changes } }]), ['AUTHORITY_REVOKED', expected]);
+  // Another reason that becomes known later counts, although it has a later time.
+  for (const [effectiveTime, expected] of [[at, 'INDETERMINATE/TSA_REVOKED_NO_POE'], [at + 1, proven]])
+    assert.deepEqual(ask([{ ...tsa, status: { ...revoked, reason: 'superseded' } }],
+      [{ ...tsa, status: { ...revoked, publishedAt: f.start + 180, effectiveTime, reason: 'keyCompromise' } }]),
+    ['AUTHORITY_REVOKED', expected]);
   // One that was never appointed stays unknown.
   const never = f.resolver([f.snapshot({ records: [{ ...someone,
     status: { ...someone.status, publishedAt: f.start, nextUpdate: f.start + 200 } }] })]);
@@ -1427,4 +1460,36 @@ test('retained history evaluates the latest status and uses the earliest inciden
   assert.deepEqual(outcome([n0, n1], { ...query, knowledgeTime: start + 60 }), ['VALID', 'AUTHORITY_ADMITTED']);
   assert.deepEqual(outcome([n0, n1], { ...query, stateTime: start + 500, knowledgeTime: start + 500 })[1],
     'AUTHORITY_REVOKED');
+});
+
+test('retained key probes keep the earliest compromise independently of retirement', (t) => {
+  const f = fixture(t), { start } = f,
+    roles = ['TIMESTAMP_AUTHORITY'],
+    entry = (previous, when, statement) => f.snapshot({
+      previous, published: start + when, records: [{ ...f.record, roles, status: {
+        ...f.record.status, publishedAt: start + when, nextUpdate: start + when + 200, ...statement,
+      } }],
+    }),
+    first = entry(undefined, 0, {}),
+    revoked = (reason, effectiveTime, compromiseStart) => ({
+      status: 'REVOKED', reason, effectiveTime: start + effectiveTime,
+      ...(compromiseStart === undefined ? {} : { compromiseStart: start + compromiseStart }),
+    }),
+    run = (earlier, later, stateTime) => {
+      const second = entry(first, 10, earlier),
+        third = entry(second, 20, later),
+        fourth = entry(third, 30, {}),
+        query = existenceProbe({ ...f.query, role: roles[0], knowledgeTime: start + 90 },
+          start + stateTime);
+      return f.resolver([first, second, third, fourth])(query).reason;
+    };
+  for (const [earlier, later, stateTime] of [
+    [revoked('superseded', 10), revoked('keyCompromise', 40), 40],
+    [revoked('keyCompromise', 50), revoked('keyCompromise', 40), 40],
+    [revoked('keyCompromise', 50, 40), revoked('keyCompromise', 45), 40],
+    [revoked('keyCompromise', 40), revoked('keyCompromise', 50), 40],
+  ]) {
+    assert.equal(run(earlier, later, stateTime - 1), 'AUTHORITY_ADMITTED');
+    assert.equal(run(earlier, later, stateTime), 'AUTHORITY_REVOKED');
+  }
 });

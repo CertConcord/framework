@@ -9,6 +9,8 @@ import { EpochTransition, wrapperHeader, wrapRoot } from '../protection.mjs';
 import { CapabilityRegistry } from '../lifecycle.mjs';
 import { exampleAuthorityResolver } from '../example-authorities.mjs';
 import pg from 'pg';
+import { checkJournalWrites } from '../journal-write-cases.mjs';
+import { checkMirrorReadFailures, checkStatementFailures } from '../journal-failure-cases.mjs';
 import { PostgresJournal } from './postgres.mjs';
 import { IndexedMerkleLog, migrateArrayLog, requireLogMigration } from './merkle.mjs';
 import { mtcLogRotationFixture } from '../mtc-log-rotation-fixtures.mjs';
@@ -21,7 +23,7 @@ import * as p from '../pki.mjs';
 import * as jose from '../jose.mjs';
 import { CredentialIssuer, CONFIG_ID } from '../openid.mjs';
 import { fillList, personalMdocFixture } from '../status-list-fixtures.mjs';
-import { witnessRace } from '../witness-race-fixtures.mjs';
+import { mirrorRace, witnessRace } from '../witness-race-fixtures.mjs';
 
 // The dedicated CI job must provide a reachable PostgreSQL database; no skip or emulation path.
 assert(process.env.CERTCONCORD_PG_HOST, 'CERTCONCORD_PG_HOST is required');
@@ -117,6 +119,16 @@ test('PostgreSQL witness signs one of two competing checkpoints and answers 409 
     journal.close();
   }
 });
+for (const sizes of [[2, 2], [2, 3]])
+  test('PostgreSQL mirror processes upload targets ' + sizes.join(' and '), async () => {
+    const database = { ...config, tenant: 'test-' + randomUUID() },
+      journal = new PostgresJournal(database);
+    try {
+      await mirrorRace(journal, (mode, argument) => child(mode, argument, database), sizes);
+    } finally {
+      journal.close();
+    }
+  });
 test('PostgreSQL keeps a migrated log behind a rolled-back source row until migrated again', () => {
   const j = new PostgresJournal({ ...config, tenant: tenant + ':migration' }),
     entry = Buffer.from('00000000', 'hex'),
@@ -585,14 +597,67 @@ test('PostgreSQL rolls back an epoch watermark with its commit and keeps revoked
     reopened.close();
   }
 });
+test('PostgreSQL stores nothing that it cannot read back', () => {
+  const j = new PostgresJournal({ ...config, tenant: tenant + ':limits' }),
+    limit = 16 * 1024 * 1024;
+  try {
+    j.put('limits', 'items', Array(99999).fill(0));
+    assert.throws(() => j.put('limits', 'items', Array(100000).fill(0), 0), { code: 'STATE_LIMIT' });
+    assert.throws(() => j.put('limits', 'bytes', Buffer.alloc(limit - 4)), { code: 'STATE_LIMIT' });
+    assert.equal(j.get('limits', 'items').revision, 0);
+    assert.equal(j.get('limits', 'bytes'), undefined);
+    for (const write of ['complete', 'reconcile']) {
+      j.reserve(write, Buffer.alloc(64));
+      assert.throws(() => j[write](write, Buffer.alloc(limit + 1)), { code: 'STATE_LIMIT' });
+      assert.equal(j.result(write).status, 'UNKNOWN_EXECUTION');
+      j[write](write, Buffer.from('result'));
+      assert.equal(j.result(write).status, 'COMPLETED');
+    }
+  } finally {
+    j.close();
+  }
+});
+
+test('PostgreSQL: no method writes for a transaction function that was refused', async () => {
+  const names = await checkJournalWrites(
+    (name) => new PostgresJournal({ ...config, tenant: `${tenant}:write-${name}` }),
+  );
+  const reads = ['constructor', 'close', 'get', 'list', 'result', 'rpc'];
+  assert.deepEqual(
+    Object.getOwnPropertyNames(PostgresJournal.prototype)
+      .filter((name) => !reads.includes(name))
+      .sort(),
+    names.sort(),
+  );
+});
+
+test('PostgreSQL transactions refuse asynchronous work and keep nothing of it', async () => {
+  const j = new PostgresJournal({ ...config, tenant: tenant + ':async' }),
+    refused = { code: 'ASYNC_SQL_TRANSACTION' };
+  let late;
+  try {
+    assert.throws(() => j.transaction(async () => j.put('async', 'first', 1)), refused);
+    const later = async () => { j.put('async', 'first', 1); await null; j.put('async', 'second', 2); };
+    assert.throws(() => j.transaction(() => (late = later())), refused);
+    await assert.rejects(late, refused);
+    assert.deepEqual(j.list('async'), []);
+    j.put('async', 'first', 1);
+    assert.equal(j.get('async', 'first').value, 1);
+  } finally {
+    j.close();
+  }
+});
+
 test('PostgreSQL retention deletes by revision and purges only expired nonces', () => {
   const j = new PostgresJournal({ ...config, tenant: tenant + ':retention' });
   try {
     j.put('retention', 'row', { n: 1 });
-    assert.throws(() => j.delete('retention', 'row', 1), /CAS_CONFLICT/);
-    j.delete('retention', 'row', 0);
+    const remove = (revision) => j.transaction(() => j.delete('retention', 'row', revision));
+    assert.throws(() => remove(1), /CAS_CONFLICT/);
+    assert.throws(() => j.delete('retention', 'row', 0), /TRANSACTION_REQUIRED/);
+    remove(0);
     assert.equal(j.get('retention', 'row'), undefined);
-    assert.throws(() => j.delete('retention', 'row', 0), /CAS_CONFLICT/);
+    assert.throws(() => remove(0), /CAS_CONFLICT/);
     const at = c.now(),
       live = j.issueNonce('retention', 120),
       expired = j.issueNonce('retention', 120),
@@ -606,6 +671,9 @@ test('PostgreSQL retention deletes by revision and purges only expired nonces', 
     j.consumeNonce('retention', live, at + 119);
     assert.equal(j.purgeNonces(expires + 1), 2);
     assert.throws(() => j.consumeNonce('retention', expired, at), /NONCE_EXPIRED_OR_REPLAY/);
+    for (let i = 0; i < 3; i++) j.issueNonce('retention', -1);
+    assert.equal(j.purgeNonces(c.now(), 2), 2);
+    assert.equal(j.purgeNonces(c.now()), 1);
   } finally {
     j.close();
   }
@@ -717,5 +785,57 @@ test('PostgreSQL deferred row keeps holder keys and a refused delivery leaves it
   } finally {
     reader.close();
     journal.close();
+  }
+});
+
+test('PostgreSQL: a transaction in which a statement failed is not stored', (t) => {
+  const open = () => {
+    const journal = new PostgresJournal({ ...config, tenant: tenant + ':failure' });
+    t.after(() => journal.close());
+    return journal;
+  };
+  checkStatementFailures({
+    journal: open(),
+    // The server refuses a character that its text cannot hold.
+    fail: (journal) => journal.get('failure', '\0'),
+    refuse: (journal) => journal.issueNonce('\0'),
+    open: (ended) => {
+      assert.throws(() => ended.get('failure', 'b'), { code: 'JOURNAL_UNAVAILABLE' });
+      return open();
+    },
+    atCommit: { code: 'POSTGRES_ROLLED_BACK' },
+  });
+});
+
+test('a mirror that PostgreSQL cannot read does not undo what the issuer stores', () => {
+  const journal = new PostgresJournal({ ...config, tenant: tenant + ':mirror-read' });
+  try {
+    checkMirrorReadFailures({ journal, fail: (j) => j.get('failure', '\0') });
+  } finally {
+    journal.close();
+  }
+});
+
+test('PostgreSQL lists more identifiers than one response holds', async () => {
+  const scope = tenant + ':list', client = new pg.Client(connection);
+  await client.connect();
+  const j = new PostgresJournal({ ...config, tenant: scope });
+  try {
+    // The key of the table holds long identifiers only when they compress well.
+    await client.query(
+      `INSERT INTO certconcord_storage.state SELECT $1, name, lpad(n::text, size, '0'), 0, '\\x00'
+       FROM (VALUES ('short', 8, 10000), ('long', 4000, 6000)) AS t(name, size, count),
+       generate_series(1, count) AS n`,
+      [scope],
+    );
+    for (const [name, size, count] of [['short', 8, 10000], ['long', 4000, 6000]]) {
+      const ids = Array.from({ length: count }, (_, n) => String(n + 1).padStart(size, '0'));
+      assert.deepEqual(j.list(name).map(({ id }) => id), ids);
+      assert.equal(j.transaction(() => j.list(name).length), count);
+    }
+    assert.deepEqual(j.list('none'), []);
+  } finally {
+    j.close();
+    await client.end();
   }
 });

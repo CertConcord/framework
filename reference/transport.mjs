@@ -74,6 +74,23 @@ export async function requestBytes(
   const bytes = await readBody(response.body, { maxBytes });
   return { status: response.status, headers: response.headers, body: bytes };
 }
+// RFC 9110 media type parameters can carry quoted values, but Content-Type is a single field value.
+const mediaToken = "[!#$%&'*+.^_`|~0-9A-Za-z-]+";
+const quotedParameter =
+  '"(?:[\\x09\\x20\\x21\\x23-\\x5b\\x5d-\\x7e\\x80-\\xff]|\\\\[\\x09\\x20-\\x7e\\x80-\\xff])*"';
+// White space after a parameter belongs to that parameter only, so that there is one way to match.
+const jsonMediaType = new RegExp(
+  '^application/json[ \t]*(?:;[ \t]*(?:' +
+    mediaToken +
+    '=(?:' +
+    mediaToken +
+    '|' +
+    quotedParameter +
+    ')[ \t]*)?)*$',
+  'i',
+);
+export const isJSONMediaType = (value) => typeof value === 'string' && jsonMediaType.test(value);
+
 export async function requestJSON(url, options = {}) {
   const r = await requestBytes(url, options);
   requireThat(r.status >= 200 && r.status < 300, 'HTTP_' + r.status);
@@ -91,6 +108,10 @@ export const postJSON = (url, value, options = {}) =>
     body: JSON.stringify(value),
   });
 export function sendJSON(response, status, value, headers = {}) {
+  if (value === undefined) {
+    response.writeHead(status, { 'cache-control': 'no-store', ...headers });
+    return response.end();
+  }
   const b = Buffer.from(JSON.stringify(value));
   response.writeHead(status, {
     'content-type': 'application/json',

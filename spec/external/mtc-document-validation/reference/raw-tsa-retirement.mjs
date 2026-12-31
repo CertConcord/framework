@@ -35,13 +35,25 @@ export function assessRawTsaRetirement(input) {
 
 // A form fault of the TSA certificate (its versionFault, a cA that cannot be read at the token
 // step, a noRevAvail beside such a cA, or a CRL whose scope form is DER_MALFORMED) is held through the token and revocation
-// steps. A result that refuses for the revocation stands; every other result is then REJECTED DER_MALFORMED.
+// steps. A result that refuses for the revocation stands; every other result is then REJECTED DER_MALFORMED. A name constraints
+// fault of the TSA's link is held the same way (tsaAuthority hold.link), in hold.linkForm: an octet above 0x7f as DER_MALFORMED,
+// any other fault as TIMESTAMP_TSA_NAME_FORM_UNSUPPORTED, which is UNSUPPORTED; every mark in hold.form comes before it.
+// hold.delegate: the result is that of a delegate with a name constraints fault of its link, or of a choice with one. A result
+// that refuses for the revocation stands, and so do RESPONDER_REVOKED and the delegate's own DER_MALFORMED without a
+// DER_MALFORMED mark; every other result is REJECTED TSA_OCSP_RESPONDER, after such a mark and before
+// TIMESTAMP_TSA_NAME_FORM_UNSUPPORTED. Two different reasons in the response come before that code too.
 const HELD_FORM_STANDS = ['TSA_KEY_COMPROMISE', 'TSA_TOKEN_NOT_BEFORE_REVOCATION', 'TSA_CRL_REASON_MISSING'];
 function assessRawTsaRetirement_unchecked(input) {
-  const hold = {form: null};
+  const hold = {form: null, link: true, linkForm: null, delegate: null};
   const outcome = retirement(input, hold);
-  if (hold.form === null || HELD_FORM_STANDS.includes(outcome.reasons[0])) return outcome;
-  return {...outcome, decision: 'REJECTED', reasons: [hold.form]};
+  if (HELD_FORM_STANDS.includes(outcome.reasons[0])) return outcome;
+  const form = hold.form ?? hold.linkForm;
+  if (hold.delegate && form !== 'DER_MALFORMED')
+    return ['RESPONDER_REVOKED', ...(hold.delegate === 'DER_MALFORMED' ? ['DER_MALFORMED'] : [])].includes(outcome.reasons[0]) ? outcome
+      : {...outcome, decision: 'REJECTED', reasons: ['TSA_OCSP_RESPONDER']};
+  // Two different reasons in the response refuse it before a name form fault.
+  if (form === null || (form.endsWith('_UNSUPPORTED') && outcome.reasons[0] === 'OCSP_REASON_CONFLICT')) return outcome;
+  return {...outcome, decision: form.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : 'REJECTED', reasons: [form]};
 }
 
 function retirement(input, hold) {
@@ -306,8 +318,10 @@ const OCSP_CODES = {OCSP_TARGET_NOT_FOUND: 'TSA_OCSP_TARGET_NOT_FOUND',
 // knownAt does not count yet. later of the returned response is what laterRevocation reads from that CRL.
 // slhDsaCa: the issuer object when the policy admits an SLH-DSA TSA CA key; parseOcsp applies it to that object only.
 // slhDsaSigner: the admitted rollover signer when slhDsaRollover admits its SLH-DSA key, else null.
+// hold.delegate is set when the result, a response or a refusal, is that of a delegate with a name constraints fault of its link, or
+// of a choice that has one.
 function selectOcsp(ocspDer, target, issuer, ocspSigner = null, ocspSignerDer = undefined, slhDsaCa = null,
-  slhDsaSigner = null, responderCrl = null) {
+  slhDsaSigner = null, responderCrl = null, hold = {}) {
   // Every delegate this call tries reads the same responder CRL: crlReading keeps the part of that reading which does not
   // depend on the delegate (crl-der.mjs parseCrl), and keyMemo the judgement of each same-key certificate
   // (ocsp-der.mjs sameKeyCertificates), for this call only. Each delegate still gets its own distribution point, its own
@@ -324,22 +338,26 @@ function selectOcsp(ocspDer, target, issuer, ocspSigner = null, ocspSignerDer = 
     return laterRevocation(crl);
   };
   const attempt = (responderDer, direct = false) => {
-    let delegate = null, verified = false, later = null;
+    // link: the code of a name constraints fault of the delegate's link (RESPONDER). A name form is held, so that the response is
+    // read; an octet above 0x7f is refused at once.
+    let delegate = null, verified = false, later = null, link = null;
     try {
       const response = parseOcsp({recordDer: ocspDer, target, issuer, responderDer, mlDsaIssuer: true, slhDsaCa, slhDsaSigner,
         onVerified: () => {
           if (responderDer === undefined && !direct) assertOcspSigningUsage(issuer);
           if (delegate) { verified = true; later = statusOfDelegate(...delegate); }
         },
+        holdResponderNameForm: form => { link = form; if (form === 'DER_MALFORMED') throw new DerError(form); },
         ...(responderCrl ? {responderStatus: (...parts) => { delegate = parts; }} : {}),
         ...(ocspSigner && (direct || responderDer !== undefined) ? {ocspSigner} : {})});
-      return {response: {...response, later}};
+      return {response: {...response, later}, link};
     } catch (error) {
       if (!(error instanceof DerError)) throw error;
       // A carried certificate refused for its form (DER_MALFORMED at its role check, before the signature is read) is a
       // signer of the response only when its key verifies it.
       if (error.code === 'DER_MALFORMED' && responderDer !== undefined) {
-        if (!ocspSignedBy(ocspDer, responderDer, {mlDsaIssuer: true, slhDsaSigner: slhDsaSigner?.sha256}))
+        if (!ocspSignedBy(ocspDer, responderDer, {mlDsaIssuer: true, slhDsaSigner: slhDsaSigner?.sha256,
+          slhDsaDelegate: {issuer, ocspSigner, slhDsaCa, slhDsaSigner}}))
           return {error: 'OCSP_SIGNATURE_INVALID', verified};
         // Its proven revocation still decides (profile section P1.2.19): the responder CRL is read for it as for a delegate
         // whose signature verified, and only RESPONDER_REVOKED takes the place of DER_MALFORMED. Such a certificate gives no
@@ -349,11 +367,11 @@ function selectOcsp(ocspDer, target, issuer, ocspSigner = null, ocspSignerDer = 
           try { statusOfDelegate(...delegate); }
           catch (status) {
             if (!(status instanceof DerError)) throw status;
-            if (status.code === 'RESPONDER_REVOKED') return {error: 'RESPONDER_REVOKED', verified: true};
+            if (status.code === 'RESPONDER_REVOKED') return {error: 'RESPONDER_REVOKED', verified: true, link};
           }
         }
       }
-      return {error: error.code, verified};
+      return {error: error.code, verified, link};
     }
   };
   const direct = attempt(undefined);
@@ -378,22 +396,33 @@ function selectOcsp(ocspDer, target, issuer, ocspSigner = null, ocspSignerDer = 
   // another carried certificate that signs the response is there; its listing still counts through the others' responder CRL.
   const counts = x => x.response || x.verified || !signerError(x.error);
   const right = outcomes.filter(x => !x.form && counts(x));
-  const delegated = right.length ? outcomes.filter(x => !x.form) : outcomes;
+  const formed = right.length ? outcomes.filter(x => !x.form) : outcomes;
+  // Then, as a second and separate step, one with a name form fault of its link takes no part when one without a name constraints
+  // fault that signs the response is left. One with an octet above 0x7f does not step aside: beside another signer the
+  // response has no single delegate. The responder CRL above was read with every carried certificate.
+  const sevenBit = x => x.link === 'DER_MALFORMED';
+  const delegated = formed.some(x => !x.link && counts(x)) ? formed.filter(x => !x.link || sevenBit(x)) : formed;
   const selected = delegated.filter(x => x.response);
-  if (selected.length === 1 && !delegated.some(x => x.verified)) return selected[0].response;
+  // The refusal of a delegate with a fault of its link, or of a choice that has one, comes before a name form fault of the TSA.
+  const chosen = x => { if (x.link) hold.delegate = x.link; return x; };
+  const noDelegate = () => { delegated.filter(counts).forEach(chosen); throw new DerError('TSA_OCSP_RESPONDER'); };
+  if (selected.length && delegated.some(x => sevenBit(x) && x.error === 'DER_MALFORMED')) noDelegate();
+  if (selected.length === 1 && !delegated.some(x => x.verified)) return chosen(selected[0]).response;
   const verified = delegated.filter(x => x.error && (x.verified || !signerError(x.error)));
   if (selected.length <= (responderCrl ? 1 : 0) && verified.length === 1)
-    throw new DerError(OCSP_CODES[verified[0].error] ?? verified[0].error);
+    throw new DerError(OCSP_CODES[chosen(verified[0]).error] ?? verified[0].error);
   // Certificates of one delegate key that the responder CRL shows revoked or held for the key fail alike (section P1.2.7). Only a
   // responder CRL gives these codes, and only after the response verifies under the certificate, so they are of one key.
   if (!selected.length && verified.length > 1 && verified.every(x => x.error === verified[0].error &&
-      ['RESPONDER_REVOKED', 'RESPONDER_HELD'].includes(x.error)))
+      ['RESPONDER_REVOKED', 'RESPONDER_HELD'].includes(x.error))) {
+    verified.forEach(chosen);
     throw new DerError(verified[0].error);
+  }
   // A delegate the reference cannot interpret (RFC 5280 section 4.2) makes the response
   // unsupported rather than unauthorized.
   const critical = delegated.filter(x => x.error === 'RESPONDER_CRITICAL_EXTENSION_UNSUPPORTED');
-  if (!selected.length && critical.length === 1) throw new DerError(critical[0].error);
-  throw new DerError('TSA_OCSP_RESPONDER');
+  if (!selected.length && critical.length === 1) throw new DerError(chosen(critical[0]).error);
+  noDelegate();
 }
 
 // Section 4.3 with an OCSP response. The SingleResponse thisUpdate is the time the status is
@@ -429,17 +458,18 @@ function ocspObservation({responseDer, requestDer, coveredDer, tsaDer, issuerDer
     response = selectOcsp(ocspDer, target, issuer, ocspSigner, ocspSignerDer, slhDsaCa,
       slhDsaRollover(slhDsaCa, issuer, ocspSigner), responderCrlDer === undefined ? null
         : {der: responderCrlDer, distributionPoint: sourcePolicy.responderCrlDistributionPoint, knownAt,
-          keyCertificates: responderKeyCertificates});
+          keyCertificates: responderKeyCertificates}, hold);
   } catch (error) {
     if (!(error instanceof DerError)) throw error;
     const decision = ['RESPONDER_HELD', 'RESPONDER_NO_REVOCATION_AVAILABLE', 'TSA_CRL_NOT_YET_KNOWN'].includes(error.code) ? 'INDETERMINATE'
       : error.code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : 'REJECTED';
     return result(decision, error.code, {...base, ...token});
   }
+  const reason = !response.conflictingReasons ? response.reason : response.conflictingReasons.includes(1) ? 1 : undefined;
   const observed = {...base, ...token, sourceId: sourcePolicy.sourceId,
     ocspProducedAt: response.producedAt, ocspThisUpdate: response.thisUpdate,
     ocspNextUpdate: response.nextUpdate, ocspStatus: response.status,
-    revocationTime: response.revocationTime, reasonCode: response.reason,
+    revocationTime: response.revocationTime, reasonCode: reason ?? null,
     invalidityDate: response.invalidityDate, targetSerial: response.targetSerial};
   if (response.thisUpdate > response.producedAt)
     return result('REJECTED', 'TSA_OCSP_THIS_UPDATE_AFTER_PRODUCED', observed);
@@ -459,14 +489,17 @@ function ocspObservation({responseDer, requestDer, coveredDer, tsaDer, issuerDer
     return result('INDETERMINATE', noRevocation ? 'TSA_NO_REVOCATION_AVAILABLE' : 'TSA_CRL_NO_TARGET_REVOCATION', observed);
   if (response.status === 'UNKNOWN')
     return result('INDETERMINATE', 'TSA_OCSP_STATUS_UNKNOWN', observed);
-  if (response.reason === null)
+  // Two different reasons contradict each other; keyCompromise in either place is judged as keyCompromise.
+  if (reason === undefined)
+    return result('REJECTED', 'OCSP_REASON_CONFLICT', observed);
+  if (reason === null)
     return result('REJECTED', 'TSA_CRL_REASON_MISSING', observed);
-  if (response.reason === 1)
+  if (reason === 1)
     return result('REJECTED', 'TSA_KEY_COMPROMISE', observed);
   // A hold is a suspension with no terminal meaning, not a revocation (RFC 3161 section 4).
-  if (response.reason === 6)
+  if (reason === 6)
     return result('INDETERMINATE', 'TSA_CRL_CERTIFICATE_ON_HOLD', {...observed, holdTime: response.revocationTime});
-  if (![0, 3, 4, 5].includes(response.reason))
+  if (![0, 3, 4, 5].includes(reason))
     return result('UNSUPPORTED', 'TSA_CRL_REASON_UNSUPPORTED', observed);
   const revocationMicros = BigInt(response.revocationTime) * 1_000_000n;
   if (BigInt(timestamp.genTimeMicros) >= revocationMicros)

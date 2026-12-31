@@ -2,6 +2,57 @@
   "format": "superseded-index-1",
   "entries": [
     {
+      "file": "algorithm-protection-cases.json",
+      "array": "/cases",
+      "id": "plain",
+      "earlier": {
+        "expect": {
+          "result": "ready"
+        }
+      },
+      "now": {
+        "expect": {
+          "result": "cms-content-signed-attributes"
+        }
+      },
+      "since": "Draft 01: content that has the form of signed attributes",
+      "heldBy": "content-attribute-cases.json"
+    },
+    {
+      "file": "attribute-list-cases.json",
+      "array": "/cases",
+      "id": "without-signed-attributes",
+      "earlier": {
+        "expect": {
+          "result": "attributes-absent"
+        }
+      },
+      "now": {
+        "expect": {
+          "result": "cms-content-signed-attributes"
+        }
+      },
+      "since": "Draft 01: content that has the form of signed attributes",
+      "heldBy": "content-attribute-cases.json"
+    },
+    {
+      "file": "attribute-list-cases.json",
+      "array": "/cases",
+      "id": "without-signed-attributes-countersignature-in-the-content",
+      "earlier": {
+        "expect": {
+          "result": "attributes-absent"
+        }
+      },
+      "now": {
+        "expect": {
+          "result": "cms-content-signed-attributes"
+        }
+      },
+      "since": "Draft 01: content that has the form of signed attributes",
+      "heldBy": "content-attribute-cases.json"
+    },
+    {
       "file": "basic-constraints-cases.json",
       "array": "/cases",
       "id": "authority-key-identifier-malformed",
@@ -398,6 +449,19 @@
       },
       "since": "Draft 01: the algorithm identifiers in signed attributes",
       "heldBy": "algorithm-protection-cases.json"
+    },
+    {
+      "file": "compared-value-cases.json",
+      "array": "/cases",
+      "id": "issuer-first-octet-of-content",
+      "earlier": {
+        "expect": "signer-identifier-mismatch"
+      },
+      "now": {
+        "expect": "signer-info-malformed"
+      },
+      "since": "Draft 01: values outside their rule or grammar",
+      "heldBy": "value-grammar-cases.json"
     },
     {
       "file": "credential-authorization-cases.json",
@@ -1422,6 +1486,40 @@
       },
       "since": "Draft 01: signature algorithm fields and names of a certificate",
       "heldBy": "certificate-fields-cases.json"
+    },
+    {
+      "file": "signing-certificate-cases.json",
+      "array": "/cases",
+      "id": "plain",
+      "earlier": {
+        "expect": {
+          "result": "ready"
+        }
+      },
+      "now": {
+        "expect": {
+          "result": "cms-content-signed-attributes"
+        }
+      },
+      "since": "Draft 01: content that has the form of signed attributes",
+      "heldBy": "content-attribute-cases.json"
+    },
+    {
+      "file": "signing-time-cases.json",
+      "array": "/cases",
+      "id": "content-with-the-form-of-signed-attributes",
+      "earlier": {
+        "expect": {
+          "result": "signing-time-absent"
+        }
+      },
+      "now": {
+        "expect": {
+          "result": "cms-content-signed-attributes"
+        }
+      },
+      "since": "Draft 01: content that has the form of signed attributes",
+      "heldBy": "content-attribute-cases.json"
     },
     {
       "file": "tag-comparison-cases.json",

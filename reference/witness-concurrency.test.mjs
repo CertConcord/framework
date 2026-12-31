@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { Journal } from './state.mjs';
-import { witnessRace } from './witness-race-fixtures.mjs';
+import { mirrorRace, witnessRace } from './witness-race-fixtures.mjs';
 
-test('two processes that extend the same checkpoint: one is signed, the other gets 409', async (t) => {
+function fixture(t) {
   const directory = mkdtempSync(join(tmpdir(), 'certconcord-witness-race-')),
     path = join(directory, 'state.sqlite'),
     journal = new Journal(path);
@@ -31,5 +31,19 @@ test('two processes that extend the same checkpoint: one is signed, the other ge
         code === 0 ? resolve(output) : reject(Error('Worker failed: ' + diagnostics)),
       );
     });
+  return { journal, child };
+}
+
+test('two processes that extend the same checkpoint: one is signed, the other gets 409', async (t) => {
+  const { journal, child } = fixture(t);
   await witnessRace(journal, child);
 });
+
+for (const sizes of [
+  [2, 2],
+  [2, 3],
+])
+  test('SQLite mirror processes upload targets ' + sizes.join(' and '), async (t) => {
+    const { journal, child } = fixture(t);
+    await mirrorRace(journal, child, sizes);
+  });

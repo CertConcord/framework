@@ -161,7 +161,7 @@ function certificateFields(der) {
 }
 function certificateExtensions(der) {
   const found = new Map(), { emptySubject, extensions: field } = certificateFields(der);
-  for (const extension of field ? elements(single(field.value, 0x30)) : []) {
+  for (const extension of field ? nonEmpty(elements(single(field.value, 0x30))) : []) {
     if (extension.tag !== 0x30) malformed();
     const fields = elements(extension.value);
     const id = fields.shift();
@@ -187,7 +187,9 @@ function accessMethods(value) {
   return descriptions.map(description => {
     if (description.tag !== 0x30) malformed();
     const [method, location, ...more] = elements(description.value);
-    if (method?.tag !== 0x06 || !location || more.length) malformed();
+    if (!method || !location || more.length) malformed();
+    checkObjectIdentifier(method);
+    checkGeneralName(location);
     return Buffer.from(method.value).toString('hex');
   });
 }

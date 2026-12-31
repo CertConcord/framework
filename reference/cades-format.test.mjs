@@ -71,6 +71,7 @@ function variant(kind, { wrongVersion = false, badSignature = false } = {}) {
       privateKey: f.root.privateKey,
       records: new Map([[f.signer.cert.serial.toString(), { status: 'GOOD' }]]),
       thisUpdate: epoch,
+      clock: { read: () => ({ genTime: epoch }) },
       nextUpdate: epoch + 1000,
     });
     const choice = c.der(0xa1, c.parseDER(c.seq(c.oid('1.3.6.1.5.5.7.16.2'), response)).value);

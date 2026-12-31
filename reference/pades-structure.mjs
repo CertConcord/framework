@@ -13,7 +13,15 @@ import {
   PDFRawStream,
 } from 'pdf-lib';
 import { inflateSync } from 'node:zlib';
-import { ProtocolError, parseDER, intValue, oidText, random, certificateFromDER } from './core.mjs';
+import {
+  ProtocolError,
+  parseDER,
+  intValue,
+  oidText,
+  random,
+  certificateFromDER,
+  sha256,
+} from './core.mjs';
 import { outranks } from './verification-result.mjs';
 
 // pdf-lib supplies the object model and lexical parser. This selected-profile
@@ -546,7 +554,14 @@ function parseDocument(input) {
     const rev = revisions[i],
       start = i ? revisions[i - 1].length : 0;
     check(start < rev.xrefOffset, 'PADES_REVISION_OVERLAP');
-    const objects = [];
+    const objects = [],
+      // An object ends before the next one. This is checked when it is read, because objects that
+      // overlap could each read the same bytes.
+      offsets = [...rev.entries.values()]
+        .filter(({ used }) => used)
+        .map(({ offset }) => offset)
+        .sort((a, b) => a - b),
+      limits = new Map(offsets.map((offset, index) => [offset, offsets[index + 1] ?? raw.length]));
     for (const entry of rev.entries.values()) {
       const old = active.get(entry.id);
       if (entry.used) {
@@ -585,6 +600,7 @@ function parseDocument(input) {
               !startsLine(raw, end),
           };
           definitions.set(entry.offset, def);
+          check(def.end <= limits.get(entry.offset), 'PADES_UNINDEXED_OR_OVERLAPPING_OBJECT');
         }
         check(
           def.id === entry.id && def.generation === entry.generation && def.end <= rev.xrefOffset,
@@ -2162,9 +2178,12 @@ function enforceAppend(prior, current, raw) {
       );
     }
   }
-  for (const [id, entry] of current.active)
-    if (entry.used && !prior.active.get(id)?.used)
-      check(allowed.has(`${id} ${entry.generation} R`), 'PADES_UNAPPROVED_OBJECT_ADDED');
+  for (const [id, entry] of current.active) {
+    if (!entry.used || prior.active.get(id)?.used) continue;
+    const reference = `${id} ${entry.generation} R`;
+    check(!immutable.has(reference), 'PADES_DANGLING_REFERENCE');
+    check(allowed.has(reference), 'PADES_UNAPPROVED_OBJECT_ADDED');
+  }
 }
 
 function mutableRoles(rev) {
@@ -2197,7 +2216,8 @@ function immutableReferences(rev) {
     seen.add(value);
     if (value instanceof PDFRef) {
       protectedRefs.add(refID(value));
-      visit(rev.resolve(value), depth + 1);
+      // An undefined one was admitted as null. No later revision may define it.
+      if (!undefinedRef(rev, value)) visit(rev.resolve(value), depth + 1);
     } else if (value instanceof PDFArray) value.asArray().forEach((item) => visit(item, depth + 1));
     else {
       const dict = value instanceof PDFRawStream ? value.dict : value;
@@ -2217,6 +2237,25 @@ function immutableReferences(rev) {
   return protectedRefs;
 }
 
+/** Gives unused object numbers in order. It leaves out a number that the document already names. */
+function objectNumbers(rev) {
+  const named = new Set(),
+    pending = [rev.trailer];
+  for (const entry of rev.active.values()) if (entry.used) pending.push(entry.def.object);
+  while (pending.length) {
+    const value = pending.pop();
+    if (value instanceof PDFRef) named.add(value.objectNumber);
+    else if (value instanceof PDFArray) pending.push(...value.asArray());
+    else if (value instanceof PDFDict) pending.push(...value.values());
+    else if (value instanceof PDFRawStream) pending.push(value.dict);
+  }
+  let next = rev.size;
+  return () => {
+    while (named.has(next)) next++;
+    return next++;
+  };
+}
+
 function acceptable({ modificationPolicy, diagnostics }) {
   const { overall, reason } = diagnostics.reduce(
     (worst, item) => (outranks(item, worst) ? item : worst),
@@ -2234,10 +2273,23 @@ function catalogText(rev, updates) {
     .map(([key, value]) => `/${key} ${value}`)
     .join('\n')} >>`;
 }
-function extensionUpdate(rev) {
-  return get(rev.catalog, 'Extensions')
-    ? {}
-    : { Extensions: '<< /ADBE << /BaseVersion /1.7 /ExtensionLevel 8 >> >>' };
+// Level 2 of ESIC or level 8 of ADBE declares the signature. The reader admits no other level of
+// ADBE. After the approval signature the present declarations stay as they are.
+function extensionUpdate(rev, approval = false) {
+  const extensions = rev.resolve(get(rev.catalog, 'Extensions')),
+    esic = rev.resolve(get(extensions, 'ESIC'));
+  if (
+    extensions &&
+    (!approval || get(extensions, 'ADBE') || number(get(esic, 'ExtensionLevel')) === 2)
+  )
+    return {};
+  const present = (extensions?.entries() ?? []).map(([key, value]) => `${key} ${value} `).join('');
+  return { Extensions: `<< ${present}/ADBE << /BaseVersion /1.7 /ExtensionLevel 8 >> >>` };
+}
+// ISO 32000-1 section 14.4: the first identifier is permanent, the second one belongs to the revision.
+function changedID(id, chunks) {
+  if (!(id instanceof PDFArray) || id.size() !== 2) return id;
+  return `[${id.get(0)} <${sha256(Buffer.concat(chunks)).subarray(0, 16).toString('hex')}>]`;
 }
 function appendObjects(document, objects, size) {
   check(
@@ -2246,9 +2298,11 @@ function appendObjects(document, objects, size) {
     'UNSUPPORTED',
   );
   const prior = document.revisions.at(-1),
-    chunks = [document.raw, Buffer.from('\n')],
+    // After a final CR the new LF would be read as part of the line end of the signed revision.
+    separator = Buffer.from(document.raw.at(-1) === 13 ? '' : '\n'),
+    chunks = [document.raw, separator],
     xref = [];
-  let offset = document.raw.length + 1;
+  let offset = document.raw.length + separator.length;
   for (const object of objects) {
     check(object.id > 0 && object.id < size, 'PADES_WRITE_OBJECT');
     const body = Buffer.isBuffer(object.body) ? object.body : Buffer.from(object.body, 'latin1');
@@ -2261,17 +2315,21 @@ function appendObjects(document, objects, size) {
     chunks.push(bytes);
     offset += bytes.length;
   }
+  // A number that was left out is a free entry, because a table has one entry for each number.
+  for (let id = prior.size; id < size; id++)
+    if (!objects.some((object) => object.id === id))
+      xref.push({ id, offset: 0, generation: 65535, free: true });
   const xrefText = xref
     .sort((a, b) => a.id - b.id)
     .map(
-      (object) =>
-        `${object.id} 1\n${String(object.offset).padStart(10, '0')} ${String(object.generation ?? 0).padStart(5, '0')} n \n`,
+      ({ id, offset, generation = 0, free }) =>
+        `${id} 1\n${String(offset).padStart(10, '0')} ${String(generation).padStart(5, '0')} ${free ? 'f' : 'n'} \n`,
     )
     .join('');
   const retained = prior.trailer
     .entries()
     .filter(([key]) => !['Size', 'Prev'].includes(key.decodeText()))
-    .map(([key, value]) => `${key} ${value}`)
+    .map(([key, value]) => `${key} ${key.decodeText() === 'ID' ? changedID(value, chunks) : value}`)
     .join('\n');
   chunks.push(
     Buffer.from(
@@ -2336,7 +2394,10 @@ export function preparePAdESContainer(
     dateEntry = ` /M (D:${date}Z)`;
   }
   const rev = document.revisions.at(-1),
-    first = rev.size;
+    unused = objectNumbers(rev),
+    signatureID = unused(),
+    fieldID = unused(),
+    formID = unused();
   check(!rev.fieldNames.has(fieldName), 'PADES_DUPLICATE_FIELD_NAME');
   const placeholder = '0 ' + '0'.repeat(20) + ' ' + '0'.repeat(20) + ' ' + '0'.repeat(20);
   const signatureText = `<< /Type /${kind === 'SIGNATURE' ? 'Sig' : 'DocTimeStamp'} /Filter /Adobe.PPKLite /SubFilter /${kind === 'SIGNATURE' ? 'ETSI.CAdES.detached' : 'ETSI.RFC3161'}${dateEntry} /ByteRange [${placeholder}] /Contents <${'0'.repeat(signatureBytes * 2)}> >>`;
@@ -2348,19 +2409,22 @@ export function preparePAdESContainer(
         .join('\n')
     : '';
   const objects = [
-    { id: first, body: signatureText },
-    { id: first + 1, body: `<< /FT /Sig /T (${fieldName}) /V ${first} 0 R >>` },
+    { id: signatureID, body: signatureText },
+    { id: fieldID, body: `<< /FT /Sig /T (${fieldName}) /V ${signatureID} 0 R >>` },
     {
-      id: first + 2,
-      body: `<< ${formProperties} /Fields [${rev.fields.join(' ')} ${first + 1} 0 R] /SigFlags 3 >>`,
+      id: formID,
+      body: `<< ${formProperties} /Fields [${rev.fields.join(' ')} ${fieldID} 0 R] /SigFlags 3 >>`,
     },
     {
       id: rev.root.objectNumber,
       generation: rev.root.generationNumber,
-      body: catalogText(rev, { AcroForm: `${first + 2} 0 R`, ...extensionUpdate(rev) }),
+      body: catalogText(rev, {
+        AcroForm: `${formID} 0 R`,
+        ...extensionUpdate(rev, kind === 'SIGNATURE'),
+      }),
     },
   ];
-  const output = appendObjects(document, objects, first + 3);
+  const output = appendObjects(document, objects, formID + 1);
   const contentsAt = output.indexOf(Buffer.from('/Contents <'), document.raw.length) + 11;
   const contentsEnd = contentsAt + signatureBytes * 2 + 1;
   check(
@@ -2403,9 +2467,9 @@ export function appendPAdESDSS(input, { certificates = [], crls = [] } = {}) {
     'PADES_SIGNATURE_SEQUENCE',
   );
   const rev = document.revisions.at(-1),
+    unused = objectNumbers(rev),
     objects = [];
-  let next = rev.size,
-    total = 0;
+  let total = 0;
   const result = {};
   for (const [key, provided, retained, retainedRefs] of [
     ['Certs', certificates, rev.material.certificates, rev.material.certificateRefs],
@@ -2420,7 +2484,7 @@ export function appendPAdESDSS(input, { certificates = [], crls = [] } = {}) {
       total += bytes.length;
       check(total <= 16 * 1024 * 1024, 'PADES_MATERIAL_LIMIT', 'UNSUPPORTED');
       if (values.some((value) => value.equals(bytes))) continue;
-      const id = next++;
+      const id = unused();
       values.push(bytes);
       refs.push(PDFRef.of(id, 0));
       objects.push({
@@ -2436,14 +2500,14 @@ export function appendPAdESDSS(input, { certificates = [], crls = [] } = {}) {
     result[key] = `[${refs.join(' ')}]`;
   }
   if (!objects.length && rev.material.dssPresent) return Buffer.from(document.raw);
-  const dssID = next++;
+  const dssID = unused();
   objects.push({ id: dssID, body: `<< /Type /DSS /Certs ${result.Certs} /CRLs ${result.CRLs} >>` });
   objects.push({
     id: rev.root.objectNumber,
     generation: rev.root.generationNumber,
     body: catalogText(rev, { DSS: `${dssID} 0 R`, ...extensionUpdate(rev) }),
   });
-  const output = appendObjects(document, objects, next);
+  const output = appendObjects(document, objects, dssID + 1);
   acceptable(parseDocument(output));
   return output;
 }

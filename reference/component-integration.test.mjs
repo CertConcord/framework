@@ -220,11 +220,18 @@ test('mdoc status TTL is authenticated and cannot erase invalid or revoked evide
     overall: 'INDETERMINATE',
     reason: 'MDOC_STATUS_TTL_EXPIRED',
   });
-  for (const ttl of [undefined, 0, -1, 301, 0.5, '30'])
+  for (const [ttl, overall, reason] of [
+    [undefined, 'UNSUPPORTED', 'MDOC_STATUS_TTL_MISSING'],
+    [0.5, 'UNSUPPORTED', 'MDOC_STATUS_TTL_FRACTION'],
+    [301, 'UNSUPPORTED', 'MDOC_STATUS_TTL_LIMIT'],
+    [0, 'INVALID', 'MDOC_STATUS_TTL'],
+    [-1, 'INVALID', 'MDOC_STATUS_TTL'],
+    ['30', 'INVALID', 'MDOC_STATUS_TTL'],
+  ])
     assert.deepEqual(verifyMdocStatusList(token({ ttl }), { ...options, at: at + 400 }), {
-      status: 'INVALID',
-      overall: 'INVALID',
-      reason: 'MDOC_STATUS_TTL',
+      status: overall,
+      overall,
+      reason,
     });
   assert.equal(
     verifyMdocStatusList(token({}, fixtureKey(suite).privateKey), {

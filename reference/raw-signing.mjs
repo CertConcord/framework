@@ -119,7 +119,7 @@ export function verifySigningKeyGeneration(evidence, options, hold) {
 }
 function generatedKeyFacts(
   { ceremony, generatedKey, registration },
-  { challenge, origin, rpID, version, algorithms, attestationPolicy, at = now() },
+  { challenge, origin, rpID, version, algorithms, pubKeyCredParams, attestationPolicy, at = now() },
   hold,
 ) {
   rawExtension(version);
@@ -145,9 +145,13 @@ function generatedKeyFacts(
   if (isCreate) {
     created =
       orUnsupported(() =>
-        readRegistration(ceremony, { challenge, origin, rpID, uv: true }, (read) => {
-          created = read;
-        }),
+        readRegistration(
+          ceremony,
+          { challenge, origin, rpID, uv: true, pubKeyCredParams },
+          (read) => {
+            created = read;
+          },
+        ),
       ) ?? created;
     // What is not supported was found before the registration was read.
     if (!created) throw unsupported;
@@ -216,18 +220,21 @@ function generatedKeyFacts(
     );
     leaves.push(parentTrust.leaf);
   }
+  // A key of an unknown algorithm is in the faults of the path, which are reported last.
   requireThat(
-    attestationKey.asymmetricKeyType === 'ec' &&
-      attestationKey.asymmetricKeyDetails.namedCurve === 'prime256v1' &&
+    (!attestationKey ||
+      (attestationKey.asymmetricKeyType === 'ec' &&
+        attestationKey.asymmetricKeyDetails.namedCurve === 'prime256v1')) &&
       statement.get('alg') === -7,
     'RAW_ATTESTATION_ALGORITHM',
   );
   requireThat(
-    verify(
-      Buffer.concat([auth, sha256(unb64u(ceremony.response.clientDataJSON))]),
-      statement.get('sig'),
-      attestationKey,
-    ),
+    !attestationKey ||
+      verify(
+        Buffer.concat([auth, sha256(unb64u(ceremony.response.clientDataJSON))]),
+        statement.get('sig'),
+        attestationKey,
+      ),
     'RAW_ATTESTATION_SIGNATURE',
   );
   requireThat(certificateNamesAAGUID(trust.leaf, aaguid), 'RAW_CERTIFICATE_AAGUID');
@@ -248,10 +255,17 @@ function generatedKeyFacts(
     'RAW_AUTHENTICATOR_MODEL_POLICY',
   );
   const publicKey = signingPublicKey(publicKeyBytes, algorithm);
+  const parentKey = created?.credentialKey;
+  let sameAsParent =
+    publicKey && parent.publicKey && equal(spki(publicKey), spki(parent.publicKey));
+  // The generated key is P-256. Compare a parent's P-256 coordinates even when its alg is unselected.
+  if (publicKey && parentKey?.get(1) === 2 && parentKey.get(-1) === 1) {
+    const { x, y } = publicKey.export({ format: 'jwk' });
+    sameAsParent = [x, y].every((value, i) => equal(parentKey.get(-2 - i), unb64u(value)));
+  }
   requireThat(
     !publicKey ||
-      (!(parent.publicKey && equal(spki(publicKey), spki(parent.publicKey))) &&
-        !equal(spki(publicKey), spki(attestationKey))),
+      (!sameAsParent && !(attestationKey && equal(spki(publicKey), spki(attestationKey)))),
     'RAW_KEY_ROLE_COLLISION',
   );
   if (unsupported) throw unsupported;

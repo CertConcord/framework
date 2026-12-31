@@ -72,7 +72,7 @@ test('credential-log members have distinct operator IDs', () => {
       assert.throws(() => verify(receipts, members, 1), { code: 'CREDENTIAL_LOG_ENTRY' });
 });
 
-test('an ML-DSA-44 mirror counts toward the ordinary threshold and not in the subset', () => {
+test('an ML-DSA-44 mirror counts toward the threshold with the option and not in the subset', () => {
   const large = mirror(1),
     small = {
       ...generateKeyPairSync('ml-dsa-44'),
@@ -86,6 +86,7 @@ test('an ML-DSA-44 mirror counts toward the ordinary threshold and not in the su
       members: [large, small],
       threshold,
       knowledgeTime: at,
+      countMlDsa44: true,
       ...trust,
     });
   assert.equal(run(2).operatorCount, 2);

@@ -431,3 +431,38 @@ test('a configuration error after append keeps the request APPENDED', async () =
     f.close();
   }
 });
+
+test('a migration refuses an ID that names two entries, wherever the second one is', () => {
+  for (const held of [0, 1, 2])
+    for (const second of ['a', 'b']) {
+      const journal = new Journal(),
+        options = { namespace: 'credential-log', id: 'log', origin: 'credential:log' },
+        entries = [Buffer.from('a'), Buffer.from(second)],
+        log = new IndexedMerkleLog(journal, options.origin);
+      try {
+        for (const [index, entry] of entries.slice(0, held).entries())
+          log.append(entry, 'held:' + index);
+        journal.put('credential-log', 'log', { entries, ids: ['same', 'same'] });
+        const label = [held, second].join(', ');
+        assert.throws(
+          () => migrateArrayLog(journal, options),
+          { code: 'LOG_MIGRATION_CONFLICT' },
+          label,
+        );
+        assert.equal(log.head().size, held, label);
+        assert.equal(journal.get('log-migration', options.origin), undefined, label);
+        // The ID has to be text; a number with the same digits is none.
+        for (const [revision, ids] of [
+          ['7', 7],
+          ['one', 'x'.repeat(1025)],
+        ].entries()) {
+          journal.put('credential-log', 'log', { entries, ids }, revision);
+          assert.throws(() => migrateArrayLog(journal, options), { code: 'LOG_ENTRY' }, label);
+        }
+        journal.put('credential-log', 'log', { entries, ids: ['one', 'two'] }, 2);
+        assert.equal(migrateArrayLog(journal, options).size, 2, label);
+      } finally {
+        journal.close();
+      }
+    }
+});

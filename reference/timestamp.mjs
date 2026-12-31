@@ -91,7 +91,7 @@ function outsideSelectedProfile(error, token, options, known, hold) {
     return { failure: error };
   let external, info;
   try {
-    ({ info } = externalToken(
+    ({ info, finishFailure: external } = externalToken(
       token,
       {
         ...options,
@@ -145,6 +145,9 @@ export function readTimestampOutsideProfile(error, token, certificate) {
     }
   throw error;
 }
+// A caller can give the nonce as a safe integer or as a BigInt.
+const sameNonce = (received, expected) =>
+  received === (Number.isSafeInteger(expected) ? BigInt(expected) : expected);
 export function timestampRequest(
   imprint,
   {
@@ -159,6 +162,8 @@ export function timestampRequest(
     'TSA_IMPRINT',
   );
   requireThat(typeof certReq === 'boolean', 'TSA_CERT_REQ');
+  // The value that a token is compared with has the type that the parser gives.
+  if (Number.isSafeInteger(nonce)) nonce = BigInt(nonce);
   return {
     der: seq(
       integer(1),
@@ -179,7 +184,13 @@ export function parseTimestampRequest(raw) {
   requireThat(root.tag === 0x30, 'TSA_REQUEST_STRUCTURE');
   const a = root.children;
   requireThat(a?.length >= 2 && intValue(a[0]) === 1n, 'TSA_VERSION');
-  requireThat(a[1].tag === 0x30 && a[1].children?.length === 2, 'TSA_MESSAGE_IMPRINT');
+  requireThat(
+    a[1].tag === 0x30 &&
+      a[1].children?.length === 2 &&
+      a[1].children[0].children?.[0]?.tag === 6 &&
+      a[1].children[1].tag === 4,
+    'TSA_MESSAGE_IMPRINT',
+  );
   const hashOID = oidText(a[1].children[0].children[0]),
     imprint = a[1].children[1].value;
   requireThat(
@@ -190,7 +201,8 @@ export function parseTimestampRequest(raw) {
   );
   let policy,
     nonce,
-    certReq = false;
+    certReq = false,
+    previous = -1;
   for (const n of a.slice(2)) {
     if (n.tag === 6) {
       requireThat(!policy, 'TSA_DUPLICATE_POLICY');
@@ -199,9 +211,12 @@ export function parseTimestampRequest(raw) {
       requireThat(nonce === undefined, 'TSA_DUPLICATE_NONCE');
       nonce = intValue(n);
     } else if (n.tag === 1) {
-      requireThat(equal(n.raw, Buffer.from('0101ff', 'hex')), 'TSA_CERT_REQ');
+      requireThat(!certReq && equal(n.raw, Buffer.from('0101ff', 'hex')), 'TSA_CERT_REQ');
       certReq = true;
     } else throw Error('TSA_UNSUPPORTED_EXTENSION');
+    const rank = [6, 2, 1].indexOf(n.tag);
+    requireThat(rank > previous, 'TSA_FIELD_ORDER');
+    previous = rank;
   }
   return { hashOID, imprint, policy, nonce, certReq };
 }
@@ -238,8 +253,17 @@ export class TimestampAuthority {
   }
 }
 export function tokenFromResponse(response) {
-  const a = parseDER(response).children;
-  requireThat(a?.length === 2 && [0n, 1n].includes(intValue(a[0].children[0])), 'TSA_REJECTED');
+  const root = parseDER(response),
+    a = root.children;
+  requireThat(root.tag === 0x30 && a[0]?.tag === 0x30 && a[0].children[0]?.tag === 2, 'TSA_RESPONSE_STRUCTURE');
+  requireThat(a.length === 2 && [0n, 1n].includes(intValue(a[0].children[0])), 'TSA_REJECTED');
+  // Failure information, RFC 3161 section 2.4.2, belongs to a response without a token.
+  const [, ...details] = a[0].children;
+  requireThat(!details.some((n) => n.tag === 3), 'TSA_REJECTED');
+  requireThat(
+    a[1].tag === 0x30 && (!details.length || (details.length === 1 && details[0].tag === 0x30)),
+    'TSA_RESPONSE_STRUCTURE',
+  );
   return a[1].raw;
 }
 // Project integer microseconds outward to binary64 seconds. Comparing the exact
@@ -265,8 +289,17 @@ export function intervalBound(microseconds, direction) {
 }
 
 export function parseTSTInfo(raw) {
-  const a = parseDER(raw).children;
+  const root = parseDER(raw),
+    a = root.children;
+  requireThat(root.tag === 0x30, 'TST_STRUCTURE');
   requireThat(a?.length >= 5 && intValue(a[0]) === 1n, 'TST_VERSION');
+  requireThat(
+    a[2].tag === 0x30 &&
+      a[2].children.length === 2 &&
+      a[2].children[0].children?.[0]?.tag === 6 &&
+      a[2].children[1].tag === 4,
+    'TST_MESSAGE_IMPRINT',
+  );
   const policy = oidText(a[1]),
     hashOID = oidText(a[2].children[0].children[0]),
     imprint = a[2].children[1].value;
@@ -316,7 +349,11 @@ export function parseTSTInfo(raw) {
           accuracyMicros += BigInt(seconds) * 1000000n;
         } else if ([0x80, 0x81].includes(t.tag)) {
           const v = intValue({ tag: 2, value: t.value });
-          requireThat(v >= 1n && v <= 999n, 'TST_ACCURACY');
+          // DER gives a value of 128 and above a second octet, and no smaller one.
+          requireThat(
+            v >= 1n && v <= 999n && t.value.length === (v < 128n ? 1 : 2),
+            'TST_ACCURACY',
+          );
           accuracyMicros += v * (t.tag === 0x80 ? 1000n : 1n);
         } else throw Error('TST_ACCURACY');
       }
@@ -545,9 +582,9 @@ export function markingFailure(mark, action) {
 function finishTimestamp(info, revokedAt) {
   rejectKnownRevocation(info, revokedAt);
   if (info.extensions)
-    throw new VerificationError('TSA_EXTENSIONS_UNSUPPORTED', 'UNSUPPORTED', 'time');
+    return new VerificationError('TSA_EXTENSIONS_UNSUPPORTED', 'UNSUPPORTED', 'time');
   if (revokedAt !== Infinity && info.accuracy === undefined)
-    throw new VerificationError('TSA_ACCURACY_REQUIRED', 'INDETERMINATE', 'time');
+    return new VerificationError('TSA_ACCURACY_REQUIRED', 'INDETERMINATE', 'time');
 }
 
 /**
@@ -579,10 +616,10 @@ export function timestampTokenInfo(token, { certificate, signatureProfile = 'CER
 }
 
 /**
- * Verify a token as verifyTimestampToken does, but return a post-quantum subset failure
- * instead of raising it, so that a caller can finish its own algorithm-independent checks
- * first: INVALID still outranks it, and it outranks INDETERMINATE.
- * Returns { info, subsetFailure, revocation }.
+ * Verify a token as verifyTimestampToken does, but return a post-quantum subset failure instead of
+ * raising it, so that a caller can finish its own algorithm-independent checks first: INVALID still
+ * outranks it, and it outranks INDETERMINATE.
+ * Returns { info, subsetFailure, revocation }, or { info, profileFailure, revocation } as below.
  *
  * `revocation` judges the token by the CRLs that it carries, see embeddedRevocation. The caller
  * calls it with its own evidence of when the token existed, reports its `failure`, and treats its
@@ -592,7 +629,8 @@ export function timestampTokenInfo(token, { certificate, signatureProfile = 'CER
  * and the deadlines of the caller: `at`, by default that of the options, and `policy`.
  *
  * With `collectProfileFailure`, a token outside the selected CERTCONCORD-PQ profile that the
- * external verifier accepts, or rejects only for its signature algorithm, is returned as
+ * external verifier accepts, or rejects only for its signature algorithm, and one whose TSA key has
+ * an unknown algorithm are returned as
  * { info, profileFailure, revocation } instead of raising TSA_SIGNATURE_PROFILE_NOT_SELECTED, so that an
  * evidence-record walk can verify its later layers first. Under EXTERNAL-RFC3161, a token whose
  * only failure is an unselected signature algorithm is returned the same way, with that
@@ -607,13 +645,13 @@ export function evaluateTimestampToken(token, options, selection, hold) {
 function evaluatedToken(token, options, { collectProfileFailure = false, known } = {}, hold) {
   const { signatureProfile = 'CERTCONCORD-PQ', postQuantumSubset, certificate } = options;
   const subset = postQuantumSubsetSelected(postQuantumSubset, 'TSA_POST_QUANTUM_SUBSET');
-  let info,
+  let info, finishFailure,
     external,
     // The selected profile refuses a token with CRLs before it reads them.
     revocation = nothingShown;
   if (signatureProfile === 'EXTERNAL-RFC3161') {
     try {
-      ({ info, revocation } = externalToken(token, options, known, hold));
+      ({ info, revocation, finishFailure } = externalToken(token, options, known, hold));
     } catch (error) {
       if (collectProfileFailure && deferredSignatureAlgorithm.has(error))
         return {
@@ -627,8 +665,10 @@ function evaluatedToken(token, options, { collectProfileFailure = false, known }
   } else {
     requireThat(signatureProfile === 'CERTCONCORD-PQ', 'TSA_SIGNATURE_PROFILE');
     try {
-      info = verifySelectedTimestampToken(token, options, hold);
+      ({ info, finishFailure } = verifySelectedTimestampToken(token, options, hold));
     } catch (error) {
+      if (collectProfileFailure && deferredSignatureAlgorithm.has(error))
+        return { info: deferredSignatureAlgorithm.get(error), profileFailure: error, revocation };
       const outside = outsideSelectedProfile(error, token, options, known, hold),
         { failure } = outside;
       if (collectProfileFailure && failure.code === 'TSA_SIGNATURE_PROFILE_NOT_SELECTED')
@@ -637,6 +677,13 @@ function evaluatedToken(token, options, { collectProfileFailure = false, known }
     }
   }
   const failure = classifyTimestampSignature({ external, certificate, subset });
+  if (finishFailure) {
+    if (failure && isInvalid(failure)) throw failure;
+    if (failure && finishFailure.overall === 'INDETERMINATE' &&
+        !(collectProfileFailure && failure.code === 'PQ_SUBSET_CLASSICAL_TIMESTAMP'))
+      finishFailure = failure;
+    throw revokedOr(revocation, finishFailure);
+  }
   if (failure?.code === 'PQ_SUBSET_CLASSICAL_TIMESTAMP')
     return { info, subsetFailure: failure, revocation };
   if (failure) throw isInvalid(failure) ? failure : revokedOr(revocation, failure);
@@ -691,7 +738,7 @@ function verifySelectedTimestampToken(
   requireThat(
     info.hashOID === hashOID &&
       equal(info.imprint, imprint) &&
-      (nonce === undefined || info.nonce === nonce) &&
+      (nonce === undefined || sameNonce(info.nonce, nonce)) &&
       (!policy || info.policy === policy),
     'TSA_REQUEST_BINDING',
   );
@@ -716,9 +763,12 @@ function verifySelectedTimestampToken(
     hold,
   );
   rejectKnownRevocation(info, revokedAt);
-  if (checked.unsupported) throw new VerificationError(checked.unsupported, 'UNSUPPORTED');
-  finishTimestamp(info, revokedAt);
-  return info;
+  if (checked.unsupported) {
+    const error = new VerificationError(checked.unsupported, 'UNSUPPORTED');
+    if (checked.cert.keyFailure) deferredSignatureAlgorithm.set(error, info);
+    throw error;
+  }
+  return { info, finishFailure: finishTimestamp(info, revokedAt) };
 }
 export async function requestTimestamp(
   imprint,
@@ -766,7 +816,8 @@ export function cmsTimestampAttribute(token) {
 }
 export function verifyExternalTimestampToken(token, options, hold) {
   return reportingFaults(hold, (hold) => {
-    const { info, revocation } = externalToken(token, options, {}, hold);
+    const { info, revocation, finishFailure } = externalToken(token, options, {}, hold);
+    if (finishFailure) throw revokedOr(revocation, finishFailure);
     return unlessRevoked(info, revocation);
   });
 }
@@ -812,7 +863,7 @@ function externalTokenInfo(
   requireThat(
     info.hashOID === hashOID &&
       equal(info.imprint, imprint) &&
-      (nonce === undefined || info.nonce === nonce) &&
+      (nonce === undefined || sameNonce(info.nonce, nonce)) &&
       (!policy || info.policy === policy),
     'TSA_REQUEST_BINDING',
   );
@@ -880,11 +931,5 @@ function externalTokenInfo(
     shownRevocation.set(error, revocation);
     throw error;
   }
-  try {
-    finishTimestamp(info, revokedAt);
-  } catch (error) {
-    shownRevocation.set(error, revocation);
-    throw error;
-  }
-  return { info, revocation };
+  return { info, revocation, finishFailure: finishTimestamp(info, revokedAt) };
 }

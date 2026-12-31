@@ -1,4 +1,7 @@
+import { createPublicKey } from 'node:crypto';
+import { isUtf8 } from 'node:buffer';
 import {
+  ProtocolError,
   seq,
   der,
   integer,
@@ -14,6 +17,7 @@ import {
   random,
   sha256,
   sha512,
+  spki,
   now,
   b64u,
   requireThat,
@@ -25,13 +29,36 @@ import { requestBytes } from './transport.mjs';
 
 const PROFILE = '1.3.6.1.5.5.7.4.21';
 const MINUS_ONE = der(2, Buffer.from([255]));
+// The content of the bodies that this adapter selects: cp, p10cr, pkiconf and certConf (RFC 9810 section 5.1.2).
+const BODY_CONTENT = new Map([
+  [3, 0x30],
+  [4, 0x30],
+  [19, 5],
+  [24, 0x30],
+]);
 const explicit = (tag, body) => der(0xa0 + tag, body);
 const directoryName = (name) => explicit(4, name);
+
+function protectionKeyID(privateKey, senderCertificate) {
+  const publicKey = spki(createPublicKey(privateKey));
+  if (senderCertificate !== undefined) {
+    const certificate = parseCertificate(senderCertificate);
+    requireThat(equal(spki(certificate.publicKey), publicKey), 'CMP_SENDER_CERTIFICATE');
+    const ski = certificate.extensions.get('2.5.29.14');
+    if (ski) {
+      const value = parseDER(ski.value);
+      requireThat(value.tag === 4 && value.value.length, 'CMP_SENDER_KID');
+      return value.value;
+    }
+  }
+  return sha256(publicKey);
+}
 
 export function protectCMP({
   sender,
   recipient,
   privateKey,
+  senderCertificate,
   transactionID = random(),
   senderNonce = random(),
   recipNonce,
@@ -52,6 +79,7 @@ export function protectCMP({
     directoryName(recipient),
     explicit(0, generalizedTime(messageTime)),
     explicit(1, algID(privateKey.asymmetricKeyType)),
+    explicit(2, octet(protectionKeyID(privateKey, senderCertificate))),
     explicit(4, octet(transactionID)),
     explicit(5, octet(senderNonce)),
     ...(recipNonce ? [explicit(6, octet(recipNonce))] : []),
@@ -71,11 +99,14 @@ export function verifyCMP(
   { sender, recipient, publicKey, transactionID, recipNonce, at = now(), maxAge = 120 },
 ) {
   const root = parseDER(raw);
-  requireThat(root.tag === 48 && root.children.length === 3, 'CMP_MESSAGE');
+  requireThat(
+    root.tag === 48 && root.children.length === 3 && root.children[0].tag === 48,
+    'CMP_MESSAGE',
+  );
   const [header, body, protection] = root.children,
     h = header.children;
   requireThat(
-    h.length >= 7 &&
+    h.length >= 3 &&
       intValue(h[0]) === 3n &&
       equal(h[1].raw, directoryName(sender)) &&
       equal(h[2].raw, directoryName(recipient)),
@@ -127,15 +158,23 @@ export function verifyCMP(
   const info = f.get(8);
   let profile;
   if (info) {
+    const [type, value] = info.children?.[0]?.children ?? [];
     requireThat(
-      info.children.length === 1 && oidText(info.children[0].children[0]) === PROFILE,
+      info.children?.length === 1 && value && type.tag === 6 && oidText(type) === PROFILE,
       'CMP_GENERAL_INFO',
     );
-    const names = info.children[0].children[1].children;
-    requireThat(names.length === 1 && names[0].tag === 12, 'CMP_PROFILE');
+    const names = value.children;
+    requireThat(names?.length === 1 && names[0].tag === 12, 'CMP_PROFILE');
+    requireThat(isUtf8(names[0].value), 'CMP_PROFILE');
     profile = names[0].value.toString('utf8');
   }
   requireThat(body.tag >= 0xa0 && body.tag <= 0xba && body.children.length === 1, 'CMP_BODY');
+  const content = BODY_CONTENT.get(body.tag - 0xa0);
+  requireThat(
+    content === undefined ||
+      (body.children[0].tag === content && (content !== 5 || body.children[0].value.length === 0)),
+    'CMP_BODY',
+  );
   return {
     bodyTag: body.tag - 0xa0,
     body: body.children[0],
@@ -152,6 +191,7 @@ export class CMPService {
   constructor({
     journal,
     privateKey,
+    senderCertificate,
     sender,
     clientName,
     clientPublicKey,
@@ -166,9 +206,12 @@ export class CMPService {
       typeof authorize === 'function' && typeof issue === 'function',
       'CMP_POLICY_REQUIRED',
     );
+    // A certificate that does not fit the key is refused before a request is approved.
+    if (senderCertificate !== undefined) protectionKeyID(privateKey, senderCertificate);
     Object.assign(this, {
       journal,
       privateKey,
+      senderCertificate,
       sender,
       clientName,
       clientPublicKey,
@@ -194,6 +237,7 @@ export class CMPService {
         sender: this.sender,
         recipient: this.clientName,
         privateKey: this.privateKey,
+        senderCertificate: this.senderCertificate,
         transactionID: message.transactionID,
         senderNonce: nonce,
         recipNonce: message.senderNonce,
@@ -228,8 +272,9 @@ export class CMPService {
         profile: message.profile,
         expiresAt: now() + 300,
       };
-      this.journal.put('cmp', id, pending, 0);
+      const revision = this.journal.put('cmp', id, pending, 0);
       const certificate = await this.issue({ csr, approval, profile: message.profile });
+      let response;
       try {
         const issued = parseCertificate(certificate);
         requireThat(
@@ -238,7 +283,8 @@ export class CMPService {
         );
         const nonce = random(),
           body = seq(seq(seq(MINUS_ONE, seq(integer(0)), seq(explicit(0, certificate))))),
-          response = reply(3, body, nonce);
+          expiresAt = now() + 300;
+        response = reply(3, body, nonce);
         this.journal.put(
           'cmp',
           id,
@@ -248,13 +294,18 @@ export class CMPService {
             response,
             certificate,
             nonce,
-            expiresAt: now() + 300,
+            expiresAt,
           },
-          1,
+          revision,
         );
         return response;
       } catch (error) {
-        await this.#revokeUnconfirmed(id, pending, 1, certificate);
+        if (response) {
+          const stored = this.#completed(id, Buffer.from(certificate));
+          if (stored === undefined) throw error;
+          if (stored) return response;
+        }
+        await this.#revokeUnconfirmed(id, pending, certificate, error);
         throw error;
       }
     }
@@ -293,32 +344,76 @@ export class CMPService {
     return response;
   }
   // A certificate returned for a request that does not complete is recorded before it is
-  // handed to the rejection handler, so a handler failure leaves it for expire().
-  async #revokeUnconfirmed(id, pending, revision, certificate) {
-    const recorded =
-        certificate instanceof Uint8Array ? { certificate: Buffer.from(certificate) } : {},
-      row = { ...pending, ...recorded, state: 'REVOKING' };
-    this.journal.put('cmp', id, row, revision);
+  // handed to the rejection handler, so a handler failure leaves it for expire(). The transaction
+  // may have expired in the meantime, and the handler then knows the request only. It gets the
+  // certificate also when the record cannot be written: nothing else names it then.
+  async #revokeUnconfirmed(id, pending, certificate, error) {
+    const produced = certificate instanceof Uint8Array ? Buffer.from(certificate) : undefined,
+      row = { ...pending, ...(produced ? { certificate: produced } : {}), state: 'REVOKING' },
+      revision = this.#record(id, row);
     try {
-      await this.rejectCertificate(recorded.certificate, { transactionID: id, csr: pending.csr });
+      await this.rejectCertificate(row.certificate, { transactionID: id, csr: pending.csr });
     } catch {
+      if (produced && revision === undefined && this.#record(id, row) === undefined)
+        throw Object.assign(new ProtocolError('CMP_ISSUANCE_UNRECORDED'), { cause: error });
       return;
     }
-    this.journal.put('cmp', id, { ...row, state: 'REJECTED' }, revision + 1);
+    this.#record(id, { ...row, state: 'REJECTED' }, revision);
+  }
+  // A peer can have changed the state of a completed row since then. An unreadable row leaves the
+  // outcome of the write unknown.
+  #completed(id, certificate) {
+    try {
+      const row = this.journal.get('cmp', id);
+      return Boolean(row?.value.response) && equal(row.value.certificate, certificate);
+    } catch {
+      return undefined;
+    }
+  }
+  // Only the row of this request is changed. The error of the request is the one to report, not a
+  // second one of the journal.
+  #record(id, value, revision) {
+    try {
+      if (revision === undefined) {
+        const row = this.journal.get('cmp', id);
+        if (
+          !['PENDING_ISSUE', 'REVOKING', 'EXPIRED'].includes(row?.value.state) ||
+          !equal(row.value.csr, value.csr)
+        )
+          return;
+        revision = row.revision;
+      }
+      return this.journal.put('cmp', id, value, revision);
+    } catch {}
   }
   async expire() {
-    for (const row of this.journal.list('cmp')) {
-      const r = this.journal.get('cmp', row.id),
-        { state, expiresAt, certificate, csr } = r.value;
-      if (expiresAt > now()) continue;
-      if (['AWAITING_CONFIRMATION', 'PENDING_ISSUE', 'REVOKING'].includes(state)) {
-        // PENDING_ISSUE has no recorded certificate: the handler receives the request so the
-        // issuer can revoke whatever it issued for it.
-        await this.rejectCertificate(certificate, { transactionID: row.id, csr });
-        this.journal.put('cmp', row.id, { ...r.value, state: 'EXPIRED' }, r.revision);
-      } else if (state === 'PROCESSING')
-        this.journal.put('cmp', row.id, { ...r.value, state: 'EXPIRED' }, r.revision);
+    const failures = [];
+    for (const { id } of this.journal.list('cmp')) {
+      try {
+        const row = this.journal.get('cmp', id);
+        if (!row) continue;
+        const { state, expiresAt, certificate, csr } = row.value;
+        if (expiresAt > now()) continue;
+        if (['AWAITING_CONFIRMATION', 'PENDING_ISSUE', 'REVOKING'].includes(state)) {
+          // PENDING_ISSUE has no recorded certificate: the handler receives the request so the
+          // issuer can revoke whatever it issued for it. The row is taken first, so an issuance that
+          // is still running cannot complete it.
+          const revision = this.journal.put(
+            'cmp',
+            id,
+            { ...row.value, state: 'REVOKING' },
+            row.revision,
+          );
+          await this.rejectCertificate(certificate, { transactionID: id, csr });
+          if (this.journal.get('cmp', id)?.revision === revision)
+            this.journal.put('cmp', id, { ...row.value, state: 'EXPIRED' }, revision);
+        } else if (state === 'PROCESSING')
+          this.journal.put('cmp', id, { ...row.value, state: 'EXPIRED' }, row.revision);
+      } catch (error) {
+        failures.push(error);
+      }
     }
+    if (failures.length) throw failures[0];
   }
 }
 
@@ -346,6 +441,7 @@ export class CMPClient {
   constructor({
     url,
     privateKey,
+    senderCertificate,
     sender,
     recipient,
     serverPublicKey,
@@ -355,6 +451,7 @@ export class CMPClient {
     Object.assign(this, {
       url,
       privateKey,
+      senderCertificate,
       sender,
       recipient,
       serverPublicKey,
@@ -388,16 +485,18 @@ export class CMPClient {
     });
     requireThat(response.bodyTag === 3, 'CMP_RESPONSE_TYPE');
     requireThat(
-      response.body.children.length === 1 && response.body.children[0].children.length === 1,
+      response.body.children.length === 1 && response.body.children[0].children?.length === 1,
       'CMP_RESPONSE_COUNT',
     );
     const c = response.body.children[0].children[0].children;
     requireThat(
-      c.length === 3 &&
+      c?.length === 3 &&
         equal(c[0].raw, MINUS_ONE) &&
+        c[1].children?.[0]?.tag === 2 &&
         intValue(c[1].children[0]) === 0n &&
-        c[2].children.length === 1 &&
-        c[2].children[0].tag === 0xa0,
+        c[2].children?.length === 1 &&
+        c[2].children[0].tag === 0xa0 &&
+        c[2].children[0].children.length === 1,
       'CMP_CERTIFICATE_RESPONSE',
     );
     const certificate = c[2].children[0].children[0].raw;

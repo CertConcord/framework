@@ -2,10 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runFoundationDemo } from './foundation-demo.mjs';
 import { verifyPersonalMdoc, verifyMdocSignaturePackage } from './signer-mdoc.mjs';
+import { decodeJWS, signJWS } from './jose.mjs';
 import { evidenceLeaf, createEvidencePackage } from './evidence-plan.mjs';
 import { readControl } from './state.mjs';
 import { verificationOutcome } from './verification-result.mjs';
 import { CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
+import { dcbor, now } from './core.mjs';
+import { createVerifier } from './sdk/index.mjs';
 
 const outcome = (action) => {
   try {
@@ -94,4 +97,41 @@ test('signed personal mdoc v3 GOOD covers historical state in exported paths', a
       },
     });
   }
+});
+
+test('personal mdoc and retained document refuse an authenticated unselected status form', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
+  await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE, trustedTime: true, onComplete: (r) => {
+    const token = r.issuer.status.token(),
+      { header, payload } = decodeJWS(token),
+      claims = JSON.parse(payload);
+    const verifyCredential = (statusToken) =>
+      verifyPersonalMdoc(r.credential, { ...r.credentialTrust, seal: r.seal, statusToken,
+        at: now(), knowledgeTime: now() });
+    const documentWithStatus = (statusToken) => createEvidencePackage(
+      r.bundle.plan.profile,
+      r.bundle.objects.map((object) => object.type === 'CredentialStatusList'
+        ? evidenceLeaf(object.type, Buffer.from(statusToken)) : object),
+    );
+    const verifyDocument = (statusToken) => verifyMdocSignaturePackage(documentWithStatus(statusToken), r.trust);
+    const signed = (changes) => signJWS({ ...claims, ...changes }, r.issuer.privateKey, header);
+    for (const verify of [verifyCredential, verifyDocument]) {
+      assert.deepEqual(outcome(() => verify(token)), { overall: 'VALID' });
+      assert.deepEqual(outcome(() => verify(signed({ exp: undefined }))),
+        { overall: 'UNSUPPORTED', reason: 'STATUS_LIST_EXP_MISSING' });
+      assert.deepEqual(outcome(() => verify(signed({ iat: -1 }))),
+        { overall: 'UNSUPPORTED', reason: 'STATUS_LIST_IAT_NEGATIVE' });
+      assert.deepEqual(outcome(() => verify(signed({ exp: undefined, sub: claims.sub + '/wrong' }))),
+        { overall: 'INVALID', reason: 'STATUS_LIST_CONTEXT' });
+      assert.deepEqual(outcome(() => verify(signed({ iat: now() - 9, exp: now() - 1 }))),
+        { overall: 'INDETERMINATE', reason: 'STATUS_LIST_STALE' });
+    }
+    const sdk = createVerifier({ format: 'MDOC', trust: r.trust });
+    const supported = sdk.verify(dcbor(documentWithStatus(token)));
+    assert.equal(supported.overall, 'VALID');
+    const unsupported = sdk.verify(dcbor(documentWithStatus(signed({ exp: undefined }))));
+    assert.deepEqual([unsupported.overall, unsupported.reason], ['UNSUPPORTED', 'STATUS_LIST_EXP_MISSING']);
+    const stale = sdk.verify(dcbor(documentWithStatus(signed({ iat: now() - 9, exp: now() - 1 }))));
+    assert.deepEqual([stale.overall, stale.reason], ['INDETERMINATE', 'STATUS_LIST_STALE']);
+  } });
 });

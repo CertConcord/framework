@@ -6,6 +6,7 @@ import { deflateSync } from 'node:zlib';
 import { evaluateMdocSigningDocument, verifyPqMdocStatusList } from './mdoc-signing-pq.mjs';
 import { generate, b64u } from './core.mjs';
 import { signJWS } from './jose.mjs';
+import { issueCertificate, name } from './pki.mjs';
 
 // Preserve the component's original signed status tokens and complete mdoc bytes.
 const vector = JSON.parse(readFileSync(new URL('./vectors/pq-status-nbf-time.json', import.meta.url)));
@@ -117,6 +118,20 @@ test('a signed token that is both before nbf and past its TTL is INVALID, not ST
   assert.equal(status(token({ nbf: 200 }), 250).reason, 'MDOC_STATUS_TTL_EXPIRED');
 });
 
+test('the selected status token takes one spelling of its type', () => {
+  const { privateKey, publicKey } = generate('ml-dsa-65'), uri = 'https://example.invalid/pq-status';
+  for (const [typ, reason] of [
+    ['statuslist+jwt', undefined],
+    ['application/statuslist+jwt', 'JWS_TYPE'], ['StatusList+JWT', 'JWS_TYPE'], ['JWT', 'JWS_TYPE'],
+  ]) {
+    const token = signJWS({ iss: uri, sub: uri, iat: 100, ttl: 60, exp: 300,
+        status_list: { bits: 1, lst: b64u(deflateSync(Buffer.from([0]))) } }, privateKey, { typ }),
+      result = verifyPqMdocStatusList(token, { publicKey, uri, index: 0, at: 130, stateTime: 120 });
+    assert.equal(result.overall, reason ? 'INVALID' : 'VALID', typ);
+    if (reason) assert.equal(result.reason, reason, typ);
+  }
+});
+
 test('signed status expires at its exclusive bound', () => {
   const token = caseByID('pq-status-token-not-before-knowledge').evidence;
   const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
@@ -124,4 +139,22 @@ test('signed status expires at its exclusive bound', () => {
   const full = documentAt(token, claims.exp);
   assert.notEqual(status.overall, 'VALID');
   assert.notEqual(full.overall, 'VALID');
+});
+
+test('the status signing certificate ends at an exclusive issuance time', () => {
+  const { privateKey, publicKey } = generate('ml-dsa-65');
+  const uri = 'https://example.invalid/pq-status';
+  const subject = name('Synthetic status issuer');
+  const signingCertificate = issueCertificate({
+    publicKey, subject, issuer: subject, serial: 1, notBefore: 90, notAfter: 120,
+  }, privateKey);
+  const evaluate = (iat) => verifyPqMdocStatusList(signJWS({
+    iss: uri, sub: uri, iat, ttl: 60, exp: 180,
+    status_list: { bits: 1, lst: b64u(deflateSync(Buffer.from([0]))) },
+  }, privateKey, { typ: 'statuslist+jwt' }), {
+    publicKey, uri, index: 0, at: 120, signingCertificate,
+  });
+  assert.equal(evaluate(119).overall, 'VALID');
+  assert.deepEqual(evaluate(120),
+    { status: 'INVALID', overall: 'INVALID', reason: 'MDOC_STATUS_INVALID' });
 });

@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import { registerHooks, syncBuiltinESMExports } from 'node:module';
 import { setImmediate as immediate } from 'node:timers/promises';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { ALGORITHM_PROTECTION } from './cms-signer-attributes.mjs';
+import { OPERATION_NAMESPACE } from './organization-delegation-state.mjs';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { Journal, readControl } from './state.mjs';
@@ -22,6 +29,7 @@ import {
   generateSigner,
   resignCMS,
 } from './cms-signer-fixtures.mjs';
+import { requireCompletionCapacity } from './organization-delegation-state.mjs';
 
 const accepted = (result, status) => {
   assert.equal(result.overall, 'VALID', JSON.stringify(result.checks));
@@ -333,6 +341,47 @@ for (const method of ['execute', 'reconcile']) {
     }
   });
 }
+
+for (const [name, read] of [
+  [
+    'a failed read of',
+    () => {
+      throw Error('read unavailable');
+    },
+  ],
+  ['no row for', () => undefined],
+])
+  test(`${name} the gateway result does not reopen a completed operation`, async () => {
+    const f = createOrganizationFixture();
+    try {
+      const { result } = f.journal;
+      let failing = false;
+      f.journal.result = function (...args) {
+        if (failing) return read();
+        return result.apply(this, args);
+      };
+      const app = new OrganizationDelegationApplication(f.applicationOptions);
+      authorize(f, app);
+      const first = accepted(await app.execute({ operationID: f.operationID }));
+      f.context.operator.active = false;
+      failing = true;
+      for (const method of ['execute', 'reconcile']) {
+        const denied = rejected(
+          await app[method]({
+            operationID: f.operationID,
+            ...(method === 'reconcile' ? { signature: first.signature } : {}),
+          }),
+          'INVALID',
+        );
+        assert.equal(denied.status, 'OUTPUT_WITHHELD');
+        assert.equal(denied.executionStatus, 'COMPLETED');
+        assert.equal(denied.effectMayHaveOccurred, true);
+      }
+      assert.equal(f.calls.sign, 1);
+    } finally {
+      f.close();
+    }
+  });
 
 test('organization pins the resolver identity while allowing its fixed state to revoke permission', () => {
   const f = createOrganizationFixture();
@@ -702,7 +751,13 @@ test('organization missing document does not hide a fault of the CMS attributes'
         const root = c.parseDER(objects.find((value) => value.type === 'CMS').payload),
           signedData = root.children[1].children[0].children.map((node) => node.raw),
           signer = c.parseDER(signedData.at(-1)).children[0].children.map((node) => node.raw),
-          attributes = c.set(...c.parseDER(signer[3]).children.map((node) => node.raw), ...add);
+          attributes = c.set(
+            ...c
+              .parseDER(signer[3])
+              .children.filter((node) => !protectedAttribute(node))
+              .map((node) => node.raw),
+            ...add,
+          );
         signer[3] = c.der(0xa0, c.parseDER(attributes).value);
         signer[5] = c.octet(c.sign(attributes, f.keys.seal.privateKey));
         signedData[signedData.length - 1] = c.set(c.seq(...signer, ...unsigned));
@@ -760,3 +815,342 @@ test('organization missing document does not hide a fault of the CMS attributes'
     f.close();
   }
 });
+
+function largeDocument(f, size) {
+  const input = f.prepareInput();
+  input.document = Buffer.alloc(size, 0x61);
+  input.sim.documents[0].digest = c.sha512(input.document);
+  return input;
+}
+
+test('organization refuses a document one byte beyond six MiB', () => {
+  const f = createOrganizationFixture();
+  try {
+    const app = new OrganizationDelegationApplication(f.applicationOptions);
+    const result = rejected(app.prepare(largeDocument(f, 6 * 1024 * 1024 + 1)), 'UNSUPPORTED');
+    assert.equal(result.reason, 'ORG_CAPABILITY_LIMIT');
+    assert.equal(f.calls.sign, 0);
+  } finally {
+    f.journal.close();
+  }
+});
+
+function enlargeStatusMaterial(f, count = 10, bytes = 110000) {
+  const originals = f.context.statusMaterial;
+  const padding = c.seq(c.oid('1.3.6.1.4.1.55555.91.40'), c.set(c.octet(Buffer.alloc(bytes))));
+  f.context.statusMaterial = originals.flatMap((entry) => {
+    const body = readControl(entry.cms, 'OrganizationDelegationStatus', entry.issuerCertificate);
+    return Array.from({ length: count }, (_, index) => ({
+      ...entry,
+      cms: p.signCMS(
+        {
+          content: c.D('OrganizationDelegationStatus', { ...body, epoch: index + 1 }),
+          certificate: entry.issuerCertificate,
+          additionalAttributes: [padding],
+        },
+        f.keys.status.privateKey,
+      ),
+    }));
+  });
+  // The limit of one statement is another one.
+  assert.ok(f.context.statusMaterial.every(({ cms }) => cms.length <= 131072));
+}
+
+test('organization refuses an oversized completion before signing controls', (t) => {
+  const f = createOrganizationFixture();
+  try {
+    const app = new OrganizationDelegationApplication(f.applicationOptions);
+    prepareAndApprove(f, app, largeDocument(f, 5 * 1024 * 1024));
+    enlargeStatusMaterial(f);
+    // The control keys sign in this process, so the signatures of the platform are counted.
+    const { mock } = t.mock.method(crypto, 'sign');
+    syncBuiltinESMExports();
+    const result = rejected(app.authorize({ operationID: f.operationID }), 'UNSUPPORTED');
+    assert.equal(mock.callCount(), 0);
+    mock.restore();
+    syncBuiltinESMExports();
+    assert.equal(result.reason, 'ORG_CAPABILITY_LIMIT', JSON.stringify(result.checks));
+    const row = f.journal.list('organization-delegation-operation')[0];
+    const held = f.journal.get('organization-delegation-operation', row.id).value;
+    assert.equal(held.serverNonceConsumed, false);
+    assert.equal(held.authorization, undefined);
+    assert.equal(f.calls.sign, 0);
+    assert.equal(f.journal.result(c.b64u(f.operationID)), undefined);
+  } finally {
+    f.journal.close();
+  }
+});
+
+test('organization rechecks completion size before the gateway signs', async () => {
+  const f = createOrganizationFixture();
+  try {
+    const app = new OrganizationDelegationApplication(f.applicationOptions);
+    prepareAndApprove(f, app, largeDocument(f, 5 * 1024 * 1024));
+    accepted(app.authorize({ operationID: f.operationID }), 'AUTHORIZED');
+    enlargeStatusMaterial(f, 14, 118000);
+    const result = rejected(await app.execute({ operationID: f.operationID }), 'UNSUPPORTED');
+    assert.equal(result.reason, 'ORG_CAPABILITY_LIMIT');
+    assert.equal(f.calls.sign, 0);
+    assert.equal(f.journal.result(c.b64u(f.operationID)), undefined);
+  } finally {
+    f.journal.close();
+  }
+});
+
+test('a six MiB organization document completes and survives journal reopen', async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'organization-document-'));
+  const path = join(directory, 'operations.sqlite');
+  const f = createOrganizationFixture({ path });
+  let journal = f.journal;
+  t.after(() => {
+    journal.close();
+    rmSync(directory, { recursive: true, force: true });
+  });
+  const app = new OrganizationDelegationApplication(f.applicationOptions);
+  const input = largeDocument(f, 6 * 1024 * 1024);
+  prepareAndApprove(f, app, input);
+  accepted(app.authorize({ operationID: f.operationID }), 'AUTHORIZED');
+  const signed = accepted(await app.execute({ operationID: f.operationID }), 'COMPLETED');
+  journal.close();
+  journal = new Journal(path);
+  const index = journal.list('organization-delegation-operation')[0];
+  const { value } = journal.get('organization-delegation-operation', index.id);
+  assert.equal(value.status, 'COMPLETED');
+  assert.ok(c.equal(value.document, input.document));
+  assert.ok(c.equal(value.bundle, signed.bundle));
+  const reopened = new OrganizationDelegationApplication({ ...f.applicationOptions, journal });
+  const retrieved = reopened.getOperationResult({ operationID: f.operationID });
+  assert.equal(retrieved.originalStatus, 'COMPLETED');
+  assert.ok(c.equal(retrieved.record.bundle, signed.bundle));
+  const repeated = accepted(await reopened.execute({ operationID: f.operationID }), 'COMPLETED');
+  assert.ok(c.equal(repeated.bundle, signed.bundle));
+  assert.equal(f.calls.sign, 1);
+});
+
+test('the completion bound covers a later certificate status and little more', async () => {
+  const limit = 16 * 1024 * 1024,
+    stored = (f) => {
+      const row = f.journal.db
+        .prepare("SELECT value FROM state WHERE namespace='organization-delegation-operation'")
+        .get();
+      return row.value.length;
+    };
+  const complete = async (size, accept) => {
+    const f = createOrganizationFixture();
+    try {
+      enlargeStatusMaterial(f, 9, 118000);
+      const app = new OrganizationDelegationApplication(f.applicationOptions);
+      prepareAndApprove(f, app, largeDocument(f, size));
+      const authorized = app.authorize({ operationID: f.operationID });
+      if (!accept) {
+        assert.equal(rejected(authorized, 'UNSUPPORTED').reason, 'ORG_CAPABILITY_LIMIT');
+        return undefined;
+      }
+      accepted(authorized, 'AUTHORIZED');
+      accepted(await app.execute({ operationID: f.operationID }), 'COMPLETED');
+      return stored(f);
+    } finally {
+      f.journal.close();
+    }
+  };
+  // The record has the document twice. The current status of the fixture is shorter than 16 KiB, and
+  // one of 128 KiB has to fit too.
+  const size = 1024 * 1024,
+    free = (limit - (await complete(size, true))) / 2,
+    status = (128 * 1024) / 2;
+  assert.ok(free > 0 && size + free < 6 * 1024 * 1024);
+  await complete(Math.floor(size + free - status + 8 * 1024 + 1024), false);
+  assert.ok((await complete(Math.floor(size + free - status - 1024), true)) > limit - 140 * 1024);
+});
+
+test('organization does not refuse a recorded signature for the size of the package', async () => {
+  const f = createOrganizationFixture();
+  try {
+    const { put } = f.journal;
+    let failing = true;
+    f.journal.put = function (namespace, id, value, revision) {
+      if (failing && value.bundle) throw Error('package write unavailable');
+      return put.call(this, namespace, id, value, revision);
+    };
+    const app = new OrganizationDelegationApplication(f.applicationOptions);
+    prepareAndApprove(f, app, largeDocument(f, 5 * 1024 * 1024));
+    accepted(app.authorize({ operationID: f.operationID }), 'AUTHORIZED');
+    const pending = rejected(await app.execute({ operationID: f.operationID }), 'INDETERMINATE');
+    assert.equal(pending.status, 'OUTPUT_PENDING');
+    enlargeStatusMaterial(f, 14, 118000);
+    failing = false;
+    const large = rejected(await app.execute({ operationID: f.operationID }), 'INDETERMINATE');
+    assert.equal(large.reason, 'ORG_PACKAGE_PERSISTENCE_UNAVAILABLE');
+    assert.equal(large.status, 'OUTPUT_PENDING');
+    assert.equal(f.calls.sign, 1);
+  } finally {
+    f.journal.close();
+  }
+});
+
+test('organization compares a repeated preparation before it applies the document limit', () => {
+  const f = createOrganizationFixture();
+  try {
+    const app = new OrganizationDelegationApplication(f.applicationOptions);
+    prepareAndApprove(f, app, largeDocument(f, 1024));
+    const result = rejected(app.prepare(largeDocument(f, 6 * 1024 * 1024 + 1)), 'INVALID');
+    assert.equal(result.reason, 'IDEMPOTENCY_CONFLICT');
+  } finally {
+    f.journal.close();
+  }
+});
+
+test('the size of a CMS is known before it is signed', () => {
+  for (const type of ['ml-dsa-65', 'ml-dsa-87']) {
+    const key = c.generate(type),
+      subject = p.name('Synthetic size signer');
+    const certificate = p.issueCertificate(
+      {
+        publicKey: key.publicKey,
+        subject,
+        issuer: subject,
+        serial: 1,
+        profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1',
+      },
+      key.privateKey,
+    );
+    for (const detached of [false, true])
+      for (const length of [0, 100, 127, 128, 65535, 70000]) {
+        const prepared = p.prepareCMS({ content: Buffer.alloc(length), certificate, detached }),
+          signature = c.sign(prepared.tbs, key.privateKey);
+        assert.equal(
+          prepared.encodedSize(c.ALG[type].signatureLength),
+          prepared.finish(signature).length,
+        );
+      }
+    const prepared = p.prepareCMS({ content: Buffer.alloc(1), certificate });
+    for (const length of [undefined, -1, 0, 1.5, 65537, Number.MAX_SAFE_INTEGER])
+      assert.throws(() => prepared.encodedSize(length), { code: 'SIGNATURE_LENGTH' });
+  }
+});
+
+test('the capacity check changes only the error of the size limit', () => {
+  const error = Error('unreadable record');
+  const record = {
+    get value() {
+      throw error;
+    },
+  };
+  assert.throws(
+    () => requireCompletionCapacity(record),
+    (thrown) => thrown === error,
+  );
+  assert.throws(() => requireCompletionCapacity({ value: Buffer.alloc(16 * 1024 * 1024) }), {
+    code: 'ORG_CAPABILITY_LIMIT',
+    overall: 'UNSUPPORTED',
+  });
+});
+
+function storedOperation(f) {
+  const [entry] = f.journal.list(OPERATION_NAMESPACE);
+  return { id: entry.id, ...f.journal.get(OPERATION_NAMESPACE, entry.id) };
+}
+const protectedAttribute = (node) => c.oidText(node.children[0]) === ALGORITHM_PROTECTION;
+
+function changedApplicationClass(label, from, to) {
+  const changed = new URL('./organization-delegation.mjs?' + label, import.meta.url).href;
+  const hook = registerHooks({
+    load(url, context, nextLoad) {
+      const result = nextLoad(url, context);
+      if (url !== changed) return result;
+      const source = result.source.toString();
+      assert(source.includes(from));
+      return { ...result, source: source.replace(from, to) };
+    },
+  });
+  return import(changed)
+    .then(({ OrganizationDelegationApplication }) => OrganizationDelegationApplication)
+    .finally(() => hook.deregister());
+}
+const legacyApplicationClass = () =>
+  changedApplicationClass(
+    'legacy-preparation',
+    'includeAlgorithmProtection,\n    context:',
+    'includeAlgorithmProtection: false,\n    context:',
+  );
+
+for (const signed of [false, true])
+  test(`organization finishes a legacy preparation ${signed ? 'with' : 'without'} a stored signature`, async () => {
+    const Legacy = await legacyApplicationClass(),
+      f = createOrganizationFixture();
+    try {
+      const legacy = new Legacy(f.applicationOptions);
+      authorize(f, legacy);
+      const old = storedOperation(f);
+      assert.equal(c.parseDER(old.value.tbs).children.some(protectedAttribute), false);
+      if (signed) {
+        accepted(await legacy.execute({ operationID: f.operationID }), 'COMPLETED');
+        const done = storedOperation(f);
+        f.journal.put(OPERATION_NAMESPACE, done.id, old.value, done.revision);
+      }
+      const app = new OrganizationDelegationApplication(f.applicationOptions);
+      const result = accepted(await app.execute({ operationID: f.operationID }), 'COMPLETED');
+      const cms = p.verifyCMS(result.cms, { content: f.document });
+      assert.deepEqual(cms.tbs, old.value.tbs);
+      assert.equal(f.calls.sign, 1);
+    } finally {
+      f.close();
+    }
+  });
+
+test('organization capacity is estimated with the retained form of the preparation', async () => {
+  const Legacy = await legacyApplicationClass(),
+    sizes = [],
+    Observed = await changedApplicationClass(
+      'observed-capacity',
+      'const bundle = this.#bundle(\n      context,\n      operation,\n      result,\n      cms,',
+      'globalThis.organizationCapacity(cms.length);\n    $&',
+    );
+  globalThis.organizationCapacity = (length) => sizes.push(length);
+  try {
+    for (const Preparing of [Legacy, OrganizationDelegationApplication]) {
+      const f = createOrganizationFixture();
+      try {
+        authorize(f, new Preparing(f.applicationOptions));
+        const app = new Observed(f.applicationOptions);
+        sizes.length = 0;
+        const result = accepted(await app.execute({ operationID: f.operationID }), 'COMPLETED');
+        assert.deepEqual(new Set(sizes), new Set([result.cms.length]));
+      } finally {
+        f.close();
+      }
+    }
+  } finally {
+    delete globalThis.organizationCapacity;
+  }
+});
+
+for (const duplicate of [false, true])
+  test(`organization refuses a retained CMS protection ${duplicate ? 'duplicate' : 'mismatch'} before signing`, async () => {
+    const f = createOrganizationFixture();
+    try {
+      const app = new OrganizationDelegationApplication(f.applicationOptions);
+      authorize(f, app);
+      const { id, value, revision } = storedOperation(f),
+        attrs = c.parseDER(value.tbs).children,
+        attribute = attrs.find(protectedAttribute);
+      assert(attribute);
+      const changed = duplicate
+        ? [...attrs.map((a) => a.raw), attribute.raw]
+        : attrs.map((a) => (a === attribute ? p.attribute(ALGORITHM_PROTECTION, c.seq()) : a.raw));
+      f.journal.put(OPERATION_NAMESPACE, id, { ...value, tbs: c.set(...changed) }, revision);
+      // The current state is still observed: its findings stand beside this one.
+      f.hooks.authority = () => ({ overall: 'INVALID', reason: 'AUTHORITY_REVOKED' });
+      const denied = rejected(await app.execute({ operationID: f.operationID }), 'INVALID');
+      assert(denied.checks.some((check) => check.reason === 'AUTHORITY_REVOKED'));
+      f.hooks.authority = undefined;
+      assert.equal(denied.reason, 'ORG_PREPARATION_BINDING');
+      assert.equal(f.calls.sign, 0);
+      const current = storedOperation(f);
+      f.journal.put(OPERATION_NAMESPACE, id, value, current.revision);
+      accepted(await app.execute({ operationID: f.operationID }), 'COMPLETED');
+      assert.equal(f.calls.sign, 1);
+    } finally {
+      f.close();
+    }
+  });

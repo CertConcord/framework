@@ -394,3 +394,73 @@ test('ACME DNS still binds the issued certificate public key to the CSR', async 
   );
   assert.equal(f.snapshot().value.certificateRevoked, true);
 });
+
+test('ACME revokes and records a certificate when the order cannot be completed', async (t) => {
+  const v = vector('ascii-single');
+  for (const [label, fails, status] of [
+    ['the last write fails', (value) => value.status === 'valid', 'invalid'],
+    ['every later write fails', (value) => value.status !== 'processing', 'processing'],
+  ]) {
+    const f = await fixture(t, v),
+      put = f.journal.put.bind(f.journal);
+    f.journal.put = (namespace, id, value, ...rest) => {
+      if (namespace === 'acme-order' && fails(value)) throw Error('SYNTHETIC_WRITE_FAILURE');
+      return put(namespace, id, value, ...rest);
+    };
+    await assert.rejects(
+      f.post(f.path, { csr: csrBytes(v).toString('base64url') }),
+      {
+        message: 'SYNTHETIC_WRITE_FAILURE',
+      },
+      label,
+    );
+    assert.deepEqual(
+      f.revoked.map((x) => Buffer.from(x)),
+      [Buffer.from(certificateBytes(v))],
+      label,
+    );
+    const { value } = f.snapshot();
+    assert.equal(value.status, status, label);
+    assert.equal(value.certificatePEM, undefined, label);
+    if (status === 'invalid') {
+      assert.deepEqual(value.certificateHash, createHash('sha512').update(f.revoked[0]).digest());
+      assert.equal(value.certificateRevoked, true);
+    }
+  }
+});
+
+test('ACME records a revoked certificate when the journal answers again', async (t) => {
+  const v = vector('ascii-single'),
+    f = await fixture(t, v),
+    put = f.journal.put.bind(f.journal);
+  let failures = 2;
+  f.journal.put = (namespace, id, value, ...rest) => {
+    if (namespace === 'acme-order' && value.status !== 'processing' && failures-- > 0)
+      throw Error('SYNTHETIC_WRITE_FAILURE');
+    return put(namespace, id, value, ...rest);
+  };
+  await assert.rejects(f.post(f.path, { csr: csrBytes(v).toString('base64url') }), {
+    message: 'SYNTHETIC_WRITE_FAILURE',
+  });
+  assert.equal(f.revoked.length, 1);
+  assert.equal(f.snapshot().value.status, 'invalid');
+  assert.equal(f.snapshot().value.certificateRevoked, true);
+});
+
+test('ACME completes an order whose last write was stored without a confirmation', async (t) => {
+  const v = vector('ascii-single'),
+    f = await fixture(t, v),
+    put = f.journal.put.bind(f.journal);
+  f.journal.put = (namespace, id, value, ...rest) => {
+    const result = put(namespace, id, value, ...rest);
+    if (value.status === 'valid' && namespace === 'acme-order')
+      throw Error('SYNTHETIC_WRITE_FAILURE');
+    return result;
+  };
+  const completed = await f.post(f.path, { csr: csrBytes(v).toString('base64url') });
+  assert.equal(completed.json.status, 'valid');
+  assert.deepEqual(f.revoked, []);
+  assert.equal(f.snapshot().value.status, 'valid');
+  const path = new URL(completed.json.certificate).pathname;
+  assert.match((await f.post(path, null)).body.toString(), /BEGIN CERTIFICATE/);
+});

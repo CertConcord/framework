@@ -447,8 +447,10 @@ test('an ML-DSA-44 mirror cosignature is verified but never produced', () => {
 test('K1: CA and mirror cosigners admit ML-DSA-87 (and verify-only ML-DSA-44), decided from the SPKI before signatures', () => {
   const tbs = m.createMTCTBS(fields(c.generate('ml-dsa-65')), { caID, logNumber, index: 0 }),
     entries = [m.logEntryFromTBS(tbs)],
-    unknown = { id: '32473.99', privateKey: bindClassicalFixture(generateKeyPairSync('ed25519')).privateKey },
-    raw = m.issueMTC(tbs, { entries, index: 0, caID, logNumber, cosigners: [...cosigners, unknown] });
+    issued = m.issueMTC(tbs, { entries, index: 0, caID, logNumber, cosigners }),
+    proof = m.decodeProof(p.parseCertificate(issued).signature),
+    raw = p.certificateFromTBS(tbs, p.OID.mtc, m.encodeProof({ ...proof,
+      signatures: [...proof.signatures, { cosignerID: '32473.99', signature: c.random(64) }] }));
   // Control: all ML-DSA-87; an unknown cosigner ID is ignored whatever its algorithm.
   assert.equal(m.verifyMTC(raw, trust).mode, 'STANDALONE');
   const unsupported = { code: 'MTC_COSIGNER_ALGORITHM', overall: 'UNSUPPORTED' };
@@ -485,4 +487,30 @@ test('K1: CA and mirror cosigners admit ML-DSA-87 (and verify-only ML-DSA-44), d
     members: [mirrors[0], { ...mirrors[1], publicKey: bindClassicalFixture(generateKeyPairSync('ed25519')).publicKey }], threshold: 2,
     policyHash, rtmHash, membershipEpoch: 1 });
   assert.throws(() => store.accept(Buffer.alloc(0)), unsupported);
+});
+
+test('issueMTC signs only the entry that the serial number names, with keys that the verifier admits', () => {
+  const caID = '32473.7', key = c.generate('ml-dsa-87'), at = c.now(),
+    tbs = (logNumber, index) => m.createMTCTBS({ publicKey: c.generate('ml-dsa-65').publicKey,
+      subject: p.name('Synthetic holder'), notBefore: at - 60, notAfter: at + 3600,
+      profileID: 'CERTCONCORD-PERSON-SIGN-v1' }, { caID, logNumber, index }),
+    issue = (request, { index = 0, logNumber = 1, signer = key, others = [] } = {}) => {
+      const entry = m.logEntryFromTBS(request);
+      return m.issueMTC(request, { entries: [entry, entry], index, caID, logNumber,
+        cosigners: [{ id: caID, privateKey: signer.privateKey }, ...others],
+        profileID: 'CERTCONCORD-PERSON-SIGN-v1' });
+    };
+  assert(issue(tbs(1, 0)));
+  assert(issue(tbs(1, 1), { index: 1 }));
+  assert(issue(tbs(2, 1), { index: 1, logNumber: 2 }));
+  for (const [request, options] of [[tbs(1, 1), {}], [tbs(1, 0), { index: 1 }], [tbs(1, 0), { logNumber: 2 }]])
+    assert.throws(() => issue(request, options), { code: 'MTC_SERIAL' });
+  for (const algorithm of ['ml-dsa-65', 'ml-dsa-44']) {
+    const signer = generateKeyPairSync(algorithm);
+    assert.throws(() => issue(tbs(1, 0), { signer }), { overall: 'UNSUPPORTED', code: 'MTC_COSIGNER_ALGORITHM' });
+    assert.throws(() => issue(tbs(1, 0), { others: [{ id: '32473.8', privateKey: signer.privateKey }] }),
+      { overall: 'UNSUPPORTED', code: 'MTC_COSIGNER_ALGORITHM' });
+  }
+  const second = c.generate('ml-dsa-87');
+  assert(issue(tbs(1, 0), { others: [{ id: '32473.8', privateKey: second.privateKey }] }));
 });

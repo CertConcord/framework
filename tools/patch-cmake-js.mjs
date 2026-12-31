@@ -47,9 +47,9 @@ if (sourceHash === originalHash) {
 }
 
 const originalPackageHash = 'fbe6f05aa6f2964468ff263f9f63866f5784305a075972fc3e101f372ee7f7d1';
-const patchedPackageHash = '340a61d91252683b0e7d83a2898c703abb5dd207835eec618510a85eb27ce113';
+const patchedPackageHash = '69df0f811ee1fc4717b7b2d57b0a64969761e3489f138f2fd0d82fff4ba39c33';
 const oldDependency = '"tar": "^7.5.6"';
-const updatedDependency = '"tar": "8.0.2"';
+const updatedDependency = '"tar": "8.1.12"';
 const packageHash = sha256(packageSource);
 if (packageHash === originalPackageHash) {
   if (packageSource.split(oldDependency).length !== 2) throw Error('cmake-js package source changed');

@@ -162,9 +162,15 @@ export interface CommonTrust {
     | { signatureProfile?: 'CERTCONCORD-PQ'; trustedIssuerName?: never }
     | { signatureProfile: 'EXTERNAL-RFC3161'; trustedIssuerName: Buffer }
   );
-  passkeyStatus?: (binding: unknown, time: { at: number; knowledgeTime: number }) => boolean;
+  passkeyStatus?: (
+    binding: unknown,
+    time: { at: number; knowledgeTime: number },
+  ) => boolean | AuthorityDecision;
   executionBindingCertificate?: Buffer;
-  executionStatus?: (binding: unknown, time: { at: number; knowledgeTime: number }) => boolean;
+  executionStatus?: (
+    binding: unknown,
+    time: { at: number; knowledgeTime: number },
+  ) => boolean | AuthorityDecision;
   /**
    * Admitted issuers of a separately disclosed HUMAN_MDOC qualification credential, by
    * exact issuer certificate pin without chain building. The profile defaults from the key:
@@ -235,6 +241,11 @@ export interface MdocTrust extends CommonTrust {
      * mirrors is UNSUPPORTED PQ_SUBSET_TRANSPARENCY_THRESHOLD. A verify-only ed25519-log key is allowed.
      */
     postQuantumSubset?: 'CERTCONCORD-PQ-SUBSET-v1';
+    /**
+     * Whether ML-DSA-44 mirror cosignatures count toward the threshold; false when absent. A
+     * proof that reaches it only with them is UNSUPPORTED CREDENTIAL_LOG_MIRROR_ALGORITHM.
+     */
+    countMlDsa44?: boolean;
   };
   docType?: string;
   /** Defaults from the pinned issuer key: MDOC_SIGNING_PQ_V3 for ML-DSA-65, otherwise ISO_MDOC. */
@@ -334,10 +345,25 @@ export interface MdocSigningDocumentInput {
   statusAudience?: string;
   /** Synchronous relying-party issuer policy; only overall VALID admits the issuer. */
   authorizeIssuer: (context: MdocSigningIssuerContext) => { overall: VerificationOutcome };
+  /** Synchronous relying-party policy for the signer of a status token under a historical v2 profile. */
+  authorizeStatusIssuer?: (context: {
+    issuer: string;
+    profileID: string;
+    purpose: 'STATUS_SIGN';
+    uri: string;
+    certificate: Buffer;
+    /** SHA-256 in lowercase hexadecimal. */
+    signatureHash: string;
+    stateTime: number;
+    knowledgeTime: number;
+    tokenTimes: unknown;
+  }) => { overall: VerificationOutcome };
   profileID?: MdocSigningV3Profile | MdocSigningLegacyProfile;
   documentKeyMode?: 'INDEPENDENT_PQ' | 'DEVICE_KEY' | 'PASSKEY_KEY';
   /** Only the Boolean true enables a historical v2 profile ID. */
   allowLegacyClassical?: boolean;
+  classicalDeadlines?: CommonTrust['classicalDeadlines'];
+  classicalCoverage?: CommonTrust['classicalCoverage'];
 }
 export type MdocSigningDocumentResult =
   | { overall: 'INVALID' | 'INDETERMINATE' | 'UNSUPPORTED'; reason: string }

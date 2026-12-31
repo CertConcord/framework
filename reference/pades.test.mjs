@@ -14,6 +14,8 @@ import {
   independentTimestamp,
   loadPAdES,
   absentCapability,
+  appendRevision,
+  fixtureState,
   decision,
   expectOverall,
   cmsView,
@@ -345,3 +347,93 @@ test(
     expectOverall(await pending, 'VALID');
   },
 );
+
+test(
+  'a prepared signature declares its extension and keeps the present ones',
+  selected,
+  async () => {
+    const spec = (level) => `<< /BaseVersion /1.7 /ExtensionLevel ${level} >>`,
+      root = fixtureState(f.pdf).root,
+      size = fixtureState(f.pdf).size;
+    const withCatalog = (entry, objects = []) =>
+      appendRevision(f.pdf, [
+        {
+          number: root,
+          body: fixtureState(f.pdf)
+            .objects.get(root)
+            .body.replace(/>>\s*$/, `${entry} >>`),
+        },
+        ...objects,
+      ]);
+    const declared = (pdf) => {
+      const { objects } = fixtureState(pdf),
+        reference = (text) =>
+          text.replace(/\/(Extensions|ESIC|ADBE) (\d+) 0 R/g, (_, key, id) =>
+            reference(`/${key} ${objects.get(Number(id)).body}`),
+          );
+      return [
+        ...reference(objects.get(root).body).matchAll(
+          /\/(ESIC|ADBE)\s*<<\s*\/BaseVersion\s*\/1\.7\s*\/ExtensionLevel\s*(\d)\s*>>/g,
+        ),
+      ].map(([, key, level]) => key + level);
+    };
+    const reference = `/Extensions ${size} 0 R`;
+    for (const [entry, expected, objects] of [
+      ['', ['ADBE8']],
+      ['/Extensions << >>', ['ADBE8']],
+      [`/Extensions << /ESIC ${spec(1)} >>`, ['ESIC1', 'ADBE8']],
+      [`/Extensions << /ESIC ${spec(2)} >>`, ['ESIC2']],
+      [`/Extensions << /ADBE ${spec(8)} >>`, ['ADBE8']],
+      [`/Extensions << /ESIC ${spec(1)} /ADBE ${spec(8)} >>`, ['ESIC1', 'ADBE8']],
+      [reference, ['ADBE8'], ['<< >>']],
+      [reference, ['ESIC1', 'ADBE8'], [`<< /ESIC ${size + 1} 0 R >>`, spec(1)]],
+      [reference, ['ESIC2'], [`<< /ESIC ${size + 1} 0 R >>`, spec(2)]],
+    ]) {
+      const input = withCatalog(
+        entry,
+        objects?.map((body, index) => ({ number: size + index, body })),
+      );
+      let pdf = await f.sign(api, { pdf: input });
+      assert.deepEqual(declared(pdf), expected, entry);
+      for (const level of ['B', 'T', 'LT']) {
+        if (level !== 'B') ({ pdf } = await f.augment(api, pdf, level));
+        expectOverall(await decision(api, f, pdf, level), 'VALID');
+        assert.deepEqual(declared(pdf), expected, entry);
+      }
+    }
+    // After the approval signature of another producer its declarations stay as they are.
+    let { pdf } = independentApproval(f, { pdf: withCatalog('/Extensions << >>') });
+    for (const level of ['T', 'LT']) {
+      ({ pdf } = await f.augment(api, pdf, level));
+      expectOverall(await decision(api, f, pdf, level), 'VALID');
+      assert.deepEqual(declared(pdf), []);
+    }
+  },
+);
+
+test('a failed augmentation reports the whole verification result', selected, async () => {
+  const times = { validationTime: epoch + 20, knowledgeTime: epoch + 20 },
+    b = await f.sign(api),
+    prepared = await api.preparePAdESAugmentation(b, {
+      targetLevel: 'T',
+      validationMaterial: f.material(),
+      timestampRequestOptions: { hashOID: O.sha256, policy: O.policy, nonce: 43n },
+      policy: f.policy(),
+    }),
+    token = f.token(prepared.requestDER),
+    policy = f.policy({ trustedRoots: [], timestampPolicies: [] });
+  const valid = await prepared.finish(token, times);
+  const direct = await api.verifyPAdES(valid, {
+    originalPDF: b,
+    minimumLevel: 'T',
+    ...times,
+    policy,
+  });
+  assert(direct.failures.length > 1);
+  await assert.rejects(prepared.finish(token, { ...times, policy }), (error) => {
+    assert.equal(error.code, direct.reason);
+    assert.equal(error.overall, direct.overall);
+    assert.deepEqual(error.verification, direct);
+    return true;
+  });
+});

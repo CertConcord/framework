@@ -140,9 +140,14 @@ export function migrateArrayLog(journal, { namespace, id, origin, ids }) {
     if (origin.startsWith('mtc:')) legacy.value.entries.forEach(requireRecognizedLogEntry);
     for (const [index, entry] of legacy.value.entries.entries()) {
       const entryID = ids?.[index] ?? legacy.value.ids?.[index] ?? 'legacy:' + index;
-      if (index < log.head().size)
+      requireThat(typeof entryID === 'string' && entryID.length <= 1024, 'LOG_ENTRY');
+      const held = journal.get(log.ns, 'id:' + entryID);
+      requireThat(!held || held.value.index === index, 'LOG_MIGRATION_CONFLICT');
+      if (index < log.head().size) {
         requireThat(equal(log.entry(index), entry), 'LOG_MIGRATION_CONFLICT');
-      else requireThat(log.append(entry, entryID) === index, 'LOG_MIGRATION_INDEX');
+        // The log may hold this entry under another ID; a retry under the source ID must find it.
+        if (!held) journal.put(log.ns, 'id:' + entryID, { index });
+      } else requireThat(log.append(entry, entryID) === index, 'LOG_MIGRATION_INDEX');
     }
     // The marker names the source row state this log now holds. After a rollback the old
     // release writes that row again; a later run appends its new entries above and moves the

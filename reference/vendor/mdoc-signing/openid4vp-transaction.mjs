@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { types } from 'node:util';
 import { requireThat } from './errors.mjs';
-import { isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
+import { intrinsicUint8View, isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
 import { base64url, uniqueJson } from './pq-status-token.mjs';
 
 const CODE = 'MDOC_TRANSACTION_DATA';
@@ -26,7 +26,7 @@ function selectDigest({ document, documentDigest }) {
   requireThat((document === undefined) !== (documentDigest === undefined), 'MDOC_DOCUMENT_INPUT');
   if (documentDigest === undefined) {
     requireThat(isNativeBuffer(document), 'MDOC_DOCUMENT_BYTES');
-    return createHash('sha512').update(nativeUint8Copy(document)).digest();
+    return createHash('sha512').update(intrinsicUint8View(document)).digest();
   }
   requireThat(isNativeBuffer(documentDigest), 'MDOC_DOCUMENT_INPUT');
   const digest = nativeUint8Copy(documentDigest);

@@ -16,8 +16,10 @@ export function isSmallOrder(encoding) {
 export const isSmallOrderKey = (key) =>
   key?.asymmetricKeyType === 'ed25519' &&
   isSmallOrder(key.export({ type: 'spki', format: 'der' }).subarray(-32));
-// Every form of bytes that `verify` of node:crypto takes as a signature.
+// Every form of a signature that `verify` of node:crypto takes. Some Node.js versions throw for a string,
+// others read it as UTF-8.
 function bytesOf(value) {
+  if (typeof value === 'string') return Buffer.from(value);
   if (ArrayBuffer.isView(value))
     return Buffer.from(value.buffer, value.byteOffset, value.byteLength);
   return types.isAnyArrayBuffer(value) ? Buffer.from(value) : Buffer.alloc(0);

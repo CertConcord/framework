@@ -744,10 +744,10 @@
       "downgradeForbidden": true
     },
     {
-      "id": "token-status-list-draft22",
+      "id": "token-status-list-rfc10100",
       "name": "Credential status",
       "version": "1.0.0",
-      "wireProfile": "Token Status List draft-22, signed JWT, one-bit status, admitted list URI, pinned key and bounded freshness",
+      "wireProfile": "Token Status List of RFC 10100, signed JWT, one-bit status, admitted list URI, pinned key and bounded freshness",
       "modules": [
         "openid.mjs",
         "status-uri.mjs",

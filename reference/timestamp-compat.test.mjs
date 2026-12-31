@@ -186,3 +186,49 @@ test('RFC 3161 HTTP client accepts case-equivalent timestamp-reply and rejects a
     f.close();
   }
 });
+
+test('a nonce can be given as a safe integer or as a BigInt', async () => {
+  const f = fixture();
+  try {
+    const imprint = sha512(Buffer.from('timestamped document'));
+    for (const nonce of [19, 19n]) {
+      const request = timestampRequest(imprint, { policy: f.policy, nonce });
+      assert.equal(request.nonce, 19n);
+      const response = f.authority.issue(request.der);
+      const token = await requestTimestamp(imprint, {
+        endpoint: 'https://tsa.example.test/',
+        policy: f.policy,
+        nonce,
+        fetchImpl: async () =>
+          new Response(response, { headers: { 'content-type': 'application/timestamp-reply' } }),
+        ...f.trust,
+      });
+      const info = verifyTimestampToken(token, { ...f.trust, imprint, nonce });
+      assert.equal(info.nonce, 19n);
+      // Another type is not converted into a match.
+      for (const other of ['19', 2 ** 60]) {
+        const der = timestampRequest(imprint, { policy: f.policy, nonce: other }).der;
+        await assert.rejects(
+          requestTimestamp(imprint, {
+            endpoint: 'https://tsa.example.test/',
+            policy: f.policy,
+            nonce: other,
+            fetchImpl: async () =>
+              new Response(f.authority.issue(der), {
+                headers: { 'content-type': 'application/timestamp-reply' },
+              }),
+            ...f.trust,
+          }),
+          { code: 'TSA_REQUEST_BINDING' },
+        );
+      }
+      for (const wrong of [20, 20n, 19.5, '19', 2 ** 60])
+        assert.throws(
+          () => verifyTimestampToken(token, { ...f.trust, imprint, nonce: wrong }),
+          /TSA_REQUEST_BINDING/,
+        );
+    }
+  } finally {
+    f.close();
+  }
+});

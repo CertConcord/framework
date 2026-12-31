@@ -1,0 +1,340 @@
+{
+ "description": "Content without signed attributes that has the form of signed attributes.",
+ "note": "content is a list of parts: octets in hexadecimal, or a number of zero octets. The document is the content when the member is absent.",
+ "cases": [
+  {
+   "id": "usual-three-attributes",
+   "set": "ml-dsa-44",
+   "content": [
+    "3169301806092a864886f70d010903310b06092a864886f70d010701302f06092a864886f70d010904312204201111111111111111111111111111111111111111111111111111111111111111301c06092a864886f70d010905310f170d3236303130313030303030305a"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-content-signed-attributes"
+  },
+  {
+   "id": "one-attribute",
+   "set": "ml-dsa-44",
+   "content": [
+    "311a301806092a864886f70d010903310b06092a864886f70d010701"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-content-signed-attributes"
+  },
+  {
+   "id": "attributes-of-more-than-65535-octets",
+   "set": "ml-dsa-44",
+   "content": [
+    "318301118a308301118506092b060104018237156331830111750483011170",
+    70000
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-content-signed-attributes"
+  },
+  {
+   "id": "value-with-a-length-that-is-not-minimal",
+   "set": "ml-dsa-44",
+   "content": [
+    "312d301806092a864886f70d010903310b06092a864886f70d010701301106092b0601040182371563310404810100"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-content-signed-attributes"
+  },
+  {
+   "id": "value-with-a-high-tag-number",
+   "set": "ml-dsa-44",
+   "content": [
+    "3113301106092b060104018237156331041f810000"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-content-signed-attributes"
+  },
+  {
+   "id": "value-with-a-bad-length-in-an-ordered-set",
+   "set": "ml-dsa-44",
+   "content": [
+    "312d301106092b0601040182371563310404810100301806092a864886f70d010903310b06092a864886f70d010701"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-content-signed-attributes"
+  },
+  {
+   "id": "attributes-of-more-than-16777215-octets",
+   "set": "ml-dsa-44",
+   "content": [
+    "31840100001d30840100001706092b0601040182371563318401000006048401000000",
+    16777216
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-content-signed-attributes"
+  },
+  {
+   "id": "members-out-of-order",
+   "set": "ml-dsa-44",
+   "content": [
+    "3169301c06092a864886f70d010905310f170d3236303130313030303030305a301806092a864886f70d010903310b06092a864886f70d010701302f06092a864886f70d010904312204201111111111111111111111111111111111111111111111111111111111111111"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-content-signed-attributes"
+  },
+  {
+   "id": "same-attribute-twice",
+   "set": "ml-dsa-44",
+   "content": [
+    "3134301806092a864886f70d010903310b06092a864886f70d010701301806092a864886f70d010903310b06092a864886f70d010701"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-content-signed-attributes"
+  },
+  {
+   "id": "empty-values-and-empty-identifier",
+   "set": "ml-dsa-44",
+   "content": [
+    "3106300406003100"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-content-signed-attributes"
+  },
+  {
+   "id": "usual-three-attributes-with-ml-dsa-65",
+   "set": "ml-dsa-65",
+   "content": [
+    "3169301806092a864886f70d010903310b06092a864886f70d010701302f06092a864886f70d010904312204201111111111111111111111111111111111111111111111111111111111111111301c06092a864886f70d010905310f170d3236303130313030303030305a"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-content-signed-attributes"
+  },
+  {
+   "id": "usual-three-attributes-with-ml-dsa-87",
+   "set": "ml-dsa-87",
+   "content": [
+    "3169301806092a864886f70d010903310b06092a864886f70d010701302f06092a864886f70d010904312204201111111111111111111111111111111111111111111111111111111111111111301c06092a864886f70d010905310f170d3236303130313030303030305a"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-content-signed-attributes"
+  },
+  {
+   "id": "empty-set",
+   "set": "ml-dsa-44",
+   "content": [
+    "3100"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-consistent"
+  },
+  {
+   "id": "one-octet-after-the-set",
+   "set": "ml-dsa-44",
+   "content": [
+    "3169301806092a864886f70d010903310b06092a864886f70d010701302f06092a864886f70d010904312204201111111111111111111111111111111111111111111111111111111111111111301c06092a864886f70d010905310f170d3236303130313030303030305a00"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-consistent"
+  },
+  {
+   "id": "member-that-is-an-integer",
+   "set": "ml-dsa-44",
+   "content": [
+    "311d301806092a864886f70d010903310b06092a864886f70d010701020101"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-consistent"
+  },
+  {
+   "id": "member-with-only-an-identifier",
+   "set": "ml-dsa-44",
+   "content": [
+    "310d300b06092a864886f70d010903"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-consistent"
+  },
+  {
+   "id": "member-with-three-elements",
+   "set": "ml-dsa-44",
+   "content": [
+    "311c301a06092a864886f70d010903310b06092a864886f70d0107013100"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-consistent"
+  },
+  {
+   "id": "member-whose-first-element-is-no-identifier",
+   "set": "ml-dsa-44",
+   "content": [
+    "31123010040101310b06092a864886f70d010701"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-consistent"
+  },
+  {
+   "id": "member-whose-second-element-is-no-set",
+   "set": "ml-dsa-44",
+   "content": [
+    "311a301806092a864886f70d010903300b06092a864886f70d010701"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-consistent"
+  },
+  {
+   "id": "member-that-is-a-set",
+   "set": "ml-dsa-44",
+   "content": [
+    "311a311806092a864886f70d010903310b06092a864886f70d010701"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-consistent"
+  },
+  {
+   "id": "sequence",
+   "set": "ml-dsa-44",
+   "content": [
+    "304b301806092a864886f70d010903310b06092a864886f70d010701302f06092a864886f70d010904312204201111111111111111111111111111111111111111111111111111111111111111"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-consistent"
+  },
+  {
+   "id": "text-that-starts-with-the-digit-one",
+   "set": "ml-dsa-44",
+   "content": [
+    "31204e6f76656d6265723a20746865207265706f72742069732066696e616c2e"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-consistent"
+  },
+  {
+   "id": "set-with-a-length-that-is-not-minimal",
+   "set": "ml-dsa-44",
+   "content": [
+    "31811a301806092a864886f70d010903310b06092a864886f70d010701"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-consistent"
+  },
+  {
+   "id": "set-with-an-indefinite-length",
+   "set": "ml-dsa-44",
+   "content": [
+    "3180301806092a864886f70d010903310b06092a864886f70d0107010000"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-consistent"
+  },
+  {
+   "id": "set-with-a-length-of-five-octets",
+   "set": "ml-dsa-44",
+   "content": [
+    "3185000000001a301806092a864886f70d010903310b06092a864886f70d010701"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-consistent"
+  },
+  {
+   "id": "member-that-runs-past-the-set",
+   "set": "ml-dsa-44",
+   "content": [
+    "310430180609"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "cms-consistent"
+  },
+  {
+   "id": "another-content-type",
+   "set": "ml-dsa-44",
+   "content": [
+    "3169301806092a864886f70d010903310b06092a864886f70d010701302f06092a864886f70d010904312204201111111111111111111111111111111111111111111111111111111111111111301c06092a864886f70d010905310f170d3236303130313030303030305a"
+   ],
+   "contentType": "1.2.840.113549.1.9.16.1.4",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "expect": "signed-attributes-required"
+  },
+  {
+   "id": "another-digest",
+   "set": "ml-dsa-44",
+   "content": [
+    "3169301806092a864886f70d010903310b06092a864886f70d010701302f06092a864886f70d010904312204201111111111111111111111111111111111111111111111111111111111111111301c06092a864886f70d010905310f170d3236303130313030303030305a"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.1",
+   "signedAttributes": false,
+   "expect": "cms-digest-not-sha-512"
+  },
+  {
+   "id": "other-document",
+   "set": "ml-dsa-44",
+   "content": [
+    "3169301806092a864886f70d010903310b06092a864886f70d010701302f06092a864886f70d010904312204201111111111111111111111111111111111111111111111111111111111111111301c06092a864886f70d010905310f170d3236303130313030303030305a"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": false,
+   "document": "3169301806092a864886f70d010903310b06092a864886f70d010701302f06092a864886f70d010904312204201111111111111111111111111111111111111111111111111111111111111111301c06092a864886f70d010905310f170d3236303130313030303030305a00",
+   "expect": "cms-content-mismatch"
+  },
+  {
+   "id": "the-attributes-as-signed-attributes",
+   "set": "ml-dsa-44",
+   "content": [
+    "4d4c2d4453412d3434207369676e65642d64617461206578616d706c652077697468207369676e65642061747472696275746573"
+   ],
+   "contentType": "1.2.840.113549.1.7.1",
+   "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+   "signedAttributes": true,
+   "document": "316b301806092a864886f70d010903310b06092a864886f70d010701304f06092a864886f70d010904314204400bbf93681247c4dce90c456e2b297c3dee17452e2bed43f3955383dcfc3adf5a6dddecf3a9231350e160b0c860d358ac22756c1c1d9f44dc24f44f08f6808fd4",
+   "expect": "cms-consistent"
+  }
+ ]
+}

@@ -257,6 +257,7 @@ for (const field of ['producedAt', 'thisUpdate', 'nextUpdate', 'revokedAt'])
       privateKey: key.privateKey,
       records: new Map([['7', { status: 'REVOKED', revokedAt: t.revokedAt, reason: 1 }]]),
       thisUpdate: t.thisUpdate,
+      clock: { read: () => ({ genTime: t.thisUpdate }) },
       nextUpdate: t.nextUpdate,
     });
     const invalid = utcOCSP(valid, field);

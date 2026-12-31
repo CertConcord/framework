@@ -1,5 +1,5 @@
 import {
-  ProtocolError, requireThat, fields, statusLifetimeAdmitted, dcbor, decodeCBOR, equal, keyID, publicFromDER, publicForComparison, parseDER, intValue,
+  ProtocolError, PublicKeyAlgorithmError, requireThat, fields, statusLifetimeAdmitted, dcbor, decodeCBOR, equal, keyID, publicFromDER, publicForComparison, parseDER, intValue,
 } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
 import { isPromise, isProxy } from 'node:util/types';
@@ -65,12 +65,26 @@ export function publicKeyIdentity(key) {
   return key.export({ type: 'spki', format: 'der' }).toString('hex');
 }
 
+// The reasons of RFC 5280 section 5.3.1 without certificateHold and removeFromCRL: the revocation
+// of an authority is final.
+const revocationReasons = new Set(['unspecified', 'keyCompromise', 'cACompromise', 'affiliationChanged',
+  'superseded', 'cessationOfOperation', 'privilegeWithdrawn', 'aACompromise']);
+// RFC 3161 section 4: with one of these reasons a token from before the revocation stays valid.
+const keyNotAtRisk = new Set(['unspecified', 'affiliationChanged', 'superseded', 'cessationOfOperation']);
+/** Whether a revoked status puts the tokens of a TSA from before the revocation in doubt. */
+export const keyAtRisk = ({ reason, compromiseStart }) =>
+  compromiseStart !== undefined || !keyNotAtRisk.has(reason);
+/** Whether a revoked status answers this query. The second question about a token is only about the key. */
+export const revocationApplies = (status, { role, stateTime, revocationProbe: probe }) =>
+  Math.min(status.effectiveTime, status.compromiseStart ?? Infinity) <= stateTime &&
+  !(role === 'TIMESTAMP_AUTHORITY' && probe === true && !keyAtRisk(status));
+
 /** Evaluate an already authenticated status statement; this function does not authenticate it. */
-export function authorityStatus(statement, { authorityID, trustDomainID, stateTime, knowledgeTime }) {
+export function authorityStatus(statement, { authorityID, trustDomainID, stateTime, knowledgeTime, ...query }) {
   if (!statement) return result('INDETERMINATE', 'AUTHORITY_STATUS_MISSING');
   try {
     fields(statement, ['authorityID', 'trustDomainID', 'scope', 'status', 'publishedAt', 'nextUpdate'],
-      ['effectiveTime', 'compromiseStart', 'critical']);
+      ['effectiveTime', 'compromiseStart', 'reason', 'critical']);
   } catch { return result('INVALID', 'AUTHORITY_STATUS_SCHEMA'); }
   if (!equal(statement.authorityID, authorityID) || !equal(statement.trustDomainID, trustDomainID))
     return result('INVALID', 'AUTHORITY_STATUS_BINDING');
@@ -78,16 +92,25 @@ export function authorityStatus(statement, { authorityID, trustDomainID, stateTi
       statement.scope !== 'AUTHORITY' || !time(statement.publishedAt) ||
       !time(statement.nextUpdate) || statement.nextUpdate <= statement.publishedAt)
     return result('INVALID', 'AUTHORITY_STATUS_SCHEMA');
+  if (Object.hasOwn(statement, 'reason') &&
+      (statement.status !== 'REVOKED' || !revocationReasons.has(statement.reason)))
+    return result('INVALID', 'AUTHORITY_STATUS_SCHEMA');
   if (!statusLifetimeAdmitted(statement.publishedAt, statement.nextUpdate))
     return result('INVALID', 'STATUS_LIFETIME');
   if (statement.publishedAt > knowledgeTime)
     return result('INDETERMINATE', 'AUTHORITY_STATUS_NOT_YET_KNOWN');
+  let ended;
   if (statement.status === 'REVOKED') {
     if (!time(statement.effectiveTime) ||
         (statement.compromiseStart !== undefined && !time(statement.compromiseStart)))
       return result('INVALID', 'AUTHORITY_STATUS_SCHEMA');
-    if (Math.min(statement.effectiveTime, statement.compromiseStart ?? Infinity) <= stateTime)
-      return result('INVALID', 'AUTHORITY_REVOKED', { status: 'REVOKED' });
+    if (Math.min(statement.effectiveTime, statement.compromiseStart ?? Infinity) <= stateTime) {
+      const revoked = (reason) => result('INVALID', reason, { status: 'REVOKED',
+        ...(Object.hasOwn(statement, 'reason') ? { revocationReason: statement.reason } : {}) });
+      if (revocationApplies(statement, { ...query, stateTime })) return revoked('AUTHORITY_REVOKED');
+      // This answer admits the token, so the statement has to be current and understood.
+      ended = revoked('AUTHORITY_EXPIRED');
+    }
   }
   if (statement.critical !== undefined) {
     if (!Array.isArray(statement.critical) || !statement.critical.every((item) => typeof item === 'string'))
@@ -96,6 +119,7 @@ export function authorityStatus(statement, { authorityID, trustDomainID, stateTi
   }
   if (statement.nextUpdate <= knowledgeTime)
     return result('INDETERMINATE', 'AUTHORITY_STATUS_STALE', { status: 'STALE' });
+  if (ended) return ended;
   if (!['GOOD', 'REVOKED'].includes(statement.status))
     return result('INDETERMINATE', 'AUTHORITY_STATUS_UNKNOWN', { status: 'UNKNOWN' });
   return result('VALID', 'AUTHORITY_STATUS_GOOD', { status: 'GOOD', coverageUntil: statement.nextUpdate });
@@ -149,7 +173,11 @@ export function createAuthorityResolver({ trustDomainID, authorities }) {
     try {
       requestedKey = certificate ? parseCertificate(certificate).publicKey : publicFromDER(publicKeyDER);
       requestedKeyID = keyID(requestedKey);
-    } catch { return result('INVALID', 'AUTHORITY_IDENTITY'); }
+    } catch (error) {
+      return error instanceof PublicKeyAlgorithmError
+        ? result('UNSUPPORTED', 'PUBLIC_KEY_ALGORITHM_UNSUPPORTED')
+        : result('INVALID', 'AUTHORITY_IDENTITY');
+    }
     const keyRecords = records.filter((r) => equal(r.keyID, requestedKeyID));
     const knownKeyRecords = keyRecords.filter((r) => r.knownAt <= knowledgeTime);
     const statusCache = new Map();
@@ -168,7 +196,8 @@ export function createAuthorityResolver({ trustDomainID, authorities }) {
         decision = ['INVALID', 'INDETERMINATE', 'UNSUPPORTED'].includes(status.overall)
           ? result(status.overall, status.reason ?? 'AUTHORITY_STATUS_UNAVAILABLE')
           : result('INVALID', 'AUTHORITY_STATUS_SCHEMA');
-      decision ??= authorityStatus(status, { authorityID: record.keyID, trustDomainID: domain, stateTime, knowledgeTime });
+      decision ??= authorityStatus(status, { authorityID: record.keyID, trustDomainID: domain, stateTime, knowledgeTime,
+        role, revocationProbe: query.revocationProbe });
       statusCache.set(record, decision);
       return decision;
     };

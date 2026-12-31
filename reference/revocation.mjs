@@ -22,6 +22,7 @@ import {
 } from './core.mjs';
 import { algID, generalizedTime, extension, parseCertificate } from './pki.mjs';
 import { checkSignature } from './signature-algorithms.mjs';
+import { distinguishedName } from './certificate-extension-syntax.mjs';
 const nonceOID = '1.3.6.1.5.5.7.48.1.2',
   basicOID = '1.3.6.1.5.5.7.48.1.1',
   sha256OID = '2.16.840.1.101.3.4.2.1',
@@ -117,6 +118,14 @@ function extMap(node, allowedCritical = ['2.5.29.20', '2.5.29.21', '2.5.29.24', 
   }
   return out;
 }
+// The whole second that a certificate status states, in a year of four digits; otherwise NaN.
+// A Date holds whole milliseconds, so a smaller fraction is dropped first.
+const wholeSecond = (time) =>
+  typeof time === 'number' && time >= -62167219200 && time < 253402300800 ?
+    Math.floor(Math.trunc(time * 1000) / 1000) : NaN;
+/** The reasons that an entry of a complete CRL can have; undefined means that none is given. */
+export const isCRLReason = (reason) => reason === undefined ||
+  (Number.isInteger(reason) && reason >= 0 && reason <= 10 && reason !== 7 && reason !== 8);
 export function issueCRL({
   issuer,
   privateKey,
@@ -126,7 +135,13 @@ export function issueCRL({
   thisUpdate = now(),
   nextUpdate = thisUpdate + 300,
 }) {
+  thisUpdate = wholeSecond(thisUpdate);
+  nextUpdate = wholeSecond(nextUpdate);
   requireThat(nextUpdate > thisUpdate && nextUpdate - thisUpdate <= 86400, 'CRL_INTERVAL');
+  requireThat(distinguishedName(parseDER(issuer)), 'CRL_ISSUER_NAME');
+  const numberDER = integer(number);
+  // A DER INTEGER with at most 20 content octets has a two-octet header.
+  requireThat(numberDER.length <= 22, 'CRL_NUMBER');
   const keyIdentifier = authorityKeyIdentifier === undefined
     ? sha256(spki(createPublicKey(privateKey))) : authorityKeyIdentifier;
   requireThat(
@@ -139,18 +154,16 @@ export function issueCRL({
     const id = BigInt(e.serial).toString();
     requireThat(
       !seen.has(id) &&
-        Number.isInteger(e.reason) &&
-        e.reason >= 0 &&
-        e.reason <= 10 &&
-        e.reason !== 7 &&
-        e.reason !== 8,
+        isCRLReason(e.reason) && Number.isFinite(wholeSecond(e.revokedAt)) &&
+        (e.invalidityDate === undefined || Number.isFinite(wholeSecond(e.invalidityDate))),
       'CRL_ENTRY',
     );
     seen.add(id);
-    const extensions = [extension('2.5.29.21', der(10, Buffer.from([e.reason])))];
+    const extensions = e.reason === undefined ? [] :
+      [extension('2.5.29.21', der(10, Buffer.from([e.reason])))];
     if (e.invalidityDate !== undefined)
-      extensions.push(extension('2.5.29.24', generalizedTime(e.invalidityDate)));
-    return seq(integer(e.serial), crlTime(e.revokedAt), seq(...extensions));
+      extensions.push(extension('2.5.29.24', generalizedTime(wholeSecond(e.invalidityDate))));
+    return seq(integer(e.serial), crlTime(wholeSecond(e.revokedAt)), ...(extensions.length ? [seq(...extensions)] : []));
   });
   const tbs = seq(
     integer(1),
@@ -160,7 +173,7 @@ export function issueCRL({
     crlTime(nextUpdate),
     ...(revoked.length ? [seq(...revoked)] : []),
     der(0xa0, seq(
-      extension('2.5.29.20', integer(number)),
+      extension('2.5.29.20', numberDER),
       extension('2.5.29.35', seq(der(0x80, Buffer.from(keyIdentifier)))),
     )),
   );
@@ -275,10 +288,16 @@ export function issueOCSP(
     issuerPublicKey,
     privateKey,
     records,
-    thisUpdate = now(),
-    nextUpdate = thisUpdate + 300,
+    clock = { read: () => ({ genTime: now() }) },
+    thisUpdate,
+    nextUpdate,
   },
 ) {
+  requireThat(
+    privateKey?.type === 'private' && issuerPublicKey?.type === 'public' &&
+      createPublicKey(privateKey).equals(issuerPublicKey),
+    'OCSP_ISSUER_KEY',
+  );
   const r = parseOCSPRequest(request),
     id = parseDER(r.certID),
     serial = intValue(id.children[3]);
@@ -288,25 +307,37 @@ export function issueOCSP(
   let value;
   if (status === 'GOOD') value = der(0x80, Buffer.alloc(0));
   else if (status === 'REVOKED') {
-    const reason = record.reason ?? 0;
+    const reason = record.reason;
     requireThat(
-      Number.isInteger(reason) && reason >= 0 && reason <= 10 && reason !== 7,
+      reason === undefined || (Number.isInteger(reason) && reason >= 0 && reason <= 10 && reason !== 7),
       'OCSP_REVOCATION_REASON',
     );
     requireThat(reason !== 8, 'OCSP_REVOCATION_REASON_UNSUPPORTED');
+    const revokedAt = wholeSecond(record.revokedAt);
+    requireThat(Number.isFinite(revokedAt), 'OCSP_REVOCATION_TIME');
     value = der(
       0xa1,
       Buffer.concat([
-        generalizedTime(record.revokedAt),
-        der(0xa0, der(10, Buffer.from([reason]))),
+        generalizedTime(revokedAt),
+        ...(reason === undefined ? [] : [der(0xa0, der(10, Buffer.from([reason])))]),
       ]),
     );
   } else value = der(0x82, Buffer.alloc(0));
   const rawKey = parseDER(spki(issuerPublicKey)).children[1].value.subarray(1),
     byKey = createHash('sha1').update(rawKey).digest();
+  const producedAt = clock?.read?.()?.genTime;
+  if (thisUpdate === undefined) thisUpdate = producedAt;
+  if (nextUpdate === undefined) nextUpdate = thisUpdate + 300;
+  thisUpdate = wholeSecond(thisUpdate);
+  nextUpdate = wholeSecond(nextUpdate);
+  requireThat(
+    Number.isSafeInteger(producedAt) && wholeSecond(producedAt) === producedAt &&
+      nextUpdate > thisUpdate && producedAt >= thisUpdate,
+    'OCSP_INTERVAL',
+  );
   const tbs = seq(
     der(0xa2, octet(byKey)),
-    generalizedTime(thisUpdate),
+    generalizedTime(producedAt),
     seq(seq(r.certID, value, generalizedTime(thisUpdate), der(0xa0, generalizedTime(nextUpdate)))),
     der(0xa1, seq(extension(nonceOID, octet(r.nonce)))),
   );

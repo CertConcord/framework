@@ -32,7 +32,8 @@ const earlier = (a, b) => (a === undefined ? b : b === undefined || a < b ? a : 
  *   SignerInfo.signature OCTET STRING, as for an RFC 5126 signature-time-stamp. `trust` is a
  *   timestamp trust entry: certificate, issuerKey, policy, status and signatureProfile.
  * - `evidenceRecord`: { record, policy }, an RFC 4998 record over the complete CMS bytes,
- *   evaluated by verifyERSPreservation at `at` under `policy`.
+ *   evaluated by verifyERSPreservation at `at` under `policy`. Leave it out when the document has
+ *   no record. With null, or without `record`, the result is not better than INDETERMINATE.
  *
  * Coverage of the signature is the earliest exact upper bound among a post-quantum signature
  * timestamp and every post-quantum layer of the record. A classical signature timestamp
@@ -171,7 +172,16 @@ function classicalCMSResult(
   let preservation;
   if (evidenceRecord !== undefined)
     collect(() => {
-      requireThat(Buffer.isBuffer(evidenceRecord?.record), 'CLASSICAL_CMS_RECORD_REQUIRED');
+      requireThat(
+        evidenceRecord === null ||
+          (typeof evidenceRecord === 'object' &&
+            !Array.isArray(evidenceRecord) &&
+            !ArrayBuffer.isView(evidenceRecord)),
+        'CLASSICAL_CMS_RECORD_REQUIRED',
+      );
+      if (evidenceRecord?.record == null)
+        throw new VerificationError('CLASSICAL_CMS_RECORD_REQUIRED', 'INDETERMINATE', 'time');
+      requireThat(Buffer.isBuffer(evidenceRecord.record), 'CLASSICAL_CMS_RECORD_REQUIRED');
       const evaluated = evaluateERSPreservation(
         evidenceRecord.record,
         cms,

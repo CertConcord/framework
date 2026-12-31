@@ -47,6 +47,7 @@ test('CRL and OCSP bind issuer, serial, nonce, publication interval and revocati
       privateKey: ca.privateKey,
       records: new Map([[serial.toString(), { status: 'REVOKED', revokedAt: at - 30, reason: 1 }]]),
       thisUpdate: at,
+      clock: { read: () => ({ genTime: at }) },
     });
   assert.equal(
     r.verifyOCSP(response, { request: q.raw, issuerPublicKey: ca.publicKey }).status,
@@ -167,6 +168,44 @@ test('RA decision and signed RAR bind issuer policy, profile, subject request an
     assert.throws(() => service.issue({ csr: other, rar }));
   } finally {
     journal.close();
+  }
+});
+test('an authorized issuer writes the key identifier of its certificate when that has its name', async () => {
+  const ca = c.generate('ml-dsa-87'),
+    ra = c.generate('ml-dsa-65'),
+    holder = c.generate('ml-dsa-65'),
+    issuer = p.name('Synthetic CA'),
+    custom = Buffer.from('custom identifier'),
+    authority = (publicKey, subject, options) => p.issueCertificate({ publicKey, subject, issuer: subject,
+      serial: 1, ...options }, ca.privateKey),
+    raCertificate = authority(ra.publicKey, p.name('Synthetic RA'), { profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1' }),
+    policyHash = c.random(64),
+    issuanceScope = { trustDomainID: c.random(), issuerID: 'https://synthetic.example/ca',
+      issuerKeyID: c.keyID(ca.publicKey), representation: 'X509' },
+    csr = e.createCSR({ subject: p.name('Synthetic Subject'), publicKey: holder.publicKey,
+      privateKey: holder.privateKey });
+  for (const [subject, expected] of [
+    [issuer, custom],
+    [p.name('synthetic  ca'), custom],
+    // The certificate of the issuing role does not have to be the one of the CA.
+    [p.name('Synthetic issuing role'), c.sha256(c.spki(ca.publicKey))],
+  ]) {
+    const journal = new Journal();
+    try {
+      const issuerCertificate = authority(ca.publicKey, subject, { ca: true, subjectKeyIdentifier: custom }),
+        rar = await new e.RegistrationAuthority({ journal, certificate: raCertificate, privateKey: ra.privateKey,
+          approve: async () => ({ approved: true }) }).authorize({ csr, subjectID: c.random(),
+          profileID: 'CERTCONCORD-PERSON-SIGN-v1', policyHash, identityEvidenceHash: c.random(64), issuanceScope }),
+        certificate = new e.AuthorizedIssuer({ journal, raCertificate, issuerCertificate, privateKey: ca.privateKey,
+          issuer, policyHash, allowedProfiles: ['CERTCONCORD-PERSON-SIGN-v1'], issuanceScope,
+          authorityResolver: exampleAuthorityResolver({ trustDomainID: issuanceScope.trustDomainID, authorities: [
+            { certificate: raCertificate, roles: ['REGISTRATION_AUTHORITY'] },
+            { certificate: issuerCertificate, roles: ['ISSUER'] }] }) }).issue({ csr, rar });
+      assert.deepEqual(p.parseCertificate(certificate).extensions.get('2.5.29.35').value,
+        c.seq(c.der(0x80, expected)));
+    } finally {
+      journal.close();
+    }
   }
 });
 test('an identical X.509 issuance retry returns the stored certificate after the RAR expires', async (t) => {

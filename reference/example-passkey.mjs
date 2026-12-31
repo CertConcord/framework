@@ -78,6 +78,7 @@ export function examplePasskey({
         publicKey: attestor.publicKey,
         subject,
         issuer: rootName,
+        issuerCertificate: rootCertificate,
         serial: 2,
         profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1',
         ...changes,

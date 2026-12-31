@@ -15,6 +15,19 @@ INVALID. Typed INVALID and UNSUPPORTED failures of a supplied initial proof reta
 their outcome and reason, even when a later TSA status callback returns GOOD.
 Absent proof and unavailable trust remain distinct INDETERMINATE outcomes.
 
+An `evidenceRecord` that is not given (left out, `null` or `undefined`) and one that is
+given but broken are different. Without a record, `preservation` is
+INDETERMINATE/HISTORICAL_BYTES_UNPROVEN. Empty bytes, bytes that are no evidence
+record and a value of another type are INVALID with the reason of the reader. The
+overall result follows the usual order, so another check that is INVALID or
+UNSUPPORTED still decides it. No missing record is ever VALID. An organization
+history (`ORG_HISTORY_PROOF_UNAVAILABLE`), an `originalStatusProof`
+(`ORIGINAL_STATUS_EVIDENCE_UNAVAILABLE`) and `verifyClassicalCMS`
+(`CLASSICAL_CMS_RECORD_REQUIRED`, when `evidenceRecord` is given without a record)
+make the same distinction. The functions that read one evidence record,
+`verifyERSPreservation` and `verifyXMLERSPreservation` among them, take it as a
+required argument, so for them a missing one is INVALID.
+
 A revocation of a TSA key [that the relying party has registered](timestamp-time.md#when-the-relying-party-registers-a-revocation)
 counts as follows. P is the time in the first archive timestamp. When its key is
 known at the current knowledge time K to be revoked, and no later timestamp under

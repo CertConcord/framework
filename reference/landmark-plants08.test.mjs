@@ -267,7 +267,7 @@ test('a landmark-relative certificate requires its own covering landmark to be a
 });
 
 test('the CA signs only subtrees whose entries it recognizes', () => {
-  const ca = classicalFixtureKey('ed25519'), holder = classicalFixtureKey('ed25519'), at = c.now();
+  const ca = c.generate('ml-dsa-87'), holder = classicalFixtureKey('ed25519'), at = c.now();
   const tbs = createMTCTBS({ publicKey: holder.publicKey, subject: p.name('Synthetic holder'),
     notBefore: at - 60, notAfter: at + 60, profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1' },
   { caID: '32473.1', logNumber: 1, index: 0 });

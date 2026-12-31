@@ -91,6 +91,7 @@ The current durable capability is `organization-history-sqlite-v2`, configuratio
 const source = createOrganizationHistorySource({
   configuration,
   readKnowledge: () => latestKnowledge,
+  publicationAuthorityResolver,
   databasePath: './organization-history.sqlite',
 });
 try {

@@ -11,11 +11,15 @@ ISIG  issuer signature         MSO   MSO members           TYPE  document type
 MEXT  unselected MSO member    DTAB  digest tables         ITEM  issuer items
 DIGEST item digest             FULL  nothing withheld      DKEY  holder key
 BIND  certificate not signed   MMEM  a member of the MSO   IMEM  a member of an item
-IEXT  unselected item member   IKEY  another issuer key    IPIN  another certificate
+IEXT  unselected item member   IKEY  unimplemented key     IPIN  another certificate
+IKREAD issuer certificate or key unreadable                IPRO issuer key outside the selected profile
+IKENC issuer certificate encoding                          IUALG unselected issuer algorithm
+ICLASS ES256 issuer math outside this reader               SCLASS ES256 document math outside this reader
 IPLC  two x5chain               IHASH x5t                   IHALG x5t of another hash
 MVER  version of the MSO       MVTY  type of the version   MALG  digest algorithm
 MATY  type of the digest alg   IATY  type of issuer alg    SATY  type of document alg
-CKEY  document key             SCOSE document COSE form    SALG  document algorithm
+CKEY  document key             SCOSE document COSE form    SALG  document key/algorithm mismatch
+SUALG unselected document algorithm
 SSIG  document signature       SHDR  protected header      SDIG  digest payload
 STBS  document signature input HCOSE holder COSE form      HNS   device namespaces
 HEXT  unselected device data   HTR   session transcript    HSIG  holder signature
@@ -33,11 +37,14 @@ SIGNER_NS = 'org.certconcord.signer.1'
 DEVICE_NS = 'org.certconcord.signer.1.device'
 ALG_SET = {-49: 'ml-dsa-65', -50: 'ml-dsa-87'}
 SET_ALG = {name: alg for alg, name in ALG_SET.items()}
+ISSUER_ALGORITHMS = {-7, -8, -19, -35, -36, -48, -49, -50, -51, -52, -53}
 SIG_LEN = {'ml-dsa-65': 3309, 'ml-dsa-87': 4627}
 PUB_LEN = {'ml-dsa-65': 1952, 'ml-dsa-87': 2592}
 PROFILE_SET = {'MDOC-SIGNING-PERSON-PQ-v3': 'ml-dsa-65', 'MDOC-SIGNING-PERSON-PQ87-v1': 'ml-dsa-87'}
 LAST_ID = (1 << 31) - 1
-P256 = bytes.fromhex('301306072a8648ce3d020106082a8648ce3d030107')  # AlgorithmIdentifier, RFC 5480 section 2.1.1
+EC_OID = bytes.fromhex('2a8648ce3d0201')
+P256_OID = bytes.fromhex('2a8648ce3d030107')
+IMPLEMENTED_ML_DSA_OIDS = {bytes.fromhex('608648016503040312'), bytes.fromhex('608648016503040313')}
 REQUIRED = {'version', 'digestAlgorithm', 'docType', 'valueDigests', 'deviceKeyInfo', 'validityInfo'}
 ITEM_MEMBERS = {'digestID', 'random', 'elementIdentifier', 'elementValue'}
 MAX_BYTES, MAX_ITEMS, MAX_DEPTH = 8 * 1024 * 1024, 100000, 31
@@ -189,10 +196,24 @@ NODE = r"""
 const c = require('node:crypto');
 function run({op, kind, key, data, sig}) {
   const raw = Buffer.from(key, 'hex');
-  const pub = kind === 'cert' ? new c.X509Certificate(raw).publicKey
-                              : c.createPublicKey({key: raw, format: 'der', type: 'spki'});
-  if (op === 'info') return {type: pub.asymmetricKeyType,
-                             spki: pub.export({format: 'der', type: 'spki'}).toString('hex')};
+  let certificate;
+  if (kind === 'cert') {
+    try { certificate = new c.X509Certificate(raw); } catch { return {parsed: false}; }
+  }
+  const info = certificate ? {parsed: true} : {};
+  if (certificate && !certificate.raw.equals(raw)) info.der = certificate.raw.toString('hex');
+  let pub;
+  try { pub = certificate ? certificate.publicKey : c.createPublicKey({key: raw, format: 'der', type: 'spki'}); }
+  catch (error) {
+    if (certificate && op === 'info') return info;
+    throw error;
+  }
+  if (op === 'info') {
+    try {
+      return {...info, type: pub.asymmetricKeyType, curve: pub.asymmetricKeyDetails?.namedCurve,
+              spki: pub.export({format: 'der', type: 'spki'}).toString('hex')};
+    } catch { return {...info, badKey: true}; }
+  }
   return {ok: c.verify(null, Buffer.from(data, 'hex'), pub, Buffer.from(sig, 'hex'))};
 }
 require('node:readline').createInterface({input: process.stdin}).on('line', line => {
@@ -224,11 +245,56 @@ class Key:
         info = node(op='info', kind=kind, key=data.hex())
         self.type, self.spki = info.get('type'), bytes.fromhex(info.get('spki', ''))
 
+        self.parsed, self.bad_key = info.get('parsed'), info.get('badKey')
+        self.der = bytes.fromhex(info['der']) if 'der' in info else data
+        self.algorithm = (-7 if self.type == 'ec' and info.get('curve') == 'prime256v1'
+                          else SET_ALG.get(self.type))
+
     def verify(self, data, signature):
         """Pure ML-DSA, empty context, exact signature length."""
         return (len(signature) == SIG_LEN.get(self.type) and
                 node(op='verify', kind=self.kind, key=self.data.hex(),
                      data=data.hex(), sig=signature.hex()).get('ok') is True)
+
+
+def der_field(data, start, tag=None, *, skipped=False):
+    """Locate a certificate field. Fields before subjectPublicKeyInfo are only skipped."""
+    need(start + 2 <= len(data) and (tag is None or data[start] == tag), 'IKREAD', 'issuer key algorithm unreadable')
+    size, content = data[start + 1], start + 2
+    if size >= 128:
+        width = size - 128
+        need(1 <= width <= 4 and content + width <= len(data), 'IKREAD', 'issuer key algorithm unreadable')
+        size = int.from_bytes(data[content:content + width], 'big')
+        if not skipped:
+            need(size >= 128 and data[content] != 0, 'IKREAD', 'issuer key algorithm length')
+        content += width
+    end = content + size
+    need(end <= len(data), 'IKREAD', 'issuer key algorithm unreadable')
+    return content, end
+
+
+def unimplemented_issuer_key(_report, certificate):
+    """The certificate can name an unimplemented algorithm even if the runtime cannot import its key."""
+    outer, end = der_field(certificate, 0, 0x30)
+    start, end = der_field(certificate[:end], outer, 0x30)
+    tbs = certificate[start:end]
+    field = 0
+    # Skip version when present, then serial, signature, issuer, validity and subject.
+    for _ in range(6 if tbs[:1] == b'\xa0' else 5):
+        _, field = der_field(tbs, field, skipped=True)
+    key, key_end = der_field(tbs, field, 0x30)
+    key_fields = tbs[:key_end]
+    algorithm, end = der_field(key_fields, key, 0x30)
+    field = end
+    while field < key_end:
+        _, field = der_field(key_fields, field)
+    name, parameters = der_field(tbs[:end], algorithm, 0x06)
+    oid = tbs[name:parameters]
+    need(oid and oid not in IMPLEMENTED_ML_DSA_OIDS, 'IKREAD', 'issuer key unreadable')
+    if oid == EC_OID:
+        curve, curve_end = der_field(tbs[:end], parameters, 0x06)
+        need(curve_end == end and tbs[curve:curve_end] != P256_OID, 'IKREAD', 'issuer key unreadable')
+    return True
 
 
 def raw_key(name, public):
@@ -278,7 +344,7 @@ def protected_map(data, rule):
 
 # ---------------------------------------------------------------- Credential, sections 3 and 4
 
-def read_credential(report, credential, certificate, profile_set, approval, doc_type, partial, bound):
+def read_credential(report, credential, certificate, profile_set, approval, doc_type, partial, bound, selected_element):
     """With profile_set None: the low-level issuer authentication of section 3, which selects no profile
     and needs no signing namespace. It accepts an unbound certificate, as holder authentication alone does."""
     # Section 3, first paragraph: exactly two members. The map is closed.
@@ -296,20 +362,26 @@ def read_credential(report, credential, certificate, profile_set, approval, doc_
     report.check(all(label in (1, 2, 33, 34) or label in named for label in header), 'ICOSE', 'protected label')
     issuer = Key('cert', certificate)
     report.facts['issuer'] = issuer
-    if issuer.type in PUB_LEN:
-        algorithm(report, header, 'IALG', issuer.type, 'IATY')
-        report.check(profile_set in (None, issuer.type), 'IALG', 'issuer key is not of the profile')
-    elif P256 in issuer.spki:  # only for v2, which this reader does not read; it does not verify ES256
-        algorithm(report, header, 'IALG', None, 'IATY')
-        report.check(header.get(1) != -7, 'IKEY', 'issuer key is not an ML-DSA key of this draft')
-    else:  # section 3: -49 and -50 prove a wrong signature; otherwise the key is not implemented and nothing is verified
-        alg = header.get(1)
-        if report.check(is_int(alg) or isinstance(alg, str), 'IATY', 'alg missing or of a wrong type'):
-            if report.check(not is_int(alg) or alg not in ALG_SET, 'IALG', 'alg is not that of the key'):
-                report.check(False, 'IKEY', 'issuer key is not an ML-DSA key of this draft')
+    need(issuer.parsed and not issuer.bad_key, 'IKREAD', 'issuer certificate or key unreadable')
+    if issuer.type is None:
+        unimplemented_issuer_key(report, issuer.der)
+    need(issuer.der == certificate, 'IKENC', 'issuer certificate bytes differ from DER')
+    alg = header.get(1)
+    selected = issuer.algorithm
+    if report.check(is_int(alg) or isinstance(alg, str), 'IATY', 'alg missing or of a wrong type'):
+        if selected is None:
+            if report.check(alg not in ALG_SET, 'IALG', 'alg is not that of the key'):
+                report.check(False, 'IKEY', 'issuer key is not implemented')
+        elif report.check(alg in ISSUER_ALGORITHMS, 'IUALG', 'unselected issuer algorithm'):
+            if report.check(alg == selected, 'IALG', 'alg is not that of the key'):
+                if selected == -7:
+                    report.check(False, 'ICLASS', 'ES256 issuer signature outside this reader')
+                report.check(profile_set in (None, issuer.type), 'IPRO', 'issuer key is not of the profile')
     report.run(check_critical, header)
     check_certificate_header(report, header, unprotected, certificate, bound and profile_set is not None)
-    if issuer.type in PUB_LEN:
+    if selected == -7:
+        return
+    if selected in ALG_SET and alg == selected:
         report.check(issuer.verify(signature1(protected, payload), signature), 'ISIG', 'issuer signature')
 
     # Section 3: the payload is MobileSecurityObjectBytes, a tag-24 item; "The MSO selects ...".
@@ -334,7 +406,7 @@ def read_credential(report, credential, certificate, profile_set, approval, doc_
     report.run(check_items, outer['nameSpaces'], mso, partial)
     if profile_set is not None and 'values' in report.facts:
         report.run(check_signing_key, profile_set)
-    report.run(check_extensions, mso, approval)
+    report.run(check_extensions, mso, approval, selected_element)
 
 
 def check_critical(report, header):
@@ -352,21 +424,24 @@ def check_certificate_header(report, header, unprotected, certificate, bound):
     """Section 3: x5chain in one bucket, bytes for one certificate and an array for two to eight, leaf
     first; the leaf is the pinned certificate and the issuer signature covers x5chain or x5t."""
     places = [bucket[33] for bucket in (header, unprotected) if 33 in bucket]
+    leaf = None
     if report.check(places != [], 'ICERT', 'no x5chain') and report.check(len(places) == 1, 'IPLC', 'x5chain in both buckets'):
         chain = [places[0]] if isinstance(places[0], bytes) else places[0]
         report.check(isinstance(chain, list) and 1 <= len(chain) <= 8 and
                      all(isinstance(entry, bytes) and entry for entry in chain) and
                      not (isinstance(places[0], list) and len(chain) == 1), 'ICERT', 'x5chain form')
-        report.check(isinstance(chain, list) and chain[:1] == [certificate], 'IPIN',
-                     'leaf is not the pinned certificate')
+        if isinstance(chain, list) and chain and isinstance(chain[0], bytes) and chain[0]:
+            leaf = chain[0]
+            report.check(leaf == certificate, 'IPIN', 'leaf is not the pinned certificate')
     if bound:
         report.check(34 in header or 33 in header, 'BIND', 'certificate not bound by the signature')
-    if 34 in header:  # over the leaf that was received, whether or not it is the pinned one
-        leaf = chain[0] if len(places) == 1 and isinstance(chain, list) and chain[:1] and isinstance(chain[0], bytes) else certificate
+    if 34 in header:  # the hash comparison requires a received leaf
         name = header[34][0] if isinstance(header[34], list) and len(header[34]) == 2 and isinstance(header[34][1], bytes) else None
-        if (is_int(name) or isinstance(name, str)) and name != -16:
+        if not (is_int(name) or isinstance(name, str)):
+            report.check(False, 'IHASH', 'x5t form')
+        elif name != -16:
             report.check(False, 'IHALG', 'x5t of another hash algorithm')
-        else:
+        elif leaf is not None:
             report.check(header[34] == [-16, sha256(leaf)], 'IHASH', 'x5t')
 
 
@@ -432,15 +507,22 @@ def check_device_key(report, mso, profile_set):
     report.facts['holder'] = raw_key(name, public)
 
 
-def check_extensions(report, mso, approval):
-    """Section 3, "This profile selects none of them": no further member of the MSO, deviceKeyInfo or
-    validityInfo. Section 6, "The issuer must grant the element": one exact grant, only by option."""
+def check_extensions(report, mso, approval, selected_element):
+    """Sections 3 and 6: unselected extensions are unsupported. A selection names one exact grant."""
     report.check(texts_of(mso) <= REQUIRED | {'status'}, 'MEXT', 'another MSO member')  # status is outside
     others = dict(mso['deviceKeyInfo']) if isinstance(mso.get('deviceKeyInfo'), dict) else {}
     others.pop('deviceKey', None)
     if approval and others.get('keyAuthorizations') == {'dataElements': {DEVICE_NS: ['document_approval']}}:
         others.pop('keyAuthorizations')
         report.facts['grant'] = True
+    if selected_element is not None:
+        authorization = others.get('keyAuthorizations')
+        selected = {'dataElements': {selected_element['namespace']: [selected_element['elementIdentifier']]}}
+        if authorization == selected:
+            others.pop('keyAuthorizations')
+            report.facts['element_granted'] = True
+        elif 'keyAuthorizations' not in others:
+            report.facts['element_granted'] = False
     dates = mso.get('validityInfo')
     report.check(not isinstance(dates, dict) or
                  texts_of(dates) <= {'signed', 'validFrom', 'validUntil', 'expectedUpdate'},
@@ -556,8 +638,13 @@ def read_document_signature(report, signature, document, credential, key, envelo
     signed = payload if envelope else document
     received = signature1(protected, signed)
     report.facts['document_input'] = received
-    if not algorithm(report, header, 'SALG', key.type, 'SATY'):
-        return
+    alg = header.get(1)
+    need(is_int(alg) or isinstance(alg, str), 'SATY', 'alg missing or of a wrong type')
+    need(alg in ALG_SET or (not envelope and alg == -7), 'SUALG', 'unselected document algorithm')
+    selected = key.algorithm
+    need(selected in ALG_SET or (not envelope and selected == -7), 'SUALG', 'unselected document key')
+    need(alg == selected, 'SALG', 'alg is not that of the key')
+    need(selected != -7, 'SCLASS', 'ES256 document signature outside this reader')
     report.check(key.verify(received, value), 'SSIG', 'document signature')
     built = expected_header(SET_ALG[key.type], credential, envelope, extra)
     report.check(built == protected, 'SHDR', 'protected header')
@@ -654,12 +741,12 @@ def openid4vp_transcript(request):
 
 def read_all(credential, certificate, profile, signature=None, document=None, device_signed=None,
              transcript=None, envelope=False, approval=False, extra=None, doc_type=SIGNER_NS, partial=False,
-             bound=True):
+             bound=True, selected_element=None):
     """profile None: the low-level issuer authentication, for a credential alone. bound False: holder
     authentication alone."""
     report = Report()
     report.run(read_credential, credential, certificate, PROFILE_SET[profile] if profile else None,
-               approval, doc_type, partial, bound)
+               approval, doc_type, partial, bound, selected_element)
     if signature is not None:
         key = report.facts.get('document_key')
         if key is None:  # a credential with a failed rule has that rule only; low-level authentication finds no key

@@ -511,8 +511,8 @@ export const CURRENT_MDOC_RETAINED_EXPECTATIONS = Object.freeze({
     currentKnowledgeTime: 1792627202
   },
   'mdoc-retained-missing-proof': {
-    overall: 'INVALID',
-    preservation: { overall: 'INVALID', reason: 'MALFORMED_EVIDENCE' },
+    overall: 'UNSUPPORTED',
+    preservation: { overall: 'INDETERMINATE', reason: 'HISTORICAL_BYTES_UNPROVEN' },
     historicalAuthorization: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
     currentAdmissibility: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
     historicalKnowledgeTime: 1792454402,
@@ -693,8 +693,8 @@ export const ACTIVATION_EVIDENCE_RETAINED_EXPECTATIONS = Object.freeze({
     currentKnowledgeTime: 1792627202,
   },
   'cms-retained-missing-proof': {
-    overall: 'INVALID',
-    preservation: { overall: 'INVALID', reason: 'MALFORMED_EVIDENCE' },
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'INDETERMINATE', reason: 'HISTORICAL_BYTES_UNPROVEN' },
     historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
     currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
     historicalKnowledgeTime: 1792454402,
@@ -717,8 +717,8 @@ export const ACTIVATION_EVIDENCE_RETAINED_EXPECTATIONS = Object.freeze({
     currentKnowledgeTime: 1792627202,
   },
   'mdoc-retained-missing-proof': {
-    overall: 'INVALID',
-    preservation: { overall: 'INVALID', reason: 'MALFORMED_EVIDENCE' },
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'INDETERMINATE', reason: 'HISTORICAL_BYTES_UNPROVEN' },
     historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
     currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
     historicalKnowledgeTime: 1792454402,
@@ -781,8 +781,8 @@ export const ACTIVATION_EVIDENCE_RETAINED_EXPECTATIONS = Object.freeze({
     currentKnowledgeTime: 1792627202,
   },
   'cms-retirement-missing-proof': {
-    overall: 'INVALID',
-    preservation: { overall: 'INVALID', reason: 'MALFORMED_EVIDENCE' },
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'INDETERMINATE', reason: 'HISTORICAL_BYTES_UNPROVEN' },
     historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
     currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
     historicalKnowledgeTime: 1792454402,
@@ -961,8 +961,8 @@ export const ACTIVATION_EVIDENCE_RETAINED_EXPECTATIONS = Object.freeze({
     historicalBytesVisibility: { overall: 'INDETERMINATE', reason: 'HISTORICAL_BYTES_NOT_YET_PROVEN' },
   },
   'original-status-missing-original-proof': {
-    overall: 'INVALID',
-    preservation: { overall: 'INVALID', reason: 'MALFORMED_EVIDENCE' },
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'INDETERMINATE', reason: 'HISTORICAL_BYTES_UNPROVEN' },
     historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
     currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
     historicalKnowledgeTime: 1792454402,

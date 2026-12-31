@@ -309,7 +309,7 @@
   },
   {
    "id": "chain-old-crl-no-crl-sign",
-   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/CRL_SIGNING_KEY_USAGE latest 1795985527"
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
   },
   {
    "id": "chain-old-crl-other-validity",
@@ -489,7 +489,7 @@
   },
   {
    "id": "chain-two-used-new-crl",
-   "expected": "NOT_REVOKED_IN_EVIDENCE/NOT_REVOKED_IN_EVIDENCE,REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985127"
+   "expected": "REVOKED/REVOKED,REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985127"
   },
   {
    "id": "chain-early-old-crl",
@@ -501,7 +501,7 @@
   },
   {
    "id": "chain-early-used-no-crl-sign-old-crl",
-   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/CRL_SIGNING_KEY_USAGE latest 1795985527"
+   "expected": "REVOKED_AFTER/REVOKED_AFTER none latest 1795985527"
   },
   {
    "id": "chain-early-used-no-crl-sign-unused-own-old-crl",
@@ -753,7 +753,7 @@
   },
   {
    "id": "rollover-signer-signature-old-crl",
-   "expected": "NOT_REVOKED_IN_EVIDENCE/NOT_REVOKED_IN_EVIDENCE none latest null"
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1796515200"
   },
   {
    "id": "rollover-signer-signature-unused-own-old-crl",
@@ -761,7 +761,7 @@
   },
   {
    "id": "rollover-signer-signature-old-ocsp",
-   "expected": "NOT_REVOKED_IN_EVIDENCE/NOT_REVOKED_IN_EVIDENCE none latest null"
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1796515200"
   },
   {
    "id": "rollover-signer-signature-unused-own-old-ocsp",

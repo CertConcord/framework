@@ -82,6 +82,29 @@
       "url": "https://github.com/YubicoLabs/webauthn-sign-extension/blob/7dcd66cb9a4a75c9f2a654ba90cfdbcf8e22e24f/explainers/raw-signing-extension.md",
       "sha256": "1a238c521c126f853bb92d8c41ef98418a468c45d621d5982f03b6c9ad922236",
       "bytes": 25063
+    },
+    {
+      "id": "w3cPr2078SupplementalHead20261229",
+      "repository": "w3c/webauthn",
+      "pullRequest": 2078,
+      "stateAtReview": "open-non-draft-unmerged",
+      "reviewedAt": "2026-12-29",
+      "commit": "b3cb3370a36fcfbb2ca10766ff52d537f02e06d0",
+      "path": "index.bs",
+      "url": "https://github.com/w3c/webauthn/blob/b3cb3370a36fcfbb2ca10766ff52d537f02e06d0/index.bs",
+      "sha256": "80437195cf63e5f3a524a86cd707f0f824d2690c2824c1e50ef1550c5bfbe0bd",
+      "bytes": 765224
+    },
+    {
+      "id": "yubicoSignExtensionExternal20261229",
+      "repository": "YubicoLabs/webauthn-sign-extension",
+      "branch": "sign-extension-external",
+      "reviewedAt": "2026-12-29",
+      "commit": "bf9d196ef8218583e700d4a587b5ef6ce51d17a8",
+      "path": "index.bs",
+      "url": "https://github.com/YubicoLabs/webauthn-sign-extension/blob/bf9d196ef8218583e700d4a587b5ef6ce51d17a8/index.bs",
+      "sha256": "3ebb2c1b66154cefe8bb0b75b0b785b1691b723e00132e602ecb82741b020d9d",
+      "bytes": 758733
     }
   ],
   "relatedIetfDrafts": [

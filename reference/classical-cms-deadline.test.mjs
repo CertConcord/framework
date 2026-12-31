@@ -183,6 +183,32 @@ for (const row of fixture.cases) {
   });
 }
 
+test('a classical CMS whose evidence record is missing or is no record', () => {
+  const row = fixture.cases.find(({ id }) => id === 'before'),
+    policy = trust(row, []),
+    verify = (change) => {
+      try {
+        return verifyClassicalCMS(cms, {
+          content: source('document.bin', original.fixture.document),
+          certificate, at: knowledgeTime, classicalDeadlines, ...change,
+        }).overall;
+      } catch (error) {
+        const { overall, reason } = verificationOutcome(error);
+        return overall + '/' + reason;
+      }
+    };
+  assert.equal(verify({ evidenceRecord: { record: asset(row.record), policy } }), 'VALID');
+  for (const evidenceRecord of [null, {}, { policy }, { record: null, policy }, { record: undefined, policy }])
+    assert.equal(verify({ evidenceRecord }), 'INDETERMINATE/CLASSICAL_CMS_RECORD_REQUIRED');
+  for (const evidenceRecord of ['record', '', 0, false, true, [], Buffer.alloc(0), asset(row.record)])
+    assert.equal(verify({ evidenceRecord }), 'INVALID/CLASSICAL_CMS_RECORD_REQUIRED');
+  for (const record of ['record', 0, false, {}])
+    assert.equal(verify({ evidenceRecord: { record, policy } }), 'INVALID/CLASSICAL_CMS_RECORD_REQUIRED');
+  assert.equal(verify({ evidenceRecord: { record: Buffer.alloc(0), policy } }), 'INVALID/DER_LIMIT_OR_TRUNCATION');
+  // Another fault of the document stays first.
+  assert.equal(verify({ evidenceRecord: null, content: Buffer.from('other') }), 'INVALID/CMS_CONTENT_DIGEST');
+});
+
 // Tier defaults: no classicalDeadlines, so each algorithm takes its tier deadline. The signature
 // values are taken from other published vectors; an instant exactly at a deadline is after it.
 const tiers = fixture.tierDefault;

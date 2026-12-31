@@ -4,6 +4,7 @@ import { unlinkSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
+import { ALGORITHM_PROTECTION } from './cms-signer-attributes.mjs';
 import { Journal, SigningGateway, activationContext, issuePermit, readControl } from './state.mjs';
 import { createEvidencePackage } from './evidence-plan.mjs';
 import { RemoteCryptoKey, RemoteCryptoKeyService } from './providers.mjs';
@@ -890,10 +891,18 @@ test('legacy gateways require explicit authorization and freeze inputs before as
 
 test('legacy gateway and remote service recheck permit expiry after asynchronous work', async () => {
   for (const remote of [false, true])
-    for (const stage of ['authorization', 'provider']) {
+    // The first failure is reported also when the journal cannot record it.
+    for (const stage of ['authorization', 'provider', 'journal']) {
       const f = fixture();
       try {
-        if (stage === 'provider') {
+        const { uncertain } = f.journal;
+        let recorded = 0;
+        f.journal.uncertain = function (...args) {
+          recorded++;
+          if (stage === 'journal') throw new Error('journal unavailable');
+          return uncertain.apply(this, args);
+        };
+        if (stage !== 'authorization') {
           const original = f.backend.sign;
           f.backend.sign = async (args) => {
             const result = await original(args);
@@ -922,6 +931,7 @@ test('legacy gateway and remote service recheck permit expiry after asynchronous
           : gateway.execute({ ...f.input, keyRef: 'document' });
         await assert.rejects(call, /PERMIT/);
         assert.equal(f.calls(), stage === 'authorization' ? 0 : 1);
+        assert.equal(recorded, f.calls());
         assert.equal(
           f.journal.result(c.b64u(f.activation.operationID))?.status,
           stage === 'authorization' ? undefined : 'UNKNOWN_EXECUTION',
@@ -1051,5 +1061,33 @@ test('passkeyStatus and executionStatus follow the three-state status decision',
       if (callback) selected[member] = callback;
       assert.deepEqual(outcome(bundle, selected), expected[name], member + ' ' + name);
     }
+  }
+});
+test('ML-DSA algorithm protection fits the execution binding envelope limit', () => {
+  const f = fixture();
+  try {
+    const limit = 65536, length = 60000;
+    const binding = (size) => p.signCMS({
+      content: c.D('ExecutionBinding', f.binding),
+      certificate: f.certificate,
+      additionalAttributes: [p.attribute('1.3.6.1.4.1.32473.90.20', c.octet(Buffer.alloc(size)))],
+    }, f.authority.privateKey);
+    const nearby = length + limit - binding(length).length,
+      edge = nearby + limit - binding(nearby).length,
+      allowed = binding(edge),
+      oversized = binding(edge + 1);
+    assert.equal(allowed.length, limit);
+    assert.equal(oversized.length, limit + 1);
+    assert(c.parseDER(p.verifyCMS(allowed).tbs).children.some((node) =>
+      c.oidText(node.children[0]) === ALGORITHM_PROTECTION));
+    assert.throws(() => new ExecutionBindingGateway({ ...f.options, binding: oversized }), {
+      code: 'EXECUTION_BINDING_LIMIT',
+    });
+    assert.deepEqual(f.journal.list('execution-binding'), []);
+    assert.equal(f.calls(), 0);
+    const gateway = new ExecutionBindingGateway({ ...f.options, binding: allowed });
+    assert.equal(gateway.trust.binding.length, limit);
+  } finally {
+    f.journal.close();
   }
 });

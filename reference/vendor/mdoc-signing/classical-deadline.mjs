@@ -68,11 +68,15 @@ export function selectClassicalOptions({ classicalDeadlines, classicalCoverage }
     classicalCoverage: selectClassicalCoverage(classicalCoverage) };
 }
 
+// Keep the receiver when an entry snapshots a callback from its options.
+export const bindCallback = (callback, receiver) => typeof callback === 'function' ?
+  input => Reflect.apply(callback, receiver, [input]) : callback;
+
 // A throwing callback supplies no proof of existence. A returned value must be undefined
 // or a plain object whose only property is a finite, nonnegative data-valued coverUpperBound.
-function coverUpperBound(callback, input) {
+function coverUpperBound(callback, input, receiver) {
   let decision;
-  try { decision = callback(input); } catch { return undefined; }
+  try { decision = Reflect.apply(callback, receiver, [input]); } catch { return undefined; }
   if (decision === undefined) return undefined;
   const keys = plainRecord(decision) ? Reflect.ownKeys(decision) : [];
   const field = keys.length === 1 && keys[0] === 'coverUpperBound' ?
@@ -87,7 +91,8 @@ function coverUpperBound(callback, input) {
 // deadline. Missing, failing or late coverage proves nothing, so the result is
 // INDETERMINATE rather than a forgery finding.
 // certificate: the pinned DER certificate for an issuer signature; bare-key signatures omit it.
-export function requireClassicalCoverage({ deadlines, coverage, at, algorithm, role, signature, certificate }) {
+export function requireClassicalCoverage(options) {
+  const { deadlines, coverage, at, algorithm, role, signature, certificate } = options;
   const deadline = selectClassicalDeadlines(deadlines)[algorithm];
   const callback = selectClassicalCoverage(coverage);
   if (at < deadline) return undefined;
@@ -95,7 +100,7 @@ export function requireClassicalCoverage({ deadlines, coverage, at, algorithm, r
   const certificateHash = certificate === undefined ? undefined :
     createHash('sha256').update(certificate).digest('hex');
   const query = { algorithm, role, signatureHash, deadline, ...(certificateHash ? { certificateHash } : {}) };
-  const bound = callback === undefined ? undefined : coverUpperBound(callback, Object.freeze(query));
+  const bound = callback === undefined ? undefined : coverUpperBound(callback, Object.freeze(query), options);
   requireThat(bound !== undefined && bound < deadline, CLASSICAL_DEADLINE_NO_POE, 'INDETERMINATE');
   return { ...query, coverUpperBound: bound, tier: classicalTier(algorithm) };
 }

@@ -4,6 +4,7 @@ import {
   H,
   dcbor,
   decodeCBOR,
+  isNFC,
   sha256,
   sha512,
   equal,
@@ -68,7 +69,7 @@ function sized(value, max, reason, size) {
 const id = (v) => sized(v, 32, 'ORG_ID', 32);
 const hash = (v) => sized(v, 64, 'ORG_HASH', 64);
 function text(v, max = 256) {
-  need(typeof v === 'string' && v.length > 0 && v === v.normalize('NFC'), 'ORG_TEXT');
+  need(typeof v === 'string' && v.length > 0 && isNFC(v), 'ORG_TEXT');
   need(Buffer.byteLength(v) <= max, 'ORG_TEXT_LIMIT', 'UNSUPPORTED');
 }
 function list(v, max, min = 0) {

@@ -9,6 +9,7 @@ import { createIndependentOrganizationHistoryFixture } from './fixtures-history-
 import { classicalTimestampAuthority } from './timestamp-pq-subset-fixtures.mjs';
 import { manifestPublicationImprint } from './retained-authorities.mjs';
 import { createAuthorityResolver } from './authority-history.mjs';
+import { connectOrganizationHistorySource } from './organization-history-source.mjs';
 import {
   createOrganizationHistorySource,
   createOrganizationHistoryVerifier,
@@ -112,6 +113,27 @@ test('timestamp source pins may select the post-quantum subset by its exact iden
   assert.equal(undeclared.reason, 'PQ_SUBSET_STATUS_ALGORITHM_UNDECLARED');
   publication[0].postQuantumSubset = 'CERTCONCORD-PQ-SUBSET-v2';
   assert.throws(() => sourceFor(value), { code: 'ORG_HISTORY_SOURCE_TIMESTAMP_POLICY' });
+});
+
+test('a timestamp policy with a long arc has the text form of the reader', () => {
+  const zeros = '0'.repeat(64);
+  for (const [policy, accepted] of [
+    [`2.25.${2n ** 256n - 1n}`, true],
+    [`2.25.0x1${zeros}`, true],
+    [`2.25.0x1${zeros.slice(1)}`, false],
+    [`2.25.0x01${zeros}`, false],
+    [`2.25.0xA${zeros}`, false],
+  ]) {
+    const value = descriptor();
+    value.configuration.preservation.timestampAuthorities[0].policy = policy;
+    if (accepted) sourceFor(value).close();
+    else
+      assert.throws(
+        () => sourceFor(value),
+        { code: 'ORG_HISTORY_SOURCE_TIMESTAMP_POLICY' },
+        policy,
+      );
+  }
 });
 
 // The retained history republished under a synthetic classical EXTERNAL-RFC3161 TSA, with the
@@ -706,4 +728,87 @@ test('future delegation withdrawal is not yet known, excludes its proof and cann
   const rejected = verify(value);
   assert.equal(rejected.historicalAuthorization.overall, 'VALID');
   assert.equal(rejected.currentAdmissibility.overall, 'INVALID');
+});
+
+test('a retained authority retirement does not invalidate an earlier timestamp', (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'retained-timestamp-retirement-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const f = fixture,
+    resolve = (effectiveTime) => {
+      const value = descriptor(),
+        records = f.currentAuthorities.map((record) =>
+          c.equal(record.certificate, f.initialTSA.certificate)
+            ? {
+                ...record,
+                status: {
+                  ...record.status,
+                  status: 'REVOKED',
+                  reason: 'superseded',
+                  effectiveTime,
+                },
+              }
+            : record,
+        ),
+        entry = f.manifest(records, f.K - 1, f.firstManifest, { replacement: true });
+      value.knowledge.authorityHistory[1] = {
+        manifest: c.dcbor(entry.manifest),
+        signatures: entry.signatures,
+        publicationProof: entry.publicationProof,
+      };
+      const source = createOrganizationHistorySource({
+        configuration: value.configuration,
+        readKnowledge: () => value.knowledge,
+        publicationAuthorityResolver: value.publicationAuthorityResolver,
+        databasePath: join(directory, effectiveTime + '.sqlite'),
+      });
+      try {
+        return createOrganizationHistoryVerifier({ source }).verify(f.input);
+      } finally {
+        source.close();
+      }
+    };
+  assert.equal(resolve(f.K - 1).preservation.overall, 'VALID');
+  assert.equal(resolve(f.A - 1).preservation.overall, 'INVALID');
+});
+
+test('the durable authority resolver distinguishes an unknown key from malformed DER', (t) => {
+  const directory = mkdtempSync(join(process.env.CALL_TEMP ?? tmpdir(), 'history-key-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const value = descriptor(),
+    decisions = [];
+  const source = createOrganizationHistorySource({
+    configuration: value.configuration,
+    readKnowledge: () => value.knowledge,
+    publicationAuthorityResolver: value.publicationAuthorityResolver,
+    databasePath: join(directory, 'history.sqlite'),
+  });
+  t.after(() => source.close());
+  const verifier = connectOrganizationHistorySource(source, (options) => {
+    const next = createOrganizationHistoryVerifier(options);
+    return {
+      verify(input) {
+        const knowledge = options.readKnowledge();
+        const { trustDomainID } = value.configuration.trust;
+        for (const parameters of [undefined, c.der(5, Buffer.of(0))]) {
+          const algorithm = c.seq(c.oid('2.25.9306755'), ...(parameters ? [parameters] : []));
+          decisions.push(
+            options.authorityResolver({
+              publicKeyDER: c.seq(algorithm, c.bit(Buffer.of(42))),
+              role: 'TIMESTAMP_AUTHORITY',
+              scope: { trustDomainID },
+              stateTime: knowledge.knowledgeTime,
+              knowledgeTime: knowledge.knowledgeTime,
+            }),
+          );
+        }
+        return next.verify(input);
+      },
+    };
+  });
+  const { overall, reason } = verifier.verify(fixture.input);
+  assert.deepEqual([overall, reason], ['VALID', 'ORG_HISTORY_VALID']);
+  assert.deepEqual(decisions.slice(0, 2), [
+    { overall: 'UNSUPPORTED', reason: 'PUBLIC_KEY_ALGORITHM_UNSUPPORTED' },
+    { overall: 'INVALID', reason: 'AUTHORITY_IDENTITY' },
+  ]);
 });

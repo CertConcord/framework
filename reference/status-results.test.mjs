@@ -23,6 +23,7 @@ test('CRL, OCSP, Status List and experimental status share authenticated result 
       const request = ocspRequest({ issuer, issuerPublicKey: key.publicKey, serial });
       const raw = issueOCSP(request.raw, { issuer, issuerPublicKey: key.publicKey, privateKey: key.privateKey,
         thisUpdate: at, nextUpdate: at + 100,
+        clock: { read: () => ({ genTime: at }) },
         records: new Map([[String(serial), { status: kind, revokedAt: at, reason: 1 }]]) });
       if (bad) raw[raw.length - 1] ^= 1;
       return verifyOCSP(raw, { request: request.raw, issuerPublicKey: key.publicKey, at, knowledgeTime });
@@ -64,6 +65,7 @@ test('missing, future and unknown critical status cannot authorize acceptance', 
   assert.equal(verifyCRL(raw, { issuer, publicKey: key.publicKey, serial, at }).overall, 'INDETERMINATE');
   const q = ocspRequest({ issuer, issuerPublicKey: key.publicKey, serial });
   const ocsp = issueOCSP(q.raw, { issuer, issuerPublicKey: key.publicKey, privateKey: key.privateKey,
+    clock: { read: () => ({ genTime: at + 1 }) },
     records: new Map(), thisUpdate: at + 1, nextUpdate: at + 100 });
   assert.equal(verifyOCSP(ocsp, { request: q.raw, issuerPublicKey: key.publicKey, at }).overall, 'INDETERMINATE');
 });

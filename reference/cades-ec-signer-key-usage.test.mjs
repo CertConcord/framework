@@ -69,6 +69,11 @@ const accepted = new Set([
   'digitalSignatureKeyAgreementEncipherOnly',
   'digitalSignatureKeyAgreementDecipherOnly',
 ]);
+const unsupported = new Set([
+  'digitalSignatureEncipherOnlyNoAgreement',
+  'digitalSignatureDecipherOnlyNoAgreement',
+  'digitalSignatureKeyAgreementBothDirections',
+]);
 const expectedUsageDER = {
   digitalSignature: '03020780',
   digitalSignatureContentCommitment: '030206c0',
@@ -106,12 +111,16 @@ for (const [name, variant] of Object.entries(vectors.variants))
     });
     assert.equal(
       result.overall,
-      accepted.has(name) ? 'VALID' : 'INVALID',
+      accepted.has(name) ? 'VALID' : unsupported.has(name) ? 'UNSUPPORTED' : 'INVALID',
       JSON.stringify(result.checks),
     );
     assert.equal(
       result.reason,
-      accepted.has(name) ? 'CADES_VALID' : 'CADES_SIGNER_EC_KEY_USAGE',
+      accepted.has(name)
+        ? 'CADES_VALID'
+        : unsupported.has(name)
+          ? 'CADES_SIGNER_EC_KEY_USAGE_UNSUPPORTED'
+          : 'CADES_SIGNER_EC_KEY_USAGE',
       JSON.stringify(result.checks),
     );
     if (accepted.has(name)) assert.equal(result.verifiedLevel, 'B');

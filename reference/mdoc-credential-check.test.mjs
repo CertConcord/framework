@@ -44,6 +44,15 @@ test('the caller states whether the credential was checked', () => {
   );
 });
 
+test('a credential over the size that a reader takes gives no bytes to sign', () => {
+  const { publicKey } = c.generate('ml-dsa-65'),
+    prepare = (size, more = { credentialCheck: 'NOT_CHECKED' }) =>
+      prepareMdocDocument(document, options(Buffer.alloc(size), publicKey, more));
+  assert(prepare(8 * 1024 * 1024).tbs.length > 0);
+  refused(() => prepare(8 * 1024 * 1024 + 1), 'CBOR_SIZE');
+  refused(() => prepare(8 * 1024 * 1024 + 1, {}), 'CBOR_SIZE');
+});
+
 test('a selected check of the credential comes before the bytes to sign', () => {
   const issuer = issuerIdentity(),
     other = issuerIdentity(),
@@ -98,4 +107,20 @@ test('a selected check of the credential comes before the bytes to sign', () => 
   refused(() => prepare({}, c.generate('ml-dsa-87').publicKey), 'MDOC_DOCUMENT_ALGORITHM_MISMATCH');
   refused(() => prepare({ profileID: 'unknown' }), 'MDOC_PROFILE_UNSUPPORTED', 'UNSUPPORTED');
   refused(() => prepare({ credential }), 'MDOC_CREDENTIAL_CHECK_OPTION');
+  // The complete entry has no such selection.
+  for (const selection of [
+    { grantedElement: { namespace: 'example', elementIdentifier: 'one' } },
+    { grantedElement: undefined },
+    { namespace: SIGNING_NAMESPACE },
+    { namespace: undefined },
+  ])
+    refused(() => prepare(selection), 'MDOC_CREDENTIAL_CHECK_OPTION');
+  // A proxy is refused without a call of its handler.
+  const revocable = Proxy.revocable(check, {});
+  revocable.revoke();
+  for (const credentialCheck of [new Proxy(check, {}), revocable.proxy])
+    refused(
+      () => prepareMdocDocument(document, options(credential, key.publicKey, { credentialCheck })),
+      'MDOC_CREDENTIAL_CHECK_OPTION',
+    );
 });

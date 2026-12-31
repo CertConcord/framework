@@ -2,7 +2,12 @@ import { H, D, b64u, dcbor, equal, requireThat, keyID, spki, now } from './core.
 import { evaluateInclusion, leafHash } from './mtc.mjs';
 import { witnessRequest, verifyNote } from './transparency.mjs';
 import { IndexedMerkleLog, requireLogMigration } from './storage/merkle.mjs';
-import { checkpointBody, noteSignature, indexedMirrorUpload } from './transparency.mjs';
+import {
+  checkpointBody,
+  noteSignature,
+  indexedMirrorUpload,
+  parseCheckpoint,
+} from './transparency.mjs';
 import { VerificationError } from './verification-result.mjs';
 import {
   POST_QUANTUM_SUBSET_MIRROR_SCHEME,
@@ -19,6 +24,16 @@ import {
 // enough to know every reserved status index.
 const statusReferenceID = (key, { status }) =>
   status?.status_list && JSON.stringify([key, status.status_list.idx, status.status_list.uri]);
+
+// The answer of a retention callback. An asynchronous one cannot be awaited inside the journal
+// transaction, so a promise is a wrong parameter and not an answer.
+function isTrue(answer) {
+  if (typeof answer?.then === 'function') {
+    Promise.resolve(answer).catch(() => {});
+    requireThat(false, 'RETENTION_PARAMETERS');
+  }
+  return answer === true;
+}
 
 // Native mdoc entries have their own domain; they are not draft-07 TBSCertificateLogEntry values.
 // The log signs new checkpoints only with ML-DSA-87 (scheme mldsa87-log, key name = origin).
@@ -67,7 +82,7 @@ export class CredentialLog {
     });
   }
   // Retention. A reservation serves only a retry of an undelivered issuance. It is deleted once
-  // delivered(value) says the issuer recorded the delivery, or once value.expiresAt (the offer
+  // delivered(value) returns true, the issuer recorded the delivery, or once value.expiresAt (the offer
   // expiry) has passed; a reservation without expiresAt goes when its credential expires.
   purgeReservations({ at = now(), limit = 1000, delivered = () => false } = {}) {
     requireThat(
@@ -80,7 +95,7 @@ export class CredentialLog {
       if (count === limit) break;
       this.journal.transaction(() => {
         const row = this.journal.get(ns, id);
-        if (!row || !((row.value.expiresAt ?? row.value.validUntil) <= at || delivered(row.value)))
+        if (!row || !((row.value.expiresAt ?? row.value.validUntil) <= at || isTrue(delivered(row.value))))
           return;
         this.journal.delete(ns, id, row.revision);
         const reference = statusReferenceID(id, row.value),
@@ -120,8 +135,13 @@ export class CredentialLog {
       receipts = [];
     for (const peer of this.mirrors) {
       try {
-        const old = peer.service.journal.get('mirror-pending', this.log.name)?.value;
-        const q = peer.service.addCheckpoint(
+        // A mirror can use the journal of a caller that appends in a transaction. A read that fails
+        // ends the transaction that it is in, so each one has its own.
+        const { service } = peer,
+          { journal } = service,
+          read = (fn) => journal.transaction(fn);
+        const old = read(() => journal.get('mirror-pending', this.log.name))?.value;
+        const q = service.addCheckpoint(
           witnessRequest(
             old?.size ?? 0,
             old ? this.store.consistency(0, Number(old.size), size) : [],
@@ -129,17 +149,21 @@ export class CredentialLog {
           ),
         );
         requireThat(q.status === 200, 'CREDENTIAL_LOG_CHECKPOINT');
-        const stored = peer.service.storedSize(this.log.name);
-        for (let at = stored; at < size; at = Math.min(size, (Math.floor(at / 256) + 1) * 256)) {
-          const upload = peer.service.addEntries(
+        // A mirror that has all entries gets an upload without any: it completes a checkpoint that
+        // was interrupted, renews a line of an earlier key and otherwise returns the stored line.
+        // Another process can have stored later entries already.
+        let at = Math.min(size, read(() => service.storedSize(this.log.name)));
+        do {
+          const upload = service.addEntries(
             indexedMirrorUpload(this.log.name, this.store, at, size),
           );
-          requireThat([200, 202].includes(upload.status), 'CREDENTIAL_LOG_MIRROR');
-        }
-        receipts.push({
-          operatorID: peer.operatorID,
-          note: peer.service.checkpoint(this.log.name),
-        });
+          at = Math.min(size, (Math.floor(at / 256) + 1) * 256);
+          requireThat(upload.status === (at < size ? 202 : 200), 'CREDENTIAL_LOG_MIRROR');
+        } while (at < size);
+        // The mirror may have cosigned the checkpoint of a later append by now.
+        const note = read(() => service.checkpoint(this.log.name));
+        requireThat(parseCheckpoint(note).body === body, 'CREDENTIAL_LOG_CHECKPOINT');
+        receipts.push({ operatorID: peer.operatorID, note });
       } catch {
         /* An unavailable mirror contributes no receipt; the caller enforces the quorum. */
       }
@@ -159,20 +183,45 @@ export class CredentialLog {
 }
 
 /**
- * Verify a credential-log proof, but return a post-quantum subset failure instead of raising
- * it. With `postQuantumSubset` selected on the credential-log trust, only mirror cosignatures
+ * Read `countMlDsa44` of the credential-log trust: whether ML-DSA-44 mirror cosignatures count
+ * toward the threshold. It is verifier configuration, never evidence. Absent is false.
+ */
+export function mlDsa44Counted(value) {
+  requireThat(value === undefined || typeof value === 'boolean', 'CREDENTIAL_LOG_ML_DSA_44_OPTION');
+  return value === true;
+}
+/**
+ * For an issuer, before it writes to its log: the option is valid, and the configured mirrors that
+ * count can reach the threshold.
+ */
+export function requireCountableThreshold({ members, threshold, countMlDsa44 }) {
+  const countSmall = mlDsa44Counted(countMlDsa44);
+  if (!Array.isArray(members) || members.length < threshold) return;
+  if (members.filter(({ scheme }) => countSmall || scheme !== 'mldsa44-cosign').length < threshold)
+    throw new VerificationError('CREDENTIAL_LOG_MIRROR_ALGORITHM', 'UNSUPPORTED', 'transparency');
+}
+
+/**
+ * Verify a credential-log proof, but return a threshold that is reached only with uncounted
+ * mirrors as `countFailure` instead of raising it, so that a caller can report an INVALID result
+ * first.
+ * A cosignature of a mirror that is not counted is still verified. An ML-DSA-44 mirror counts
+ * only with `countMlDsa44`; without it the mirror is in `result.uncountedMirrors`, and a proof
+ * that misses the threshold without such mirrors is UNSUPPORTED CREDENTIAL_LOG_MIRROR_ALGORITHM. With `postQuantumSubset` selected on the credential-log trust, only mirror cosignatures
  * under CERTCONCORD-MLDSA87-SUBTREE-v1 count toward the threshold. Every mirror cosignature is
  * still verified first, and a proof that misses the threshold with all mirrors counted keeps
  * INVALID CREDENTIAL_LOG_QUORUM. One that reaches it only with other mirrors counted, classical or ML-DSA-44, is
  * UNSUPPORTED PQ_SUBSET_TRANSPARENCY_THRESHOLD. A verify-only Ed25519 log key (ed25519-log) is
  * a declared classical dependency that carries no part of the claim and is not restricted.
- * Returns { result, subsetMirrors, subsetFailure }; subsetMirrors is present under the subset.
+ * Returns { result, classical, subsetMirrors, countFailure }; subsetMirrors is present under
+ * the subset, whose failure comes first.
  */
 export function evaluateCredentialLog(
   proof,
   expectedEntry,
-  { log, members, threshold, knowledgeTime = now(), postQuantumSubset },
+  { log, members, threshold, knowledgeTime = now(), postQuantumSubset, countMlDsa44 },
 ) {
+  const countSmall = mlDsa44Counted(countMlDsa44);
   const subset = postQuantumSubsetSelected(
     postQuantumSubset,
     'CREDENTIAL_LOG_POST_QUANTUM_SUBSET',
@@ -209,7 +258,9 @@ export function evaluateCredentialLog(
   const operators = new Set(),
     subsetOperators = new Set(),
     keys = new Set(),
+    counted = new Set(),
     verifiedMirrors = [],
+    uncountedMirrors = [],
     subsetMirrors = [],
     postQuantumOperators = new Set(),
     classicalMirrors = [];
@@ -229,6 +280,12 @@ export function evaluateCredentialLog(
     );
     keys.add(id);
     operators.add(member.operatorID);
+    const mirror = { operatorID: member.operatorID, publicKeyDER: spki(member.publicKey) };
+    if (member.scheme === 'mldsa44-cosign' && !countSmall) {
+      uncountedMirrors.push({ ...mirror, reason: 'ML_DSA_44_NOT_COUNTED' });
+      continue;
+    }
+    counted.add(member.operatorID);
     const algorithm = classicalKeyAlgorithm(member.publicKey);
     if (algorithm)
       classicalMirrors.push({
@@ -238,7 +295,6 @@ export function evaluateCredentialLog(
         signature: mirrorSignatures[0],
       });
     else postQuantumOperators.add(member.operatorID);
-    const mirror = { operatorID: member.operatorID, publicKeyDER: spki(member.publicKey) };
     verifiedMirrors.push(mirror);
     if (member.scheme === POST_QUANTUM_SUBSET_MIRROR_SCHEME) {
       subsetOperators.add(member.operatorID);
@@ -248,10 +304,14 @@ export function evaluateCredentialLog(
   requireThat(operators.size >= threshold, 'CREDENTIAL_LOG_QUORUM');
   const result = {
     status: 'VALID',
-    operatorCount: operators.size,
+    operatorCount: counted.size,
     logPublicKeyDER: spki(log.publicKey),
     verifiedMirrors,
+    ...(uncountedMirrors.length ? { uncountedMirrors } : {}),
+    ...(countSmall ? { mlDsa44Counted: true } : {}),
   };
+  const shortOf = (set, code) =>
+    set.size < threshold ? new VerificationError(code, 'UNSUPPORTED', 'transparency') : undefined;
   // S2 inputs: the classical signatures this proof relies on. The caller evaluates them at its
   // validation time, with the coverage it can derive, through credentialLogClassicalFailure.
   const classical = Object.freeze({
@@ -264,21 +324,40 @@ export function evaluateCredentialLog(
     postQuantumOperators,
     threshold,
   });
-  if (!subset) return { result, classical };
+  if (!subset)
+    return {
+      result,
+      classical,
+      countFailure: shortOf(counted, 'CREDENTIAL_LOG_MIRROR_ALGORITHM'),
+    };
   return {
     result,
     classical,
     subsetMirrors,
-    ...(subsetOperators.size < threshold
-      ? {
-          subsetFailure: new VerificationError(
-            'PQ_SUBSET_TRANSPARENCY_THRESHOLD',
-            'UNSUPPORTED',
-            'transparency',
-          ),
-        }
-      : {}),
+    // Every mirror of the subset is counted, so this covers a threshold missed without ML-DSA-44.
+    countFailure: shortOf(subsetOperators, 'PQ_SUBSET_TRANSPARENCY_THRESHOLD'),
   };
+}
+
+/**
+ * The authority quorums over the mirrors of a verified proof. The first has every mirror, whatever
+ * its algorithm. When it includes mirrors that do not count, the counted ones have to reach the
+ * threshold again, and with the post-quantum subset its mirrors do.
+ */
+export function credentialLogAuthorityQuorums({ result, subsetMirrors, countFailure }, quorum) {
+  const { verifiedMirrors, uncountedMirrors = [] } = result,
+    every = {
+      ...quorum,
+      members: [
+        ...verifiedMirrors,
+        ...uncountedMirrors.map(({ operatorID, publicKeyDER }) => ({ operatorID, publicKeyDER })),
+      ],
+    };
+  if (countFailure) return [every];
+  if (subsetMirrors) return [every, { ...quorum, members: subsetMirrors, postQuantumSubset: true }];
+  if (uncountedMirrors.length)
+    return [every, { ...quorum, members: verifiedMirrors, countedMirrors: true }];
+  return [every];
 }
 
 /**
@@ -301,8 +380,8 @@ export function credentialLogClassicalFailure(classical, { at, policy, cover }) 
 
 export function verifyCredentialLog(proof, expectedEntry, trust) {
   const policy = classicalDeadlinePolicy(trust);
-  const { result, subsetFailure, classical } = evaluateCredentialLog(proof, expectedEntry, trust);
-  if (subsetFailure) throw subsetFailure;
+  const { result, countFailure, classical } = evaluateCredentialLog(proof, expectedEntry, trust);
+  if (countFailure) throw countFailure;
   const classicalFailure = credentialLogClassicalFailure(classical, {
     at: trust.knowledgeTime ?? now(),
     policy,

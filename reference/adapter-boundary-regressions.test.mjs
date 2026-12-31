@@ -55,7 +55,7 @@ test('ACME finalize rejects a CSR whose extensionRequest repeats subjectAltName'
   assert.deepEqual(await run(csr([san(['authorized.example.test'])])),
     { code: 'STOP_BEFORE_SIGNING', authorize: 1, issue: 1 });
   assert.deepEqual(await run(csr([san(['authorized.example.test']), san(['victim.example.test'])])),
-    { code: 'ACME_CSR_IDENTIFIERS', authorize: 0, issue: 0 });
+    { code: 'CSR_EXTENSION_REQUEST', authorize: 0, issue: 0 });
 });
 
 test('WebAuthn batch activation refuses policies that require endorsement or capability proofs', () => {
@@ -86,7 +86,7 @@ test('WebAuthn batch activation refuses policies that require endorsement or cap
   }
 });
 
-function humanActivationFixture({ audience = 'gateway', orpRequired = false } = {}) {
+function humanActivationFixture({ audience = 'gateway', orpRequired = false, capabilityRequired = false } = {}) {
   const control = (name) => {
     const key = c.generate('ml-dsa-87'), subject = p.name('Synthetic ' + name);
     return { ...key, certificate: p.issueCertificate({ publicKey: key.publicKey, subject, issuer: subject,
@@ -95,7 +95,8 @@ function humanActivationFixture({ audience = 'gateway', orpRequired = false } = 
   const permit = control('permit authority'), endorser = control('endorsement authority');
   const journal = new Journal(), docKey = c.generate(), origin = 'https://example.org', at = c.now();
   const policy = { schemaVersion: 1, activationMode: 'HUMAN_WEBAUTHN', allowedProfiles: ['CERTCONCORD-PERSON-SIGN-v1'],
-    allowedOrigins: [origin], rpID: 'example.org', audience: 'gateway', maxActivationLifetime: 120, orpRequired };
+    allowedOrigins: [origin], rpID: 'example.org', audience: 'gateway', maxActivationLifetime: 120, orpRequired,
+    ...(capabilityRequired ? { capabilityRequired } : {}) };
   const sim = { schemaVersion: 1, trustDomainID: c.random(), transactionID: c.random(), subjectID: c.random(),
     profileID: 'CERTCONCORD-PERSON-SIGN-v1', keyID: c.keyID(docKey.publicKey), certificateID: c.random(64),
     certificateRepresentationHash: c.random(64), policyHash: c.H('SignaturePolicy', policy), origin,
@@ -112,8 +113,24 @@ function humanActivationFixture({ audience = 'gateway', orpRequired = false } = 
     authorities: [{ certificate: endorser.certificate, roles }] });
   const authorize = (extra = {}) => authorizeHumanActivation({ ...proof, activation, policy, sim, journal,
     permitCertificate: permit.certificate, permitKey: permit.privateKey, ...extra });
-  return { journal, orp, endorser, resolver, authorize };
+  return { journal, orp, endorser, resolver, authorize, activation };
 }
+
+test('a capability proof has a signature of bytes', () => {
+  const key = c.generate(), run = (change) => {
+    const f = humanActivationFixture({ capabilityRequired: true });
+    try {
+      const context = { activationHash: c.H('ActivationContext', f.activation), audience: f.activation.audience,
+        operationID: f.activation.operationID, expiresAt: f.activation.expiresAt };
+      return f.authorize({ capabilityRegistry: { active: () => ({ publicKey: key.publicKey }) },
+        capability: { context, signature: change(c.sign(c.D('CapabilityActivation', context), key.privateKey)) } });
+    } finally { f.journal.close(); }
+  };
+  assert.ok(Buffer.isBuffer(run((signature) => signature).permit));
+  for (const change of [(s) => s.toString('base64'), (s) => s.toString('latin1'), () => undefined, () => null,
+    () => 7, (s) => Buffer.concat([s.subarray(0, -1), Buffer.from([s.at(-1) ^ 1])])])
+    assert.throws(() => run(change), { code: 'CAPABILITY_ACTIVATION' });
+});
 
 test('WebAuthn activation refuses a context for another audience before issuing a permit', () => {
   const other = humanActivationFixture({ audience: 'another-gateway' });

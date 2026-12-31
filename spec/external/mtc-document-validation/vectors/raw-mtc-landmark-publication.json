@@ -77,7 +77,9 @@
       "rawBase64": "Mgo4IDMwMAo1IDIwMAowIDAK",
       "sha256": "0615539a79fa4044df3d18ac336b1c766922b06d12362ca4626f3f4a2de9904d",
       "admittedAt": "250",
-      "expected": "MTC_LANDMARK_FORMAT"
+      "expected": "PARSED",
+      "latest": 2,
+      "rowCount": 3
     },
     {
       "id": "publication-repeated-tree-size",

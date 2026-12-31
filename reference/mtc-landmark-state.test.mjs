@@ -22,7 +22,7 @@ const control = () => {
 const ca = control(),
   members = ['32473.8', '32473.9'].map((id, i) => ({ id, operatorID: 'op-' + i, ...c.generate('ml-dsa-87') }));
 const journalOf = (sequence) => ({ get: () => ({ value: { sequence }, revision: 0 }), put() {}, transaction: (f) => f() });
-const entriesFor = (count, label, notAfter = c.now() + 3600) =>
+const entriesFor = (count, label, notAfter = c.now() + 600) =>
   Array.from({ length: count }, (_, index) =>
     m.logEntryFromTBS(m.createMTCTBS({ publicKey: c.generate('ml-dsa-65').publicKey,
       subject: p.name(`Synthetic ${label} ${index}`), notBefore: c.now() - 60, notAfter, profileID: PERSON },
@@ -177,6 +177,52 @@ test('LF1: legacy Journal requires an authenticated previous distribution before
   }
 });
 
+test('LF1: the order of signed subtree records is not a fork', async () => {
+  const at = c.now(),
+    sequence = [{ number: 0, size: 0, expiry: 0 }, { number: 1, size: 2, expiry: at + 1000 }],
+    honest = await distribution(entriesFor(2, 'ordered view'), sequence),
+    other = await distribution(entriesFor(2, 'another view'), sequence),
+    statement = readControl(honest, 'LandmarkDistribution', ca.certificate),
+    reordered = p.signCMS({
+      content: c.D('LandmarkDistribution', { ...statement, subtrees: [...statement.subtrees].reverse() }),
+      certificate: ca.certificate,
+    }, ca.privateKey);
+  assert.equal(statement.subtrees.length, 2);
+  // The digest stored for an honest distribution is the one over its records as published.
+  const published = c.H('LandmarkSubtrees', statement.subtrees.map((t) =>
+    ({ start: BigInt(t.start), end: BigInt(t.end), root: t.root })));
+  for (const [first, second] of [[honest, reordered], [reordered, honest]]) {
+    const journal = new Journal();
+    try {
+      const store = storeFor(journal);
+      assert.equal(code(() => store.accept(first)), 'ACCEPT');
+      assert.deepEqual(journal.get('landmark-store', store.id).value.landmarks[0].digest, published);
+      assert.equal(code(() => store.accept(first)), 'ACCEPT');
+      assert.equal(code(() => store.accept(second)), 'ACCEPT');
+      assert.equal(code(() => store.accept(other)), 'LANDMARK_FORK');
+    } finally {
+      journal.close();
+    }
+  }
+  // Migration computes the digest of the prior distribution in the same order.
+  const accepted = c.now(),
+    stored = parseLandmarks(statement.sequence, { at: accepted }),
+    legacy = new Journal();
+  try {
+    const prior = readControl(reordered, 'LandmarkDistribution', ca.certificate);
+    legacy.put('landmark-store', caID + ':' + logNumber, {
+      number: stored[0].number, sequence: stored, hash: c.H('LandmarkDistribution', prior),
+    }, -1);
+    const store = storeFor(legacy);
+    assert.equal(code(() => store.accept(honest, {
+      at: accepted, priorAcceptedDistribution: reordered,
+    })), 'ACCEPT');
+    assert.deepEqual(legacy.get('landmark-store', store.id).value.landmarks[0].digest, published);
+  } finally {
+    legacy.close();
+  }
+});
+
 test('LF1: TrustStore compares RTM serials as integers across Number and BigInt', () => {
   const root = c.generate('ml-dsa-87'),
     domain = c.random(),
@@ -277,7 +323,7 @@ test('CH1: scope hashes are 64-byte commitments on the standalone, cache and lan
     'MTC_POLICY');
   // The landmark pipeline refuses a non-SHA-512 binding at the publisher and the store.
   const genesis = { number: 0, size: 0, expiry: 0 },
-    sequence = [genesis, { number: 1, size: 2, expiry: at + 1000 }];
+    sequence = [genesis, { number: 1, size: 2, expiry: at + 3600 }];
   for (const length of [0, 1, 32, 63, 65])
     await assert.rejects(distribution(entries, sequence, { policyHash: Buffer.alloc(length), rtmHash: Buffer.alloc(length) }),
       { code: 'MTC_POLICY' });
@@ -647,6 +693,36 @@ test('landmark verifier keeps the selected quorum after construction', async () 
     assert.equal(code(() => store.accept(both, { at })), 'ACCEPT');
   } finally {
     mirrorJournal.close();
+    journal.close();
+  }
+});
+
+test('a landmark is published only for the entries that it was allocated for', async () => {
+  const journal = new Journal(), at = c.now(), expiresAt = at + 7200,
+    mirrors = (entries) => members.map((x) => {
+      const mirror = new m.Mirror({ journal: new Journal(), id: x.id, privateKey: x.privateKey });
+      mirror.cosign({ caID, logNumber, entries });
+      return mirror;
+    }),
+    publisher = (entries) => new LandmarkPublisher({ ...base(), journal, caKey: ca.privateKey,
+      certificate: ca.certificate, mirrors: mirrors(entries) }),
+    publish = (entries) => publisher(entries).publish(entries);
+  try {
+    const entries = entriesFor(3, 'allocated'), first = entries.slice(0, 2);
+    publisher(first).allocate(first, { expiresAt });
+    assert(await publish(first));
+    assert(await publish(entries));
+    const later = entriesFor(2, 'later', expiresAt + 1), other = entriesFor(2, 'other');
+    await assert.rejects(publish([first[0], later[1]]), { code: 'LANDMARK_EXPIRY' });
+    await assert.rejects(publish([first[0], other[1]]), { code: 'LANDMARK_SEQUENCE' });
+    // A row of an earlier version has no root. The expiry is then the only thing to compare.
+    const row = journal.get('landmarks', caID + ':' + logNumber),
+      sequence = row.value.sequence.map(({ root, ...rest }) => rest);
+    journal.put('landmarks', caID + ':' + logNumber, { sequence }, row.revision);
+    assert(await publish(first));
+    assert(await publish([first[0], other[1]]));
+    await assert.rejects(publish([first[0], later[1]]), { code: 'LANDMARK_EXPIRY' });
+  } finally {
     journal.close();
   }
 });

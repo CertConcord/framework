@@ -4,7 +4,7 @@ import {isHold, mtcStatusForHistory, statementTime, statusForHistory} from './ra
 import {carriedDelegates, ocspCertificates, ocspSignedBy} from './ocsp-der.mjs';
 import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
 import {certificate, checkClassicalCoverage, checkClassicalDeadlines, classicalEntry, formFault, spkiKeyFault, validityTimes} from './cert-der.mjs';
-import {DerError} from './der.mjs';
+import {DerError, greatest, least} from './der.mjs';
 import {crlIssuerField, issuerNaming} from './crl-der.mjs';
 
 const fail = code => { const e = new Error(code); e.code = code; throw e; };
@@ -246,39 +246,67 @@ function observe(entry, context) {
   if (result.issuanceOpenFor) {
     context.issuanceOpen ??= result.reasons[0];
     result = {...result, reasons: result.reasons.slice(1)};
+    // Two reasons in a response whose signer is not proven to be a delegate are no failure (profile section P1.2.8).
+    if (result.issuanceOpenFor === 'DELEGATE' && result.reasons[0] === 'OCSP_REASON_CONFLICT') result.reasons = [];
   }
   if (OTHER_TARGET.includes(result.reasons[0])) return null;
-  // A record about a noRevAvail target shows no state unless it revokes it.
-  if (result.reasons[0] === 'TARGET_NO_REVOCATION_AVAILABLE') return {status: 'NO_REVOCATION_AVAILABLE', reason: result.reasons[0]};
+  // A record about a noRevAvail target, or a good one about a target that needs its freshest CRL, shows no state unless it revokes
+  // the target. It keeps its issue time, and the second is a failure unless a revocation gives a DENY fact.
+  if (['TARGET_NO_REVOCATION_AVAILABLE', 'CRL_FRESHEST_REQUIRED'].includes(result.reasons[0])) {
+    if (result.reasons[0] === 'CRL_FRESHEST_REQUIRED') context.freshestRequired = true;
+    return {status: 'NO_STATE', reason: result.reasons[0], issuedAt: stream.kind === 'OCSP' ? result.producedAt : result.thisUpdate, holdTime: null};
+  }
   // A CRL issued after the target expired that may have dropped it shows nothing about the target.
   if (['CRL_TARGET_EXPIRED_BEFORE_CRL', 'OCSP_TARGET_EXPIRED_BEFORE_RESPONSE'].includes(result.reasons[0]))
     return {status: 'EXPIRED_BEFORE_RECORD', reason: result.reasons[0], issuedAt: stream.kind === 'OCSP' ? result.producedAt : result.thisUpdate, thisUpdate: result.thisUpdate,
       nextUpdate: result.nextUpdate, recordSha256: result.recordSha256};
   // A held certificate is suspended from holdTime (RFC 5280 section 5.3.1).
   const held = ['CRL_CERTIFICATE_ON_HOLD', 'OCSP_CERTIFICATE_ON_HOLD'].includes(result.reasons[0]);
+  // A hold does not hide what the record leaves open about a revocation.
+  if (held && result.openBehindHold !== undefined) fail(result.openBehindHold);
   if (!held && result.reasons.length && !TIME_ONLY.includes(result.reasons[0])) fail(result.reasons[0]);
   if (!['GOOD', 'REVOKED', 'UNKNOWN'].includes(result.status)) fail('HISTORY_STATUS_RECORD');
   const issuedAt = stream.kind === 'OCSP' ? result.producedAt : result.thisUpdate;
-  // A revocation does not hide an earlier hold of the same record.
-  const holds = held ? [result.holdTime] : result.status !== 'REVOKED' ? [] : (result.statements ?? []).filter(isHold)
-    .map(s => statementTime(s, stream.compromiseMode)).filter(t => t < statementTime(result, stream.compromiseMode));
+  // A revocation does not hide an earlier hold of the same record, or one that may have begun earlier (timeBound).
+  // timeBound: the time of the hold is only the latest at which it can have begun (a revokedGroups group without invalidityDate).
+  const stated = (result.statements ?? []).filter(isHold).map(s => ({from: statementTime(s, stream.compromiseMode), timeBound: s.timeBound === true}));
+  const holds = held ? (result.statements ? stated : [{from: result.holdTime, timeBound: result.revocationTimeBound === true}]) :
+    result.status !== 'REVOKED' ? [] : stated.filter(h => h.timeBound || h.from < statementTime(result, stream.compromiseMode));
   // A hold dated after the end of the certificate is read as REVOKED, since it is not in force at the time of reading.
   const onlyHeld = (result.statements ?? [result]).every(isHold);
-  return {status: held ? 'HELD' : result.status, onlyHeld, holdTime: holds.length ? Math.min(...holds) : null, issuedAt, thisUpdate: result.thisUpdate,
+  return {status: held ? 'HELD' : result.status, onlyHeld, holds, holdTime: holds.length ? least(holds.map(h => h.from)) : null, issuedAt, thisUpdate: result.thisUpdate,
     nextUpdate: result.nextUpdate, revocationTime: result.revocationTime, expiredCertsOnCrl: result.expiredCertsOnCrl ?? null,
     archiveCutoff: result.archiveCutoff ?? null,
     invalidityDate: result.invalidityDate, recordSha256: result.recordSha256};
 }
 
+// Each hold that a record states, with its beginning and the times of the record. unknownFrom: the time from which the hold leaves
+// the state unknown. A hold whose time is only an upper bound may have begun at any time after the latest good record with an
+// earlier thisUpdate, or from the target's notBefore if there is none. Its release is judged by its stated time (releases).
+function holdsOf(records, targetNotBefore) {
+  const good = records.filter(r => r.status === 'GOOD').map(r => r.thisUpdate).sort((a, b) => a - b);
+  const afterGood = time => {
+    let from = 0, until = good.length;
+    while (from < until) {
+      const middle = (from + until) >> 1;
+      if (good[middle] < time) from = middle + 1;
+      else until = middle;
+    }
+    return from === 0 ? targetNotBefore : Math.max(targetNotBefore, good[from - 1] + 1);
+  };
+  return records.flatMap(r => (r.holds ?? []).map(({from, timeBound}) =>
+    ({record: r, from, unknownFrom: timeBound ? Math.min(from, afterGood(r.thisUpdate)) : from, issuedAt: r.issuedAt, thisUpdate: r.thisUpdate})));
+}
+
 // A complete good record issued after the target expired (expiredCertsOnCRL or archiveCutoff at or before its notAfter)
 // shows no revocation over the target's validity, but not that a hold which an earlier record states never was: the
 // state is unknown from each hold to its release. No state after expiry is claimed, and the facts do not overlap.
-function expiredFacts(records, releasedAt, {targetNotBefore, targetNotAfter}, fact) {
+function expiredFacts(stated, releasedAt, {targetNotBefore, targetNotAfter}, fact) {
   const facts = [];
   let from = targetNotBefore;
   const allow = until => { if (from < until) facts.push(fact(from, until, 'ALLOW')); };
-  const holds = records.filter(r => r.holdTime !== null && r.holdTime < targetNotAfter)
-    .map(r => ({stateFrom: r.holdTime, stateUntil: Math.min(releasedAt(r), targetNotAfter)})).sort((a, b) => a.stateFrom - b.stateFrom);
+  const holds = stated.filter(h => h.unknownFrom < targetNotAfter)
+    .map(h => ({stateFrom: h.unknownFrom, stateUntil: Math.min(releasedAt(h), targetNotAfter)})).sort((a, b) => a.stateFrom - b.stateFrom);
   let last = null;
   for (const hold of holds) {
     if (last && hold.stateFrom <= last.stateUntil) last.stateUntil = Math.max(last.stateUntil, hold.stateUntil);
@@ -373,9 +401,10 @@ function resolveStatusHistory_unchecked(input, classical) {
 
   const observed = logged.entries.map(entry => observe(entry, context)).filter(Boolean);
   // A CRL issued after the target expired that may have dropped it is not evidence and displaces no earlier record.
-  const records = observed.filter(r => !['EXPIRED_BEFORE_RECORD', 'NO_REVOCATION_AVAILABLE'].includes(r.status));
+  const records = observed.filter(r => !['EXPIRED_BEFORE_RECORD', 'NO_STATE'].includes(r.status));
+  if (context.freshestRequired && !records.some(r => r.status === 'REVOKED')) fail('CRL_FRESHEST_REQUIRED');
   if (!records.length) return bounded(observed.length ? observed[0].reason : 'HISTORY_STATUS_NOT_LOGGED');
-  const latestTime = Math.max(...records.map(r => r.issuedAt));
+  const latestTime = greatest(records.map(r => r.issuedAt));
   const latest = records.filter(r => r.issuedAt === latestTime);
   if (new Set(latest.map(r => r.status)).size > 1) fail('HISTORY_STATUS_CONFLICT');
   // Only a hold can be released (RFC 5280 section 5.3.1), and a revoked certificate stays on the CRLs of its validity
@@ -390,7 +419,7 @@ function resolveStatusHistory_unchecked(input, classical) {
   if (denied ? !ends.length : ends.length < latest.length) return bounded('HISTORY_STATUS_NO_NEXT_UPDATE');
   const start = r => r.status === 'REVOKED' ? effective(r) : r.holdTime ?? 0;
   const selected = [...latest].sort((a, b) => start(a) - start(b) || a.nextUpdate - b.nextUpdate || (a.recordSha256 < b.recordSha256 ? -1 : 1))[0];
-  const thisUpdate = Math.max(...latest.map(r => r.thisUpdate)), lastEnd = Math.max(...ends), nextUpdate = denied ? lastEnd : Math.min(...ends);
+  const thisUpdate = greatest(latest.map(r => r.thisUpdate)), lastEnd = greatest(ends), nextUpdate = denied ? lastEnd : least(ends);
   const publishedThrough = observedAt - premises.publicationDeadlineSeconds;
   const knowledgeThrough = Math.min(nextUpdate, publishedThrough);
   if (knowledgeThrough < selected.issuedAt || thisUpdate >= nextUpdate) return bounded('HISTORY_CUTOFF_BEFORE_RECORD');
@@ -398,22 +427,36 @@ function resolveStatusHistory_unchecked(input, classical) {
   const base = {profileId: stream.profileId, role: stream.role, subjectId: stream.subjectId,
     scope: stream.scope, sourceId: stream.sourceId, targetSha256};
   // The earliest revocation of all records of the head decides.
-  const revokedFrom = Math.min(...revoked.map(effective));
-  // The first good record issued after the record of a hold shows its release.
-  const releasedAt = r => Math.min(...records.filter(good => good.status === 'GOOD' && good.issuedAt > r.issuedAt).map(good => good.issuedAt));
+  const revokedFrom = least(revoked.map(effective));
+  // The first good record issued after the record of a hold shows its release when it states the status at a time after the
+  // hold began and after the time for which that record states the hold.
+  const releases = h => records.filter(good => good.status === 'GOOD' && good.issuedAt > h.issuedAt &&
+    good.thisUpdate > Math.max(h.from, h.thisUpdate));
+  const releasedAt = h => least(releases(h).map(good => good.issuedAt));
   const fact = (stateFrom, stateUntil, decision) => ({...base, stateFrom, stateUntil,
     knowledgeFrom: selected.issuedAt, knowledgeThrough, decision});
+  const stated = holdsOf(records, context.targetNotBefore);
+  // An announced hold that begins after the latest good record was issued is not released by it.
+  const goodFacts = () => {
+    const hold = least(stated.filter(h => h.unknownFrom < nextUpdate && releasedAt(h) === Infinity).map(h => h.unknownFrom));
+    // A released hold is shown to have ended from the earliest thisUpdate of the good records that release it; the latest record may
+    // state an earlier time.
+    const from = Math.max(thisUpdate, ...stated.filter(h => releasedAt(h) !== Infinity).map(h => least(releases(h).map(good => good.thisUpdate))));
+    return [...(from < Math.min(hold, nextUpdate) ? [fact(from, Math.min(hold, nextUpdate), 'ALLOW')] : []),
+      ...(hold < nextUpdate ? [fact(hold, nextUpdate, 'UNKNOWN')] : [])];
+  };
   // A hold leaves the state unknown from its date through the record's nextUpdate.
-  const facts = selected.status === 'HELD' ? [fact(selected.holdTime, nextUpdate, 'UNKNOWN')]
+  const latestSet = new Set(latest);
+  const heldFrom = selected.status === 'HELD' ? least(stated.filter(h => latestSet.has(h.record)).map(h => h.unknownFrom)) : null;
+  const facts = selected.status === 'HELD' ? (heldFrom < nextUpdate ? [fact(heldFrom, nextUpdate, 'UNKNOWN')] : [])
     : selected.status === 'REVOKED' ? [fact(revokedFrom, FOREVER, 'DENY')]
-    : selected.status === 'GOOD' && selected.issuedAt > context.targetNotAfter ? expiredFacts(records, releasedAt, context, fact)
-    : [fact(thisUpdate, nextUpdate, selected.status === 'GOOD' ? 'ALLOW' : 'UNKNOWN')];
-  // A hold before the revocation leaves the state unknown from its date to the revocation, unless a good record issued
-  // after the record of the hold shows its release.
-  const holds = selected.status !== 'REVOKED' ? [] : records.filter(r => r.holdTime !== null && r.holdTime < revokedFrom &&
-    releasedAt(r) === Infinity).map(r => r.holdTime);
+    : selected.status === 'GOOD' && selected.issuedAt > context.targetNotAfter ? expiredFacts(stated, releasedAt, context, fact)
+    : selected.status === 'GOOD' ? goodFacts() : [fact(thisUpdate, nextUpdate, 'UNKNOWN')];
+  // A hold before the revocation leaves the state unknown from its date to the revocation, unless a good record
+  // releases it (releases above).
+  const holds = selected.status !== 'REVOKED' ? [] : stated.filter(h => h.unknownFrom < revokedFrom && releasedAt(h) === Infinity).map(h => h.unknownFrom);
   if (holds.length)
-    facts.push(fact(Math.min(...holds), revokedFrom, 'UNKNOWN'));
+    facts.push(fact(least(holds), revokedFrom, 'UNKNOWN'));
 
   // A later record must follow the time through which any of the latest records is known.
   const sealedThrough = Math.min(lastEnd, publishedThrough);
@@ -431,6 +474,7 @@ function resolveStatusHistory_unchecked(input, classical) {
       facts.push({...base, stateFrom: record.invalidityDate, stateUntil: FOREVER,
         knowledgeFrom: record.issuedAt, knowledgeThrough: FOREVER, decision: 'DENY'});
   }
+  if (context.freshestRequired && !facts.some(f => f.decision === 'DENY')) fail('CRL_FRESHEST_REQUIRED');
   if (context.issuanceOpen) return bounded(context.issuanceOpen);
   // A held target never gives ALLOW: unless a revocation is selected, only the DENY facts of later revocations are kept, and
   // without a DENY fact the held code is the result, after the last head.

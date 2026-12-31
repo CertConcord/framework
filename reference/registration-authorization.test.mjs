@@ -38,7 +38,7 @@ const withoutCode = (offer) =>
       )
     : offer;
 
-function fixture(t, representation, { statusURI } = {}) {
+function fixture(t, representation, { statusURI, statusURIFor } = {}) {
   const journals = [],
     journal = () => {
       const value = new Journal();
@@ -174,6 +174,7 @@ function fixture(t, representation, { statusURI } = {}) {
       ...common,
       issuer: scope.issuerID,
       statusURI,
+      statusURIFor,
       certificate: issuerCertificate,
       sealCertificate: ra.certificate,
       sealKey: ra.privateKey,
@@ -565,6 +566,21 @@ test('personal mdoc issuer retains a canonical HTTPS status URI with a query', (
   const allocated = f.issuer.status.allocate().status_list;
   assert.equal(allocated.uri, statusURI);
   assert(Number.isSafeInteger(allocated.idx) && allocated.idx >= 0);
+});
+
+test('personal mdoc issuer checks the first status URI returned by its resolver', (t) => {
+  assert.throws(() => fixture(t, 'MDOC', { statusURIFor: () => '/status/1' }), {
+    code: 'MDOC_STATUS_REFERENCE',
+  });
+  const calls = [];
+  const f = fixture(t, 'MDOC', {
+    statusURIFor: (n) => {
+      calls.push(n);
+      return 'https://status.example/list/' + n;
+    },
+  });
+  assert.equal(f.issuer.status.allocate().status_list.uri, 'https://status.example/list/1');
+  assert.deepEqual(calls, [1]);
 });
 
 for (const preAuthorized of [false, true]) {

@@ -1,7 +1,9 @@
+import { requireScope, runSynchronously } from './transaction-scope.mjs';
 import { Worker } from 'node:worker_threads';
 import { deserialize } from 'node:v8';
 import {
-  dcbor,
+  storedCBOR,
+  requireStoredResult,
   decodeCBOR,
   requireThat,
   b64u,
@@ -10,6 +12,16 @@ import {
   equal,
   ProtocolError,
 } from '../core.mjs';
+
+const LIST_PAGE = 10000;
+// Without a value when the page is larger than one response.
+function page(journal, namespace, after, limit) {
+  try {
+    return journal.rpc('list', [namespace, after, limit]).rows;
+  } catch (error) {
+    if (error.code !== 'POSTGRES_RESPONSE_LIMIT' || limit === 1) throw error;
+  }
+}
 
 // The synchronous journal contract is used from a dedicated service worker, not a shared HTTP event loop.
 export class PostgresJournal {
@@ -75,12 +87,12 @@ export class PostgresJournal {
     return result.value;
   }
   transaction(fn) {
+    requireScope();
     const depth = this.depth;
     this.rpc(depth ? 'savepoint' : 'begin', [depth]);
     this.depth++;
     try {
-      const result = fn();
-      requireThat(!result?.then, 'ASYNC_SQL_TRANSACTION');
+      const result = runSynchronously(fn);
       this.rpc(depth ? 'release' : 'commit', [depth]);
       return result;
     } catch (error) {
@@ -103,22 +115,33 @@ export class PostgresJournal {
     return row && { revision: Number(row.revision), value: decodeCBOR(row.value) };
   }
   list(namespace) {
-    return this.rpc('list', [namespace]).rows;
+    // One statement reads one state. Several pages need the lock of a transaction for that.
+    const first = page(this, namespace, null, LIST_PAGE);
+    if (first?.length < LIST_PAGE) return first;
+    const read = () => {
+      const rows = [];
+      for (let limit = LIST_PAGE; ;) {
+        const next = page(this, namespace, rows.at(-1)?.id ?? null, limit);
+        if (next) for (const row of next) rows.push(row);
+        else limit = Math.ceil(limit / 2);
+        if (next?.length < limit) return rows;
+      }
+    };
+    // A page that fails ends the transaction of the caller, as a list of one page does.
+    return this.depth ? read() : this.transaction(read);
   }
   put(namespace, id, value, expectedRevision = -1) {
     return this.transaction(() => {
       const old = this.get(namespace, id);
       requireThat((old?.revision ?? -1) === expectedRevision, 'CAS_CONFLICT');
-      const bytes = dcbor(value);
-      requireThat(
-        bytes.length <= 16 * 1024 * 1024 && Number.isSafeInteger(expectedRevision + 1),
-        'STATE_LIMIT',
-      );
+      requireThat(Number.isSafeInteger(expectedRevision + 1), 'STATE_LIMIT');
+      const bytes = storedCBOR(value);
       this.rpc('put', [namespace, id, expectedRevision + 1, bytes]);
       return expectedRevision + 1;
     });
   }
   delete(namespace, id, expectedRevision) {
+    requireThat(this.depth > 0, 'TRANSACTION_REQUIRED');
     this.transaction(() =>
       requireThat(
         this.rpc('delete', [namespace, id, expectedRevision]).changes === 1,
@@ -126,8 +149,9 @@ export class PostgresJournal {
       ),
     );
   }
-  purgeNonces(at = now()) {
-    return this.transaction(() => this.rpc('purgeNonces', [at]).changes);
+  purgeNonces(at = now(), limit) {
+    // PostgreSQL reads LIMIT NULL as none.
+    return this.transaction(() => this.rpc('purgeNonces', [at, limit ?? null]).changes);
   }
   issueNonce(scope, ttl = 120) {
     return this.transaction(() => {
@@ -156,6 +180,7 @@ export class PostgresJournal {
     });
   }
   complete(id, result) {
+    requireStoredResult(result);
     this.transaction(() =>
       requireThat(this.rpc('complete', [id, result, now()]).changes === 1, 'OPERATION_STATE'),
     );
@@ -164,6 +189,7 @@ export class PostgresJournal {
     this.transaction(() => this.rpc('uncertain', [id, now()]));
   }
   reconcile(id, result) {
+    requireStoredResult(result);
     this.transaction(() =>
       requireThat(this.rpc('reconcile', [id, result, now()]).changes === 1, 'OPERATION_STATE'),
     );

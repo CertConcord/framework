@@ -79,10 +79,10 @@ test('every registered composite algorithm in a certificate is UNSUPPORTED', () 
   }
 });
 
-test('the neighbours of the registered range keep their INVALID results', () => {
+test('the neighbours of the registered range have unsupported keys and invalid signatures', () => {
   const raw = issue();
   for (const id of [composite(36), composite(55), '2.16.840.1.114027.80.9.1.0']) {
-    assert.equal(validate(rebuild(raw, { spki: compositeKey(id) })), 'INVALID MALFORMED_EVIDENCE', id);
+    assert.equal(validate(rebuild(raw, { spki: compositeKey(id) })), KEY, id);
     assert.equal(validate(rebuild(raw, { signature: id })), 'INVALID CERTIFICATE_ALGORITHM', id);
   }
 });

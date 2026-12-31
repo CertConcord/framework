@@ -357,6 +357,30 @@
       "url": "https://www.rfc-editor.org/rfc/rfc5126.txt",
       "sha256": "07d822ec1f060dd485f3d998355fe8e736c15d8a09491e933e75c9bea6751d18",
       "bytes": 309173
+    },
+    {
+      "id": "draft-ietf-lamps-cms-euf-cma-signeddata-03",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-lamps-cms-euf-cma-signeddata-03.txt",
+      "sha256": "d15b71b745040688ecb4af07e1e2b5d81d16e93d31fbaaea2ae54f470dad727a",
+      "bytes": 43469
+    },
+    {
+      "id": "rfc9964",
+      "url": "https://www.rfc-editor.org/rfc/rfc9964.txt",
+      "sha256": "8c42035b948301b197d431de8b3f40019bdaa3bb40150dc523306923948f34cf",
+      "bytes": 180564
+    },
+    {
+      "id": "etsi-ts-119-312-v2.2.1",
+      "url": "https://www.etsi.org/deliver/etsi_ts/119300_119399/119312/02.02.01_60/ts_119312v020201p.pdf",
+      "sha256": "82186872b93bc7c57c9710da390fd123098aa70fae1d3381a7c00299856ad43b",
+      "bytes": 332197
+    },
+    {
+      "id": "rawSigningV7Snapshot",
+      "url": "https://raw.githubusercontent.com/YubicoLabs/webauthn-sign-extension/bf9d196/index.bs",
+      "sha256": "3ebb2c1b66154cefe8bb0b75b0b785b1691b723e00132e602ecb82741b020d9d",
+      "bytes": 758733
     }
   ]
 }

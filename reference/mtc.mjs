@@ -32,7 +32,7 @@ import {
   validateKeyUsage,
   subjectKeyFailure,
 } from './pki.mjs';
-import { verify as cryptoVerify } from 'node:crypto';
+import { createPublicKey, verify as cryptoVerify } from 'node:crypto';
 import { IndexedMerkleLog } from './storage/merkle.mjs';
 import { VerificationError } from './verification-result.mjs';
 import { reportingFaults } from './no-revocation.mjs';
@@ -619,18 +619,24 @@ export function issueMTC(
   mtcLogID(caID, logNumber);
   for (const cosigner of cosigners) trustAnchorID(cosigner.id);
   const { root, inclusion } = reportingFaults(undefined, (hold) => {
-    requireMTCTBS(tbs, { caID, profileID, entries, index }, hold);
+    const { serial } = requireMTCTBS(tbs, { caID, profileID, entries, index }, hold);
+    requireThat(serial === ((BigInt(logNumber) << 48n) | BigInt(index)), 'MTC_SERIAL');
     entries.slice(start, end).forEach(requireRecognizedLogEntry);
     return {
       root: treeHash(entries.slice(start, end)),
       inclusion: inclusionProof(entries, index, start, end),
     };
   });
-  const signatures = cosigners.map((c) => ({
-    cosignerID: c.id,
+  // No signature is made unless every key is one that verifyMTC admits for a CA.
+  const signers = cosigners.map(({ id, privateKey }) => {
+    requireMTCCosignerKey(createPublicKey(privateKey));
+    return { id, privateKey };
+  });
+  const signatures = signers.map(({ id, privateKey }) => ({
+    cosignerID: id,
     signature: sign(
-      cosignedMessage({ cosignerID: c.id, caID, logNumber, start, end, root }),
-      c.privateKey,
+      cosignedMessage({ cosignerID: id, caID, logNumber, start, end, root }),
+      privateKey,
     ),
   }));
   return certificateFromTBS(tbs, OID.mtc, encodeProof({ start, end, inclusion, signatures }));
@@ -810,6 +816,9 @@ export class Mirror {
   constructor({ journal, id, privateKey }) {
     trustAnchorID(id);
     Object.assign(this, { journal, id, privateKey });
+  }
+  get publicKey() {
+    return createPublicKey(this.privateKey);
   }
   store(origin) {
     trustAnchorID(this.id);

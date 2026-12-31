@@ -1,0 +1,443 @@
+{
+ "description": "Inputs of the client and of the service that their readers accepted or could not read.",
+ "note": "Each check takes the base values of the corpus of its reader.",
+ "cases": [
+  {
+   "id": "sending-time-negative-between-a-202-and-a-result",
+   "check": "flow",
+   "exchanges": [
+    {
+     "method": "credentials/authorize",
+     "sentAt": 1800000000,
+     "reply": {
+      "status": 202,
+      "body": {
+       "handle": "h"
+      }
+     }
+    },
+    {
+     "method": "credentials/authorizeCheck",
+     "sentAt": -1,
+     "reply": {
+      "status": 202,
+      "body": {
+       "handle": "h"
+      }
+     }
+    },
+    {
+     "method": "credentials/authorizeCheck",
+     "sentAt": 1800000002,
+     "reply": {
+      "status": 200,
+      "body": {
+       "SAD": "not-a-real-SAD"
+      }
+     }
+    }
+   ],
+   "expect": "time-unavailable"
+  },
+  {
+   "id": "sending-time-null-between-a-202-and-a-result",
+   "check": "flow",
+   "exchanges": [
+    {
+     "method": "credentials/authorize",
+     "sentAt": 1800000000,
+     "reply": {
+      "status": 202,
+      "body": {
+       "handle": "h"
+      }
+     }
+    },
+    {
+     "method": "credentials/authorizeCheck",
+     "sentAt": null,
+     "reply": {
+      "status": 202,
+      "body": {
+       "handle": "h"
+      }
+     }
+    },
+    {
+     "method": "credentials/authorizeCheck",
+     "sentAt": 1800000002,
+     "reply": {
+      "status": 200,
+      "body": {
+       "SAD": "not-a-real-SAD"
+      }
+     }
+    }
+   ],
+   "expect": "time-unavailable"
+  },
+  {
+   "id": "sending-time-text-between-a-202-and-a-result",
+   "check": "flow",
+   "exchanges": [
+    {
+     "method": "credentials/authorize",
+     "sentAt": 1800000000,
+     "reply": {
+      "status": 202,
+      "body": {
+       "handle": "h"
+      }
+     }
+    },
+    {
+     "method": "credentials/authorizeCheck",
+     "sentAt": "no time",
+     "reply": {
+      "status": 202,
+      "body": {
+       "handle": "h"
+      }
+     }
+    },
+    {
+     "method": "credentials/authorizeCheck",
+     "sentAt": 1800000002,
+     "reply": {
+      "status": 200,
+      "body": {
+       "SAD": "not-a-real-SAD"
+      }
+     }
+    }
+   ],
+   "expect": "time-unavailable"
+  },
+  {
+   "id": "sending-time-object-between-a-202-and-a-result",
+   "check": "flow",
+   "exchanges": [
+    {
+     "method": "credentials/authorize",
+     "sentAt": 1800000000,
+     "reply": {
+      "status": 202,
+      "body": {
+       "handle": "h"
+      }
+     }
+    },
+    {
+     "method": "credentials/authorizeCheck",
+     "sentAt": {
+      "valueOf": 1,
+      "toString": 1
+     },
+     "reply": {
+      "status": 202,
+      "body": {
+       "handle": "h"
+      }
+     }
+    },
+    {
+     "method": "credentials/authorizeCheck",
+     "sentAt": 1800000002,
+     "reply": {
+      "status": 200,
+      "body": {
+       "SAD": "not-a-real-SAD"
+      }
+     }
+    }
+   ],
+   "expect": "time-unavailable"
+  },
+  {
+   "id": "sending-time-object-of-a-renewal",
+   "check": "renewal",
+   "now": 1800000010,
+   "exchanges": [
+    {
+     "method": "credentials/authorize",
+     "sentAt": 1800000000,
+     "reply": {
+      "status": 200,
+      "body": {
+       "SAD": "not-a-real-SAD"
+      }
+     }
+    },
+    {
+     "method": "credentials/extendTransaction",
+     "sentAt": {
+      "valueOf": 1,
+      "toString": 1
+     },
+     "request": {},
+     "reply": {
+      "status": 200,
+      "body": {
+       "SAD": "not-a-real-SAD"
+      }
+     }
+    }
+   ],
+   "expect": "time-unavailable"
+  },
+  {
+   "id": "granted-signature-qualifier-that-is-a-number",
+   "check": "granted",
+   "entry": {
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "credentialID": "credential-01",
+    "signatureQualifier": 1,
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=",
+      "hashType": "dtbsr"
+     }
+    ]
+   },
+   "expect": "authorization-details-invalid"
+  },
+  {
+   "id": "granted-signature-qualifier-that-is-null",
+   "check": "granted",
+   "entry": {
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "credentialID": "credential-01",
+    "signatureQualifier": null,
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=",
+      "hashType": "dtbsr"
+     }
+    ]
+   },
+   "expect": "authorization-details-invalid"
+  },
+  {
+   "id": "granted-signature-qualifier-that-is-text",
+   "check": "granted",
+   "entry": {
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "credentialID": "credential-01",
+    "signatureQualifier": "eu_eidas_qes",
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=",
+      "hashType": "dtbsr"
+     }
+    ]
+   },
+   "expect": null
+  },
+  {
+   "id": "named-entry-and-a-number-in-another",
+   "check": "support",
+   "servers": [
+    {
+     "issuerIdentifier": "https://as.example",
+     "supportsRar": true
+    },
+    {
+     "issuerIdentifier": "https://other.example",
+     "supportsRar": 1
+    }
+   ],
+   "server": {
+    "issuer": "https://as.example",
+    "issSupported": false
+   },
+   "expect": "supported"
+  },
+  {
+   "id": "named-entry-that-is-a-number",
+   "check": "support",
+   "servers": [
+    {
+     "issuerIdentifier": "https://as.example",
+     "supportsRar": 1
+    },
+    {
+     "issuerIdentifier": "https://other.example",
+     "supportsRar": true
+    }
+   ],
+   "server": {
+    "issuer": "https://as.example",
+    "issSupported": false
+   },
+   "expect": "service-info-malformed"
+  },
+  {
+   "id": "no-server-named-and-a-number-in-one-entry",
+   "check": "support",
+   "servers": [
+    {
+     "issuerIdentifier": "https://as.example",
+     "supportsRar": true
+    },
+    {
+     "issuerIdentifier": "https://other.example",
+     "supportsRar": 1
+    }
+   ],
+   "expect": "service-info-malformed"
+  },
+  {
+   "id": "two-entries-of-the-named-server-and-a-number-in-one",
+   "check": "support",
+   "servers": [
+    {
+     "issuerIdentifier": "https://as.example",
+     "supportsRar": true
+    },
+    {
+     "issuerIdentifier": "https://as.example",
+     "supportsRar": 1
+    }
+   ],
+   "server": {
+    "issuer": "https://as.example",
+    "issSupported": false
+   },
+   "expect": "service-info-malformed"
+  },
+  {
+   "id": "answer-after-a-request-without-numSignatures",
+   "check": "answer",
+   "omit": "numSignatures",
+   "expect": "authorization-hash-mismatch"
+  },
+  {
+   "id": "answer-after-a-request-without-credentialID",
+   "check": "answer",
+   "omit": "credentialID",
+   "expect": "authorization-credential-mismatch"
+  },
+  {
+   "id": "answer-after-a-request-without-hashes",
+   "check": "answer",
+   "omit": "hashes",
+   "expect": "authorization-hash-mismatch"
+  },
+  {
+   "id": "pushed-after-a-request-without-numSignatures",
+   "check": "pushed",
+   "omit": "numSignatures",
+   "expect": "authorization-hash-mismatch"
+  },
+  {
+   "id": "pushed-after-a-request-without-credentialID",
+   "check": "pushed",
+   "omit": "credentialID",
+   "expect": "authorization-credential-mismatch"
+  },
+  {
+   "id": "pushed-after-a-request-without-hashes",
+   "check": "pushed",
+   "omit": "hashes",
+   "expect": "authorization-hash-mismatch"
+  },
+  {
+   "id": "use-after-a-request-without-numSignatures",
+   "check": "use",
+   "omit": "numSignatures",
+   "expect": "authorization-hash-mismatch"
+  },
+  {
+   "id": "use-after-a-request-without-credentialID",
+   "check": "use",
+   "omit": "credentialID",
+   "expect": "authorization-credential-mismatch"
+  },
+  {
+   "id": "use-after-a-request-without-hashes",
+   "check": "use",
+   "omit": "hashes",
+   "expect": "authorization-hash-mismatch"
+  },
+  {
+   "id": "token-after-a-request-without-numSignatures",
+   "check": "token",
+   "omit": "numSignatures",
+   "expect": "authorization-hash-mismatch"
+  },
+  {
+   "id": "token-after-a-request-without-credentialID",
+   "check": "token",
+   "omit": "credentialID",
+   "expect": "authorization-credential-mismatch"
+  },
+  {
+   "id": "token-after-a-request-without-hashes",
+   "check": "token",
+   "omit": "hashes",
+   "expect": "authorization-hash-mismatch"
+  },
+  {
+   "id": "token-request-after-a-request-without-numSignatures",
+   "check": "token-request",
+   "omit": "numSignatures",
+   "expect": "authorization-hash-mismatch"
+  },
+  {
+   "id": "token-request-after-a-request-without-credentialID",
+   "check": "token-request",
+   "omit": "credentialID",
+   "expect": "authorization-credential-mismatch"
+  },
+  {
+   "id": "token-request-after-a-request-without-hashes",
+   "check": "token-request",
+   "omit": "hashes",
+   "expect": "authorization-hash-mismatch"
+  },
+  {
+   "id": "signer-info-with-a-serial-number-that-is-empty",
+   "check": "signer-info",
+   "source": "plain",
+   "signerInfo": {
+    "members": [
+     "version1",
+     "30263022310d300b060355040a1304494554463111300f060355040313084c414d50532057470200",
+     "digest",
+     "algorithm",
+     "signature"
+    ]
+   },
+   "expect": "signer-info-malformed"
+  },
+  {
+   "id": "signer-info-with-a-serial-number-that-is-not-minimal",
+   "check": "signer-info",
+   "source": "plain",
+   "signerInfo": {
+    "members": [
+     "version1",
+     "30283022310d300b060355040a1304494554463111300f060355040313084c414d505320574702020001",
+     "digest",
+     "algorithm",
+     "signature"
+    ]
+   },
+   "expect": "signer-info-malformed"
+  },
+  {
+   "id": "private-key-whose-algorithm-identifier-is-not-ended",
+   "check": "private-key",
+   "key": "MDQCAQAwCwYJYIZIAWUDBAORBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4f",
+   "certificate": "rfc9881-c3-ml-dsa-44",
+   "expect": "malformed-key"
+  },
+  {
+   "id": "private-key-whose-algorithm-identifier-starts-with-a-padding-octet",
+   "check": "private-key",
+   "key": "MDQCAQAwCwYJgIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4f",
+   "certificate": "rfc9881-c3-ml-dsa-44",
+   "expect": "malformed-key"
+  }
+ ]
+}

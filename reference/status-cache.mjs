@@ -2,7 +2,7 @@ import { now, ProtocolError } from './core.mjs';
 import { decodeJSON } from './json.mjs';
 import { decodeJWS } from './jose.mjs';
 
-// draft-ietf-oauth-status-list section 5.1: ttl is optional, and a positive JSON number.
+// RFC 10100 section 5.1: ttl is optional, and a positive JSON number.
 export const admitsTTL = (ttl) => ttl === undefined || (Number.isFinite(ttl) && ttl > 0);
 
 /**
@@ -66,11 +66,11 @@ export class StatusTokenCache {
   }
   // The signature of a new token verified, but no cache may hold the token. The held token goes,
   // because the new one can state a revocation that the held one does not. It stays when the new
-  // token names another list or is older. A claim that cannot be read keeps nothing.
-  supersede(issuer, uri, { iss, sub, iat } = {}, at = now()) {
-    if ([iss, sub].some((name) => typeof name === 'string' && name !== uri)) return;
+  // token names another list in `sub` or is older. A claim that cannot be read keeps nothing.
+  supersede(issuer, uri, { sub, iat } = {}, at = now()) {
+    if (typeof sub === 'string' && sub !== uri) return;
     const held = this.unexpired(JSON.stringify([issuer, uri]), at);
-    if (held && Number.isSafeInteger(iat) && iat < held.iat) return;
+    if (held && Number.isFinite(iat) && iat >= -Number.MAX_SAFE_INTEGER && iat < held.iat) return;
     this.remove(issuer, uri);
   }
 }

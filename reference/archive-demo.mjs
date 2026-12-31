@@ -6,6 +6,7 @@ import { Journal } from './state.mjs';
 import { TimestampAuthority, timestampRequest, tokenFromResponse } from './timestamp.mjs';
 import { createERS, renewERS, verifyERSPreservation } from './archive.mjs';
 import { createVerifier } from './sdk/index.mjs';
+import { DEMONSTRATION_TIME, useDemonstrationClock } from './demonstration-clock.mjs';
 
 // Synthetic lifetimes exercise ordering; they are not algorithm retirement forecasts.
 export async function runArchiveDemo() {
@@ -102,5 +103,8 @@ export async function runArchiveDemo() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  console.log(JSON.stringify((await runArchiveDemo()).summary, null, 2));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  useDemonstrationClock();
+  const { summary } = await runArchiveDemo();
+  console.log(JSON.stringify({ demonstrationTime: DEMONSTRATION_TIME, ...summary }, null, 2));
+}

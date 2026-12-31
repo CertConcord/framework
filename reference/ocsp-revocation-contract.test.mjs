@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateKeyPairSync, sign } from 'node:crypto';
+import crypto, { generateKeyPairSync, sign } from 'node:crypto';
+import { syncBuiltinESMExports } from 'node:module';
 import { bit, der, integer, octet, parseDER, seq } from './core.mjs';
 import { generalizedTime, name } from './pki.mjs';
 import { issueOCSP, ocspRequest, verifyOCSP } from './revocation.mjs';
@@ -15,16 +16,21 @@ const time = generalizedTime(revokedAt);
 const reasonField = (bytes) => der(0xa0, der(10, Buffer.from(bytes)));
 const issue = (reason, timing = {}) => issueOCSP(request.raw, {
   issuer, issuerPublicKey: key.publicKey, privateKey: key.privateKey,
-  thisUpdate, nextUpdate, ...timing,
+  thisUpdate, nextUpdate, clock: { read: () => ({ genTime: thisUpdate }) },
   records: new Map([[String(serial), { status: 'REVOKED', revokedAt, reason }]]),
+  ...timing,
 });
 const evaluate = (raw, at = base + 150, knowledgeTime = at, selectedRequest = request.raw) =>
   verifyOCSP(raw, { request: selectedRequest, issuerPublicKey: key.publicKey, at, knowledgeTime });
 function replaceInfo(raw, contents) {
+  return replaceFields(raw, { 1: der(0xa1, contents) });
+}
+// The issuer writes only a response that its own reader accepts, so a wrong one is made here.
+function replaceFields(raw, fields) {
   const outer = parseDER(raw).children, response = outer[1].children[0].children,
     [oldTBS, algorithm] = parseDER(response[1].value).children,
     single = oldTBS.children[2].children[0].children,
-    changed = seq(...single.map((n, i) => i === 1 ? der(0xa1, contents) : n.raw)),
+    changed = seq(...single.map((n, i) => fields[i] ?? n.raw)),
     tbs = seq(...oldTBS.children.map((n, i) => i === 2 ? seq(changed) : n.raw));
   return seq(outer[0].raw, der(0xa0, seq(response[0].raw,
     octet(seq(tbs, algorithm.raw, bit(sign('sha256', tbs, key.privateKey)))))));
@@ -52,9 +58,37 @@ for (const [label, reason] of [
   assert.throws(() => issue(reason), { code: 'OCSP_REVOCATION_REASON' });
 });
 
-test('OCSP issuer rejects removeFromCRL and retains nullish unspecified default', () => {
+test('OCSP issuer refuses an interval that its reader refuses', () => {
+  for (const wrong of [thisUpdate, thisUpdate - 1, thisUpdate + 0.5, NaN, Infinity])
+    assert.throws(() => issue(0, { nextUpdate: wrong }), { code: 'OCSP_INTERVAL' });
+  for (const timing of [
+    { thisUpdate: -Infinity }, { thisUpdate: NaN }, { thisUpdate: -0.0001, nextUpdate: 0 },
+  ])
+    assert.throws(() => issue(0, timing), { code: 'OCSP_INTERVAL' });
+  assert.deepEqual(evaluate(replaceFields(held, { 3: der(0xa0, generalizedTime(thisUpdate)) })), {
+    status: 'INVALID', overall: 'INVALID', reason: 'OCSP_INTERVAL',
+  });
+  for (const timing of [
+    { nextUpdate: thisUpdate + 1 }, { thisUpdate: thisUpdate + 0.75, nextUpdate: thisUpdate + 1 },
+  ])
+    assert.equal(evaluate(issue(0, timing), thisUpdate).reason, 'OCSP_REVOKED');
+});
+
+test('OCSP issuer omits an absent reason, preserves zero and refuses null and removeFromCRL', (t) => {
+  const signing = t.mock.method(crypto, 'sign');
+  syncBuiltinESMExports();
+  t.after(() => {
+    signing.mock.restore();
+    syncBuiltinESMExports();
+  });
   assert.throws(() => issue(8), { code: 'OCSP_REVOCATION_REASON_UNSUPPORTED' });
-  for (const value of [undefined, null]) assert.equal(evaluate(issue(value)).revocationReason, 0);
+  assert.throws(() => issue(null), { code: 'OCSP_REVOCATION_REASON' });
+  assert.equal(signing.mock.callCount(), 0);
+  assert.deepEqual(evaluate(issue(undefined)), {
+    ...details(), status: 'REVOKED', overall: 'INVALID', reason: 'OCSP_REVOKED',
+  });
+  assert.equal(evaluate(issue(0)).revocationReason, 0);
+  assert.equal(signing.mock.callCount(), 2);
 });
 
 const malformed = [
@@ -121,7 +155,9 @@ test('OCSP removeFromCRL is unsupported only after publication is known', () => 
   assert.deepEqual(evaluate(raw, base + 90, base + 90), {
     ...details(8), status: 'UNKNOWN', overall: 'INDETERMINATE', reason: 'OCSP_NOT_YET_KNOWN',
   });
-  const invalidInterval = replaceInfo(issue(6, { nextUpdate: thisUpdate }), Buffer.concat([time, reasonField([8])]));
+  const invalidInterval = replaceFields(held, {
+    1: der(0xa1, Buffer.concat([time, reasonField([8])])), 3: der(0xa0, generalizedTime(thisUpdate)),
+  });
   assert.deepEqual(evaluate(invalidInterval, base + 90, base + 90), {
     status: 'INVALID', overall: 'INVALID', reason: 'OCSP_INTERVAL',
   });
@@ -141,4 +177,47 @@ test('OCSP authentication and request binding precede unsupported and stale reas
       status: 'INVALID', overall: 'INVALID', reason: 'OCSP_CONTEXT',
     });
   }
+});
+
+test('OCSP issuance binds the signing key and uses the signing clock', (t) => {
+  const wrongKey = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }));
+  const signing = t.mock.method(crypto, 'sign');
+  syncBuiltinESMExports();
+  t.after(() => {
+    signing.mock.restore();
+    syncBuiltinESMExports();
+  });
+  const signedAt = thisUpdate + 1, clock = { read: () => ({ genTime: signedAt }) };
+  const raw = issue(0, { clock });
+  assert.equal(evaluate(raw).producedAt, signedAt);
+  assert.equal(evaluate(raw, signedAt - 1).reason, 'OCSP_NOT_YET_KNOWN');
+  const edge = issue(0, { clock, thisUpdate: signedAt });
+  assert.equal(evaluate(edge).producedAt, signedAt);
+  assert.equal(evaluate(edge).thisUpdate, signedAt);
+  for (const [options, code] of [
+    [{ clock, privateKey: wrongKey.privateKey }, 'OCSP_ISSUER_KEY'],
+    [{ clock, issuerPublicKey: undefined }, 'OCSP_ISSUER_KEY'],
+    [{ clock, thisUpdate: signedAt + 1 }, 'OCSP_INTERVAL'],
+    [{ clock, thisUpdate: null }, 'OCSP_INTERVAL'],
+    [{ clock, nextUpdate: 253402300800 }, 'OCSP_INTERVAL'],
+    [{ clock: { read: () => ({ genTime: 253402300800 }) } }, 'OCSP_INTERVAL'],
+    [{ clock, thisUpdate: signedAt + 1, privateKey: wrongKey.privateKey }, 'OCSP_ISSUER_KEY'],
+  ]) {
+    const count = signing.mock.callCount();
+    assert.throws(() => issue(0, options), { code });
+    assert.equal(signing.mock.callCount(), count);
+  }
+  assert(Buffer.isBuffer(issue(0, { clock, nextUpdate: 253402300799 })));
+  assert(Buffer.isBuffer(issue(0, { clock: { read: () => ({ genTime: 0 }) }, thisUpdate: -1, nextUpdate: 1 })));
+  for (const revokedAt of [undefined, null, 253402300800]) {
+    const count = signing.mock.callCount();
+    assert.throws(() => issue(0, { clock,
+      records: new Map([[String(serial), { status: 'REVOKED', revokedAt, reason: 0 }]]) }),
+    { code: 'OCSP_REVOCATION_TIME' });
+    assert.equal(signing.mock.callCount(), count);
+  }
+  t.mock.method(Date, 'now', () => signedAt * 1000);
+  const automatic = issue(0, { thisUpdate: undefined, nextUpdate: undefined, clock: undefined });
+  assert.equal(evaluate(automatic).producedAt, signedAt);
+  assert.equal(evaluate(automatic).thisUpdate, signedAt);
 });

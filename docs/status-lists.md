@@ -40,7 +40,7 @@ A list has a fixed number of indexes, 131072 by default, and an index is never r
 | `statusURIFor(n)` supplied | The URI it returns for n; `undefined` means there is no further list. `statusURIFor(1)` is the first list |
 | Custom `statusURI` without `statusURIFor` | None; a full list gives `STATUS_LIST_FULL` |
 
-A `statusURIFor` function must keep returning the same URI for the same n. It may not return a URI that already has a list (`STATUS_LIST_URI`). Relying parties of an issuer that uses it need a matching `acceptStatusURI`. The HTTP handler delivers list n at `<issuer path>/status/<n>`, whatever URI the list has, and answers 404 for a list that does not exist.
+The first and subsequent list settings require an RFC 3986 URI with a scheme. An existing list with a relative URI remains publishable and can record revocations, but receives no new indices. When it is full, the next list can follow it. A `statusURIFor` function must keep returning the same URI for the same n. It may not return a URI that already has a list (`STATUS_LIST_URI`). Relying parties of an issuer that uses it need a matching `acceptStatusURI`. The HTTP handler delivers list n at `<issuer path>/status/<n>`, whatever URI the list has, and answers 404 for a list that does not exist.
 
 The row of the first list keeps its place and format. The list of URIs is a separate row, written when list 2 opens. A release without rotation reads only the first list: after a rollback to it, issuance stops with `STATUS_LIST_FULL` and it does not deliver the further lists.
 
@@ -64,15 +64,37 @@ A status token is valid for 300 seconds. The issuer's HTTP status route, HTTP ca
 
 `StatusList.token(uri)` signs a new token on every call and uses no cache.
 
-A relying party holds a token only after it authenticated, and verifies the held token again on each use. A held token that no longer verifies is dropped and that use fails. When a token has expired and no new one can be retrieved, the result is `STATUS_LIST_MISSING`, which is indeterminate; the last known status is never used.
+A relying party holds a token only after it authenticated, and verifies the held token again on each use. A held token that no longer verifies is dropped and that use fails. An expired list in the cache does not show that a credential is not revoked. If no fresh token can be retrieved, the result is `INDETERMINATE/STATUS_LIST_MISSING`.
 
-A `ttl` is optional. A token with a `ttl` that is not a positive JSON number is `INVALID` with `STATUS_LIST_TTL`, whatever it states about the credential. The mdoc entries also refuse a missing `ttl`, a fraction and a value over 300, with `MDOC_STATUS_TTL`.
+## Token forms and outcomes
+
+The OpenID and framework mdoc verifiers select signed JWT status lists with `iss` and `sub` equal to the list URI, one bit per status and at most 1 MiB (1,048,576 bytes) of decompressed data. `iat` and optional `nbf` use non-negative whole seconds. `exp` is required, uses whole seconds, and must be later than `iat` by at most 300 seconds. A present `nbf` must precede `exp`. OpenID accepts an omitted `ttl` or any positive JSON number. The framework mdoc entry requires a positive whole-number `ttl` of at most 300 seconds.
+
+These two entries report the following unselected forms as `UNSUPPORTED` after authenticating the token and checking its structure. A caller must distinguish `overall` from `reason`. Only a `VALID` assessment establishes `GOOD`. The wallet and both presentation verifiers throw an error with the `overall` of the assessment when it is not `VALID`; code that acts on that error must refuse the credential for every value and not for `INVALID` alone.
+
+| Unselected form | Reason |
+| --- | --- |
+| Missing `iss` | `STATUS_LIST_ISS_MISSING` |
+| String `iss` different from the list URI | `STATUS_LIST_ISS_MISMATCH` |
+| Missing `exp` | `STATUS_LIST_EXP_MISSING` |
+| More than 300 seconds between `iat` and `exp` | `STATUS_LIST_WINDOW_UNSUPPORTED` |
+| Fractional `iat`, `exp` or `nbf` | `STATUS_LIST_IAT_FRACTION`, `STATUS_LIST_EXP_FRACTION` or `STATUS_LIST_NBF_FRACTION` |
+| Negative `iat` | `STATUS_LIST_IAT_NEGATIVE` |
+| Two, four or eight bits per status | `STATUS_LIST_BITS_UNSUPPORTED` |
+| More than 1 MiB of decompressed data | `STATUS_LIST_SIZE_UNSUPPORTED` |
+| Missing, fractional or greater-than-300 `ttl` in the framework mdoc entry | `MDOC_STATUS_TTL_MISSING`, `MDOC_STATUS_TTL_FRACTION` or `MDOC_STATUS_TTL_LIMIT` |
+
+A bad signature, mismatched `sub`, prohibited bit width, malformed field, negative `nbf`, date beyond 2^53 - 1 seconds, inconsistent time interval or known out-of-range index is `INVALID` and takes precedence over an unselected form. An unselected form does not say that the credential is revoked, even when its status bit is set: the profile has no rule for how long such a token holds. The `ttl` of the framework mdoc entry is the exception, because everything else in the token has been verified by then, so a set bit is still `INVALID/STATUS_LIST_REVOKED`. Decompression stops at the size limit. A present `ttl` that is not a positive number is `INVALID/STATUS_LIST_TTL` in OpenID and `INVALID/MDOC_STATUS_TTL` in the mdoc entries. The post-quantum mdoc entry retains the component's selected token profile and its own rejection reasons.
+
+When given an expired, otherwise selected token directly, OpenID and the framework mdoc entry still report `REVOKED` for a set status bit. The post-quantum mdoc entry reports `STALE` instead. An unset bit in an expired token yields `STALE` in all three entries. If `iat` is after knowledge time and all other checks pass, the post-quantum mdoc entry reports `INDETERMINATE/STATUS_LIST_NOT_YET_KNOWN`, while the component specification calls for `INVALID`.
 
 The header and the claims of a status token are UTF-8. A token with other bytes in them is `INVALID` like a token whose JSON is malformed, also when it states a revocation. The same applies to a status token that is kept with a personal mdoc: if it has such bytes, the document no longer verifies.
 
-**A new token that cannot be held removes the held one.** This applies to a newly requested token whose signature verifies, but that has expired or is not yet valid, has a `ttl` that is not a positive number, or has other content that is refused. The held token can state that a credential is good where the new one states its revocation, so the next use requests a token again. The rule does not depend on the result for the credential that was checked, because the token speaks for the whole list.
+## Cache replacement and refresh
 
-- The held token stays when the new one names another list in `iss` or `sub`, or has an earlier `iat`. It also stays when the signature of the new one does not verify, or when there is no answer.
+**A new token that cannot be held removes the held one.** This applies to a newly requested token whose signature verifies, but that has expired or is not yet valid, has a `ttl` that is not a positive number, or has other content that is refused, including an `UNSUPPORTED` form. The held token can state that a credential is good where the new one states its revocation, so the next use requests a token again. The rule does not depend on the result for the credential that was checked, because the token speaks for the whole list.
+
+- The held token stays when the new one names another list in `sub`, or has an earlier `iat`. Otherwise a `sub` that is missing or is not a string keeps nothing, and the `iss` makes no difference. The held token also stays when the signature of the new one does not verify, or when there is no answer.
 - A request that began before a removal does not put an earlier token back. Its result is returned as before. Its token is held only if a token of that list is held by then and has an earlier `iat`. A removal on one list counts for all lists of the holder, which can cost one more request.
 - A request that begins after a removal can still get the earlier token from an intermediary that ignores `no-cache`. This is the delay of at most 300 seconds that the next section describes.
 

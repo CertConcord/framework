@@ -1,5 +1,6 @@
+import { types } from 'node:util';
 import { createPublicKey } from 'node:crypto';
-import { requireThat, now, equal, H, D, sign, verify, b64u, keyID, publicFromDER } from './core.mjs';
+import { ProtocolError, requireThat, now, equal, H, D, sign, verify, b64u, keyID, publicFromDER } from './core.mjs';
 import { signCMS } from './pki.mjs';
 import { readControl } from './state.mjs';
 import { requireAuthority } from './authority-history.mjs';
@@ -68,6 +69,38 @@ const requireLandmarkTime = (at) => requireThat(
 // A landmark is active through its exact integer-second expiration instant.
 const active = (expiry, at) => Number(expiry) >= at;
 
+const requireCoveredExpiry = (entries, expiry) => {
+  for (const entry of entries) {
+    const notAfter = logEntryNotAfter(entry);
+    requireThat(notAfter === undefined || notAfter <= expiry, 'LANDMARK_EXPIRY');
+  }
+};
+
+// The identifier and the key of each mirror, read once. A store refuses a distribution in which
+// two mirrors, or a mirror and the CA, share one of them.
+function mirrorKeys(mirrors, caID, caPublicKey) {
+  requireThat(typeof mirrors?.[Symbol.iterator] === 'function', 'LANDMARK_MIRROR');
+  const used = new Set([caID, b64u(keyID(caPublicKey))]);
+  return Array.from(mirrors, (mirror) => {
+    const id = mirror?.id, publicKey = mirror?.publicKey;
+    requireThat(typeof id === 'string' && publicKey?.type === 'public' &&
+      typeof mirror.cosignSubtree === 'function', 'LANDMARK_MIRROR');
+    requireMTCCosignerKey(publicKey);
+    for (const value of [id, b64u(keyID(publicKey))]) {
+      requireThat(!used.has(value), 'LANDMARK_KEY_INDEPENDENCE');
+      used.add(value);
+    }
+    return { mirror, id, publicKey };
+  });
+}
+function requireMirrorCosignature(result, { id, publicKey }, context) {
+  const signature = result?.signature;
+  if (result?.cosignerID === id && types.isUint8Array(signature) &&
+    verify(cosignedMessage({ ...context, cosignerID: id }), signature, publicKey))
+    return { cosignerID: id, signature: Buffer.from(signature) };
+  throw Object.assign(new ProtocolError('LANDMARK_MIRROR_COSIGNATURE'), { cosignerID: id });
+}
+
 export class LandmarkPublisher {
   #publishedWindow;
 
@@ -89,7 +122,8 @@ export class LandmarkPublisher {
       logNumber,
       caKey,
       certificate,
-      mirrors,
+      // An iterator can be read only once, and every publication needs all mirrors.
+      mirrors: typeof mirrors?.[Symbol.iterator] === 'function' ? [...mirrors] : mirrors,
       policyHash,
       rtmHash,
       membershipEpoch,
@@ -108,12 +142,10 @@ export class LandmarkPublisher {
       requireThat(entries.length > last.size && expiresAt >= last.expiry, 'LANDMARK_ALLOCATION');
       // MTC -09 section 6.4.1: a landmark expires no earlier than every certificate it covers.
       // Each notAfter is read from the logged entry bytes, not taken from the caller.
-      for (const entry of entries.slice(Number(last.size))) {
-        const notAfter = logEntryNotAfter(entry);
-        requireThat(notAfter === undefined || notAfter <= expiresAt, 'LANDMARK_EXPIRY');
-      }
+      requireCoveredExpiry(entries.slice(Number(last.size)), expiresAt);
       const next = { number: last.number + 1, size: entries.length, expiry: expiresAt };
-      sequence.push(next);
+      // The root binds publication to these entries.
+      sequence.push({ ...next, root: treeHash(entries) });
       this.journal.put('landmarks', this.id, { sequence }, row?.revision ?? -1);
       return next;
     });
@@ -122,6 +154,7 @@ export class LandmarkPublisher {
     requireScopeHash(this.policyHash, { required: true });
     requireScopeHash(this.rtmHash, { required: true });
     requireMTCCosignerKey(createPublicKey(this.caKey));
+    const mirrors = mirrorKeys(this.mirrors, this.caID, createPublicKey(this.caKey));
     const sequence = this.journal.get('landmarks', this.id)?.value.sequence;
     requireThat(
       sequence?.length > 1 && sequence.at(-1).size <= entries.length,
@@ -142,6 +175,8 @@ export class LandmarkPublisher {
     parseLandmarks(text, { at });
     for (const l of live) {
       const previous = sequence[l.number - 1];
+      requireCoveredExpiry(entries.slice(Number(previous.size), Number(l.size)), l.expiry);
+      requireThat(!l.root || equal(treeHash(entries.slice(0, Number(l.size))), l.root), 'LANDMARK_SEQUENCE');
       for (const [s, e] of coverInterval(previous.size, l.size)) {
         if (s === e) continue;
         const start = Number(s),
@@ -149,16 +184,24 @@ export class LandmarkPublisher {
         entries.slice(start, end).forEach(requireRecognizedLogEntry);
         const root = treeHash(entries.slice(start, end)),
           context = { caID: this.caID, logNumber: this.logNumber, start, end, root },
-          signatures = [
-            {
-              cosignerID: this.caID,
-              signature: sign(cosignedMessage({ ...context, cosignerID: this.caID }), this.caKey),
-            },
-          ];
-        for (const m of this.mirrors) signatures.push(await m.cosignSubtree(context));
+          signatures = [];
+        for (const item of mirrors)
+          signatures.push(
+            requireMirrorCosignature(
+              await item.mirror.cosignSubtree({ ...context, root: Buffer.from(root) }), item, context),
+          );
         subtrees.push({ landmark: l.number, start, end, root, expiresAt: l.expiry, signatures });
       }
     }
+    // The CA signs only after every mirror has answered correctly.
+    for (const { start, end, root, signatures } of subtrees)
+      signatures.unshift({
+        cosignerID: this.caID,
+        signature: sign(
+          cosignedMessage({ caID: this.caID, logNumber: this.logNumber, start, end, root, cosignerID: this.caID }),
+          this.caKey,
+        ),
+      });
     const statement = {
       schemaVersion: 1,
       adapterID: 'certconcord-mtc-landmarks-v1',
@@ -208,6 +251,18 @@ export class LandmarkPublisher {
     });
   }
 }
+
+// The order of the records in a distribution carries no meaning, so the digest of a landmark
+// is taken over its subtrees in ascending order of start.
+const subtreeDigest = (subtrees) =>
+  subtrees.length
+    ? H(
+        'LandmarkSubtrees',
+        subtrees
+          .map((t) => ({ start: BigInt(t.start), end: BigInt(t.end), root: t.root }))
+          .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0)),
+      )
+    : undefined;
 
 const copyCosignerKey = (publicKey) => {
   if (Buffer.isBuffer(publicKey)) return Buffer.from(publicKey);
@@ -428,12 +483,7 @@ export class LandmarkStore {
     // statement changes its window and signatures with every honest republication.
     const landmarks = sequence.map((entry) => {
       const subtrees = current.filter((t) => BigInt(t.landmark) === entry.number);
-      const digest = subtrees.length
-        ? H(
-            'LandmarkSubtrees',
-            subtrees.map((t) => ({ start: BigInt(t.start), end: BigInt(t.end), root: t.root })),
-          )
-        : undefined;
+      const digest = subtreeDigest(subtrees);
       return { number: entry.number, size: entry.size, expiry: entry.expiry, digest };
     });
     if (mode === 'LIVE')
@@ -476,11 +526,7 @@ export class LandmarkStore {
             const subtrees = priorSubtrees.filter(
               (subtree) => BigInt(subtree.landmark) === BigInt(entry.number),
             );
-            const digest = subtrees.length
-              ? H('LandmarkSubtrees', subtrees.map((subtree) => ({
-                  start: BigInt(subtree.start), end: BigInt(subtree.end), root: subtree.root,
-                })))
-              : undefined;
+            const digest = subtreeDigest(subtrees);
             return digest ? { ...entry, digest } : entry;
           });
         }

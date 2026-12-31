@@ -7,6 +7,7 @@ import { inspectEvidencePackage } from '../evidence-plan.mjs';
 import { documentPlans, documentEvidenceTypes } from '../document-evidence.mjs';
 import { availableChecks, protectedAuthorityResolver } from '../available-checks.mjs';
 import { postQuantumSubsetSelected } from '../post-quantum-subset.mjs';
+import { mlDsa44Counted } from '../credential-log.mjs';
 import {
   classicalDeadlinePolicy,
   coverageAskedOnce,
@@ -117,6 +118,7 @@ function createVerifierInternal(
     trust.credentialLogTrust?.postQuantumSubset,
     'CREDENTIAL_LOG_POST_QUANTUM_SUBSET',
   );
+  mlDsa44Counted(trust.credentialLogTrust?.countMlDsa44);
   postQuantumSubsetSelected(trust.timestamp?.postQuantumSubset, 'TSA_POST_QUANTUM_SUBSET');
   classicalDeadlinePolicy(trust);
   documentTimestampProof(trust.timestamp);
@@ -165,7 +167,10 @@ function createVerifierInternal(
           },
           evaluation,
           // The catch below runs the available checks once for this entry.
-          { currentStatusAtKnowledgeTime, reportAvailableChecks: false },
+          {
+            reportAvailableChecks: false,
+            ...(format === 'MDOC' ? { currentStatusAtKnowledgeTime } : {}),
+          },
         );
         for (const [dimension, reason] of Object.entries(completedReasons))
           evaluation.observe(dimension, 'VALID', reason);
@@ -226,6 +231,8 @@ export function createVerifier(options) {
 
 // Used only for the current K assessment in a preserved document. The original
 // historical authorization is evaluated separately with the public verifier.
+// The status list of an mdoc credential is then judged at K. A CMS status statement says itself from
+// when a revocation holds, so it is judged for the time of the signature with what is known at K.
 export function createPreservedCurrentVerifier(options) {
   return createVerifierInternal(options, { currentStatusAtKnowledgeTime: true });
 }

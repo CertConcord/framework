@@ -1,6 +1,9 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
+import crypto from 'node:crypto';
+import { syncBuiltinESMExports } from 'node:module';
+import { OID } from './pki.mjs';
 import * as c from './core.mjs';
 import {
   encodeTimestampRequest,
@@ -342,4 +345,83 @@ test('TSTInfo positive serial bound and exact integral accuracy limits are expli
   });
   for (const accuracyMicros of [-1, 0.5, 60000001])
     invalid(() => encodeTSTInfo({ ...input, accuracyMicros }), 'TSP_ACCURACY_RANGE');
+});
+
+test('successful response encoding requires one TSA SignerInfo in a timestamp envelope', (t) => {
+  const [id, wrapper] = c.parseDER(token).children,
+    signed = wrapper.children[0].children,
+    [type, content] = signed[2].children,
+    signer = signed.at(-1).children[0],
+    wrap = (fields) => c.seq(id.raw, c.der(0xa0, c.seq(...fields))),
+    fields = signed.map((field) => field.raw),
+    signerFields = signer.children.map((field) => field.raw),
+    info = c.parseDER(content.children[0].value).children.map((field) => field.raw),
+    withInfo = (value) =>
+      wrap([
+        fields[0],
+        fields[1],
+        c.seq(type.raw, c.der(0xa0, c.octet(value))),
+        ...fields.slice(3),
+      ]);
+  const signing = t.mock.method(crypto, 'sign');
+  syncBuiltinESMExports();
+  t.after(() => {
+    signing.mock.restore();
+    syncBuiltinESMExports();
+  });
+  const damagedSignature = Buffer.from(token);
+  damagedSignature[damagedSignature.length - 1] ^= 1;
+  // RFC 5652 section 5.1 permits an empty set of digest algorithms and later versions.
+  for (const tokenDER of [
+    wrap([fields[0], c.set(), ...fields.slice(2)]),
+    wrap([c.integer(5), ...fields.slice(1)]),
+    withInfo(c.seq(...info.slice(0, 5), c.der(0xa0, c.der(0x86, Buffer.from('urn:example:tsa'))))),
+  ])
+    assert.deepEqual(
+      parseTimestampResponse(encodeTimestampResponse({ status: 0, tokenDER })).tokenDER,
+      tokenDER,
+    );
+  for (const status of [0, 1]) {
+    assert.deepEqual(
+      parseTimestampResponse(encodeTimestampResponse({ status, tokenDER: damagedSignature }))
+        .tokenDER,
+      damagedSignature,
+    );
+    for (const wrong of [
+      c.seq(),
+      c.seq(c.oid(OID.data), wrapper.raw),
+      wrap([fields[0], fields[1], c.seq(c.oid(OID.data), content.raw), ...fields.slice(3)]),
+      wrap([fields[0], fields[1], c.seq(type.raw), ...fields.slice(3)]),
+      wrap([...fields.slice(0, -1), c.set()]),
+      wrap([...fields.slice(0, -1), c.set(signer.raw, signer.raw)]),
+      wrap([...fields.slice(0, -1), c.set(c.integer(1))]),
+      wrap([...fields.slice(0, -1), c.set(c.seq())]),
+      wrap([c.integer(99), ...fields.slice(1)]),
+      wrap([Buffer.from([2, 1, 255]), ...fields.slice(1)]),
+      wrap([fields[0], c.set(c.integer(1)), ...fields.slice(2)]),
+      ...[
+        [c.integer(3), ...signerFields.slice(1)],
+        [...signerFields.slice(0, 3), c.der(0xa0, Buffer.alloc(0)), ...signerFields.slice(4)],
+        [...signerFields.slice(0, 2), c.seq(), ...signerFields.slice(3)],
+      ].map((changed) => wrap([...fields.slice(0, -1), c.set(c.seq(...changed))])),
+      ...[
+        [c.integer(2), ...info.slice(1)],
+        [...info.slice(0, 2), c.seq(), ...info.slice(3)],
+        [...info.slice(0, 5), c.der(0xa0, c.octet(Buffer.from('name')))],
+        [...info.slice(0, 5), c.integer(1), c.integer(1)],
+        [...info.slice(0, 4), c.der(24, Buffer.from('2026'))],
+      ].map((changed) => withInfo(c.seq(...changed))),
+      wrap([fields[0], c.seq(), ...fields.slice(2)]),
+      ...[Buffer.alloc(0), Buffer.from('x'), c.seq(), c.seq(c.integer(1))].map(withInfo),
+    ]) {
+      const proper = encodeTimestampResponse({ status, tokenDER: token });
+      assert.deepEqual(parseTimestampResponse(proper).tokenDER, token);
+      invalid(() => encodeTimestampResponse({ status, tokenDER: wrong }), 'TSP_TOKEN_ENCODING');
+      assert.equal(signing.mock.callCount(), 0);
+      assert.deepEqual(
+        parseTimestampResponse(c.seq(c.seq(c.integer(status)), wrong)).tokenDER,
+        wrong,
+      );
+    }
+  }
 });

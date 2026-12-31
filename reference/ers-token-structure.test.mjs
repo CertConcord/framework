@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
+import { ALGORITHM_PROTECTION } from './cms-signer-attributes.mjs';
 import {
   createERS,
   renewERS,
@@ -199,7 +200,17 @@ function authorities() {
       clock: () => T,
       validity: { notBefore: T - 600, notAfter: END },
     }),
-    issue = (imprint, hashOID) => selected.issue(imprint, { hashOID });
+    issue = (imprint, hashOID) =>
+      rewriteSigner(selected.issue(imprint, { hashOID }), (fields) => {
+        const signed = c.set(
+          ...c
+            .parseDER(fields[3])
+            .children.filter((node) => c.oidText(node.children[0]) !== ALGORITHM_PROTECTION)
+            .map((node) => node.raw),
+        );
+        fields[3] = c.der(0xa0, c.parseDER(signed).value);
+        fields[5] = c.octet(c.sign(signed, selected.key.privateKey));
+      });
   return {
     'ML-DSA-65 under EXTERNAL-RFC3161': {
       issue,

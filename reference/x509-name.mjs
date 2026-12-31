@@ -81,6 +81,18 @@ function insignificantSpaces(input) {
   if (!out.endsWith(' ')) out += ' ';
   return out;
 }
+// More than 30 successive marks, the bound of the Stream-Safe Text Format (Unicode Standard Annex 15).
+// The marks are counted in the NFKD form of each character, so all spellings of one text have one count.
+function hasLongMarkRun(text) {
+  let run = 0;
+  for (const char of text) {
+    for (const part of char < '\u0080' ? char : char.normalize('NFKD')) {
+      run = /\p{M}/u.test(part) ? run + 1 : 0;
+      if (run > 30) return true;
+    }
+  }
+  return false;
+}
 function prepareDirectoryString(value) {
   let mapped = '';
   for (const char of value) {
@@ -93,6 +105,7 @@ function prepareDirectoryString(value) {
     }
     mapped += caseFoldB2.get(cp) ?? char;
   }
+  if (hasLongMarkRun(mapped)) fail();
   const normalized = mapped.normalize('NFKC');
   for (const char of normalized) if (prohibited(char.codePointAt(0))) fail();
   return insignificantSpaces(normalized);

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync, sign as nativeSign } from 'node:crypto';
+import { registerHooks } from 'node:module';
 import {
   dcbor,
   decodeCBOR,
@@ -41,6 +42,24 @@ import { VerificationError, VerificationEvaluation } from './verification-result
 import { bindClassicalFixture, fixtureKey } from './classical-fixtures.mjs';
 
 const fixtures = new Map();
+async function legacyCMSFixture() {
+  const demo = new URL('./demo.mjs?legacy-cms', import.meta.url).href;
+  const hook = registerHooks({
+    load(url, context, nextLoad) {
+      const result = nextLoad(url, context);
+      if (url !== demo) return result;
+      const original = result.source.toString();
+      const source = original.replace(
+        'prepared = p.prepareCMS({\n',
+        'prepared = p.prepareCMS({\n        includeAlgorithmProtection: false,\n',
+      );
+      assert.notEqual(source, original);
+      return { ...result, source };
+    },
+  });
+  const { runDemo: runLegacyDemo } = await import(demo).finally(() => hook.deregister());
+  return runLegacyDemo();
+}
 function fixture(format, trustedTime = false) {
   const id = `${format}/${trustedTime}`;
   if (!fixtures.has(id)) {
@@ -324,7 +343,8 @@ test('native mdoc unsupported critical semantics cannot hide supported signature
 test('CMS unknown algorithm capability differs from implemented algorithm mismatch', async (t) => {
   // A fixed clock one day before the tier A classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
-  const f = await fixture('CMS');
+  const f = await legacyCMSFixture();
+  assert.equal(verdict('CMS', f).overall, 'VALID');
   for (const digest of [false, true]) {
     const unknown = cmsAlgorithm(f.bundle, '1.3.6.1.4.1.55555.990.1', { digest });
     const result = verdict('CMS', f, unknown);

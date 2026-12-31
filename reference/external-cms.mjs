@@ -11,11 +11,16 @@ import {
   equal,
   requireThat,
   certificateFromDER,
+  PublicKeyAlgorithmError,
 } from './core.mjs';
 import { OID, compositeSignatureAlgorithms } from './pki.mjs';
 import { SHAKE256, hashAlgorithm, signerDigestAlgorithm } from './cms-digest.mjs';
 import { checkClassicalSignature } from './cms-signature.mjs';
-import { checkAlgorithmProtection, checkUnsignedAttributes } from './cms-signer-attributes.mjs';
+import {
+  checkAlgorithmProtection,
+  checkAttributeRules,
+  checkUnsignedAttributes,
+} from './cms-signer-attributes.mjs';
 import { VerificationError } from './verification-result.mjs';
 
 // Standardized signature algorithms that the external profile does not select: ML-DSA-44
@@ -267,8 +272,9 @@ export function verifyExternalCMS(
     signatureValue = si?.[bare ? 4 : 5],
     end = bare ? 5 : 6;
   requireThat(
-    // Only the unsigned attributes, [1], can follow the signature value.
-    (si?.length === end || (si?.length === end + 1 && si[end].tag === 0xa1)) &&
+    sis[0].tag === 0x30 &&
+      // Only the unsigned attributes, [1], can follow the signature value.
+      (si?.length === end || (si?.length === end + 1 && si[end].tag === 0xa1)) &&
       intValue(si[0]) === 1n &&
       equal(si[1].raw, seq(issuer.raw, serial.raw)),
     'CMS_SIGNER',
@@ -299,15 +305,31 @@ export function verifyExternalCMS(
       });
   // These checks do not depend on whether the profile selects the algorithms.
   checkUnsignedAttributes(si[end], { allowNoValues: true });
+  checkAttributeRules({
+    signed: bare ? undefined : si[3].children,
+    unsigned: si[end]?.children,
+    contentType: expectedContentType,
+  });
   checkAlgorithmProtection({
     signed: bare ? undefined : si[3].children,
     unsigned: si[end]?.children,
     digestAlgorithm: si[2],
     signatureAlgorithm,
   });
-  const keyAlgorithm = oidText(cert[shift + 5].children[0].children[0]),
-    // Node cannot import a composite key. It has no key type, so no other algorithm accepts it.
-    key = compositeSignatureAlgorithms.has(keyAlgorithm) ? {} : x509.publicKey;
+  const keyAlgorithm = oidText(cert[shift + 5].children[0].children[0]);
+  let key;
+  try {
+    key = x509.publicKey;
+  } catch (error) {
+    if (!(error instanceof PublicKeyAlgorithmError)) throw error;
+    if (compositeSignatureAlgorithms.has(keyAlgorithm)) {
+      key = {};
+    } else {
+      requireThat(signatureValue.tag === 4, 'CMS_SIGNATURE');
+      if (!deferUnsupported) throw error;
+      return { content, certificate, x509, tbs, signature: signatureValue.value, unsupported: error.code };
+    }
+  }
   let selectedDigest = hash !== undefined;
   const classical = checkClassicalSignature({
     algorithm,

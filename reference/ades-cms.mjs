@@ -13,6 +13,7 @@ import {
   equal,
   keyID,
   certificateFromDER,
+  PublicKeyAlgorithmError,
 } from './core.mjs';
 import { OID, algID, attribute } from './pki.mjs';
 import { classicalExceptionKnown, classicalExceptionCovers } from './classical-exceptions.mjs';
@@ -22,6 +23,7 @@ import {
   ALGORITHM_PROTECTION,
   LEGACY_ALGORITHM_PROTECTION,
   sameAlgorithm,
+  readSigningTime,
 } from './cms-signer-attributes.mjs';
 
 // EN 319 122-1 V1.3.1, clauses 5.5.2 and 5.5.3. These are standard CMS
@@ -401,29 +403,8 @@ function essBinding(parsed, hashes, profile) {
 }
 function signingTime(value) {
   check(value, 'CADES_SIGNING_TIME_MISSING', 'INDETERMINATE');
-  const text = value.value.toString('ascii');
-  let full;
-  if (value.tag === 23) {
-    check(/^\d{12}Z$/.test(text), 'CADES_SIGNING_TIME_ENCODING');
-    full = (Number(text.slice(0, 2)) >= 50 ? '19' : '20') + text;
-  } else {
-    check(value.tag === 24 && /^\d{14}Z$/.test(text), 'CADES_SIGNING_TIME_ENCODING');
-    full = text;
-    check(
-      Number(text.slice(0, 4)) < 1950 || Number(text.slice(0, 4)) > 2049,
-      'CADES_SIGNING_TIME_ENCODING',
-    );
-  }
-  const seconds =
-    Date.parse(
-      `${full.slice(0, 4)}-${full.slice(4, 6)}-${full.slice(6, 8)}T` +
-        `${full.slice(8, 10)}:${full.slice(10, 12)}:${full.slice(12, 14)}Z`,
-    ) / 1000;
-  check(
-    instant(seconds) &&
-      new Date(seconds * 1000).toISOString().replace(/[-:T]/g, '').replace('.000Z', 'Z') === full,
-    'CADES_SIGNING_TIME_ENCODING',
-  );
+  const seconds = readSigningTime(value);
+  check(seconds !== undefined && instant(seconds), 'CADES_SIGNING_TIME_ENCODING');
   return seconds;
 }
 
@@ -566,13 +547,21 @@ function inspectSignature(parsed, failures, profile = 'CADES', externalCertifica
       );
     });
   if (selected) {
-    const key = selected.x509.publicKey;
+    // A key of an unknown algorithm hides neither the other checks nor those of the certificate.
+    let key;
+    try {
+      key = selected.x509.publicKey;
+    } catch (error) {
+      if (!(error instanceof PublicKeyAlgorithmError)) throw error;
+      failures.push(record(error));
+    }
     attempt(failures, () => {
       check(
         signatureOID === ECDSA_SHA256 &&
           hashOID === OID.sha256 &&
-          key.asymmetricKeyType === 'ec' &&
-          key.asymmetricKeyDetails?.namedCurve === 'prime256v1',
+          (!key ||
+            (key.asymmetricKeyType === 'ec' &&
+              key.asymmetricKeyDetails?.namedCurve === 'prime256v1')),
         'CADES_SIGNATURE_SUITE_UNSUPPORTED',
         'UNSUPPORTED',
       );
@@ -580,7 +569,7 @@ function inspectSignature(parsed, failures, profile = 'CADES', externalCertifica
     });
     if (
       signatureOID === ECDSA_SHA256 &&
-      key.asymmetricKeyType === 'ec' &&
+      key?.asymmetricKeyType === 'ec' &&
       (profile !== 'SMIME' || Buffer.isBuffer(parsed.tbs))
     )
       attempt(failures, () =>
@@ -916,11 +905,13 @@ function protection(signature, policy, failures, imprintHash) {
   if (imprintHash) values.push(deadline(policy.hashDeadlines, imprintHash, failures, 'HASH'));
   if (signature.x509)
     values.push(
-      deadline(
-        policy.keyDeadlines,
-        keyID(signature.x509.publicKey).toString('hex'),
-        failures,
-        'KEY',
+      attempt(failures, () =>
+        deadline(
+          policy.keyDeadlines,
+          keyID(signature.x509.publicKey).toString('hex'),
+          failures,
+          'KEY',
+        ),
       ),
     );
   return values.every(instant) ? Math.min(...values) : undefined;

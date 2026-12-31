@@ -73,7 +73,7 @@ function fixture() {
       { dpop: j.dpopProof(dpop.privateKey, { method: 'POST', url: issuerURL + '/token' }) },
     ).access_token;
   };
-  const credential = (access, encryption, defer = false) =>
+  const credential = (access, encryption, defer = false, exact) =>
     issuer.credential(
       {
         credential_configuration_id: CONFIG_ID,
@@ -87,15 +87,17 @@ function fixture() {
           ],
         },
         ...(encryption ? { credential_response_encryption: encryption } : {}),
+        ...(exact === undefined ? {} : { credential_response_encryption: exact }),
       },
       headers(access, '/credential'),
       { defer },
     );
-  const deferred = (access, transactionID, encryption) =>
+  const deferred = (access, transactionID, encryption, exact) =>
     issuer.deferred(
       {
         transaction_id: transactionID,
         ...(encryption ? { credential_response_encryption: encryption } : {}),
+        ...(exact === undefined ? {} : { credential_response_encryption: exact }),
       },
       headers(access, '/deferred'),
     );
@@ -116,6 +118,23 @@ const final = (k, kid) => ({ enc: 'A256GCM', jwk: { ...ecJWK(k, kid), alg: 'ECDH
 // The transaction ID of a deferred acknowledgment, which may itself be encrypted to key.
 const ackTransactionID = (value, key) =>
   (typeof value === 'string' ? j.decryptJWE(value, key.privateKey) : value).transaction_id;
+
+test('OID4VCI declares the deferred polling interval', (t) => {
+  const f = fixture();
+  t.after(() => f.journal.close());
+  const access = f.session(), deferred = f.credential(access, null, true);
+  assert.equal(deferred.interval, 1);
+  assert.equal(f.deferred(access, deferred.transaction_id).credentials.length, 1);
+});
+
+test('OID4VCI encrypted credentials carry and bind the response key ID', (t) => {
+  const f = fixture();
+  t.after(() => f.journal.close());
+  const token = f.credential(f.session(), final(W1, 'w1'));
+  assert.equal(j.decryptJWE(token, W1.privateKey, { kid: 'w1' }).credentials.length, 1);
+  assert.throws(() => j.decryptJWE(token, W1.privateKey, { kid: 'other' }),
+    { code: 'JWE_HEADER' });
+});
 
 // Classifies a response by who can read it.
 function readers(f, value) {
@@ -240,3 +259,26 @@ check(
     retry: { outcome: 'OK', shape: 'JWE', W1: false, W2: true },
   },
 );
+
+test('OID4VCI answers in plaintext only when the encryption member is absent', (t) => {
+  const f = fixture();
+  t.after(() => f.journal.close());
+  const refused = [null, false, 0, ''],
+    code = { code: 'invalid_encryption_parameters' };
+  for (const value of refused) {
+    assert.throws(() => f.credential(f.session(), undefined, false, value), code, JSON.stringify(value));
+    assert.throws(() => f.credential(f.session(), undefined, true, value), code, JSON.stringify(value));
+  }
+  // A retry reads the member too, before the stored answer is returned.
+  const issued = f.session();
+  assert.equal(f.credential(issued).credentials.length, 1);
+  assert.equal(f.credential(issued).credentials.length, 1);
+  assert.throws(() => f.credential(issued, undefined, false, null), code);
+  const access = f.session(), { transaction_id } = f.credential(access, undefined, true);
+  for (const value of refused)
+    assert.throws(() => f.deferred(access, transaction_id, undefined, value), code, JSON.stringify(value));
+  // The refusals left the transaction as it was.
+  assert.equal(f.deferred(access, transaction_id).credentials.length, 1);
+  for (const alg of [null, ''])
+    assert.throws(() => f.credential(f.session(), { ...legacy(W1, 'w1'), jwk: { ...ecJWK(W1, 'w1'), alg } }), code);
+});

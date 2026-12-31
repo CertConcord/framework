@@ -2076,7 +2076,7 @@ test('an organization history does not take its time from a timestamp in doubt',
           after,
           { signers: [f.successorRoot] },
         ),
-      incident = (compromiseStart) =>
+      incident = (changes) =>
         f.manifest(
           f.currentAuthorities.map((record) =>
             c.equal(record.certificate, f.initialTSA.certificate)
@@ -2087,7 +2087,7 @@ test('an organization history does not take its time from a timestamp in doubt',
                     status: 'REVOKED',
                     publishedAt: K,
                     effectiveTime: K,
-                    compromiseStart,
+                    ...changes,
                   },
                 }
               : record,
@@ -2115,6 +2115,7 @@ test('an organization history does not take its time from a timestamp in doubt',
       verify = ({
         grantRevoked,
         compromised,
+        revoked,
         conflict,
         broken,
         rival,
@@ -2122,7 +2123,12 @@ test('an organization history does not take its time from a timestamp in doubt',
         evidenceRecord = f.evidenceRecord,
         databasePath,
       }) => {
-        const reported = compromised === undefined ? [] : [incident(start + compromised)],
+        const reported =
+            compromised === undefined
+              ? revoked
+                ? [incident(revoked)]
+                : []
+              : [incident({ compromiseStart: start + compromised })],
           history = [
             f.firstManifest,
             f.latestManifest,
@@ -2214,6 +2220,21 @@ test('an organization history does not take its time from a timestamp in doubt',
         inDatabase,
         label,
       );
+    }
+    // A reason that says nothing about the key puts no earlier token in doubt.
+    for (const [reason, from, expected] of [
+      ['superseded', 2, all(VALID, 1)],
+      ['superseded', 1, all(REVOKED, null)],
+      ['keyCompromise', 2, all(NO_POE, null)],
+      [undefined, 2, all(NO_POE, null)],
+    ]) {
+      const revoked = { ...(reason ? { reason } : {}), effectiveTime: start + from },
+        databasePath = join(directory, `${reason}-${from}`);
+      assert.deepEqual(verify({ revoked }), expected, `${reason} from ${from}`);
+      assert.deepEqual(verify({ revoked, databasePath }), expected, `${reason} from ${from}`);
+      // The same when a later checkpoint cannot be used.
+      const [, historical, , , bound] = verify({ revoked, conflict: true });
+      assert.deepEqual([historical, bound], [expected[1], expected[4]], `${reason} from ${from}`);
     }
     // The grant is revoked from A + 3. A record from A + 5 is too late, and a timestamp in doubt
     // that states A + 1 is no earlier proof.

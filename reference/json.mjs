@@ -70,6 +70,10 @@ export function parseJSON(text, { maxBytes = 1048576, maxDepth = 32 } = {}) {
     p += match[0].length;
     const n = Number(match[0]);
     if (!Number.isFinite(n)) throw Error('JSON_NUMBER');
+    // An integer that binary64 does not have would become another integer. The text that a JSON
+    // writer makes of a large number of binary64 is read as that number. A fraction is rounded.
+    if (/^-?\d+$/.test(match[0]) && BigInt(match[0]) !== BigInt(n) && String(n) !== match[0])
+      throw Error('JSON_NUMBER');
     return n;
   }
   const out = value(0);

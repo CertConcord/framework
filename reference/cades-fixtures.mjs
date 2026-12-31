@@ -161,6 +161,7 @@ export function fixture({
   rootValidity = {},
   crlTimes = {},
   archiveRootValidity,
+  rootName = 'CAdES Root',
 } = {}) {
   assert(opensslAvailable, 'OpenSSL is required to generate standard synthetic CAdES fixtures');
   const base = resolve(tmpdir()),
@@ -198,6 +199,7 @@ export function fixture({
     run(
       'req',
       '-new',
+      ...(/^[ -~]*$/.test(name) ? [] : ['-utf8']),
       '-key',
       file(prefix + '.key'),
       '-subj',
@@ -240,7 +242,7 @@ export function fixture({
       cert: p.parseCertificate(der),
     };
   };
-  const root = certificate('CAdES Root', rootValidity);
+  const root = certificate(rootName, rootValidity);
   const archiveRoot = archiveRootValidity && certificate('CAdES Archive Root', archiveRootValidity);
   const signer = certificate('CAdES Document', {
     issuer: root,
@@ -555,4 +557,26 @@ export function expectOverall(result, overall) {
       checks: result?.checks?.map(({ overall, reason }) => ({ overall, reason })),
     }),
   );
+}
+
+/** Adds an archive timestamp of the successor authority over this CMS. */
+export function independentArchive(f, cms, time, options = {}) {
+  const index = independentIndex(cms),
+    request = {
+      hashOID: O.sha256,
+      imprint: independentArchiveImprint(cms, f.content, index),
+      policy: O.policy,
+      nonce: 701n,
+    };
+  const token = f.token(request, {
+    genTime: epoch + time,
+    authority: f.successor,
+    ...options,
+  });
+  return rewriteCMS(cms, {
+    unsigned: [
+      ...cmsView(cms).unsigned.map(({ raw }) => raw),
+      attr(O.archiveTimestamp, replaceUnsigned(token, O.index, [index])),
+    ],
+  });
 }

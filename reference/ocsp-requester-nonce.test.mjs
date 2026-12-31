@@ -56,6 +56,7 @@ test('OCSP requester emits only 32-octet nonces while responder accepts 16', () 
     privateKey: key.privateKey,
     records: new Map([['19', {status: 'GOOD'}]]),
     thisUpdate: at - 40,
+    clock: { read: () => ({ genTime: at - 40 }) },
     nextUpdate: at + 300,
   });
   const result = verifyOCSP(response, {request: legacyRequest, issuerPublicKey: key.publicKey, at, knowledgeTime: at});

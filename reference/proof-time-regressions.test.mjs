@@ -7,6 +7,7 @@ import * as cades from './cades.mjs';
 import { padesFixture } from './pades-fixtures.mjs';
 import * as pades from './pades.mjs';
 import { Journal } from './state.mjs';
+import { VerificationError } from './verification-result.mjs';
 import { TimestampAuthority, timestampRequest, tokenFromResponse } from './timestamp.mjs';
 import {
   createERS, verifyERSOriginalProof, createXMLERS, renewXMLERS, verifyXMLERSPreservation,
@@ -185,6 +186,22 @@ test('ERS original proof accepts certReq=false and external RFC 3161 first token
       assert.throws(() => verifyERSOriginalProof(record, bytes, { dataValidUntil: U + 600,
         hashValidUntil: { [p.OID.sha512]: U + 600 }, resolveTimestamp: () => { throw Error('offline'); } }),
       (error) => error.code === 'ERS_TSA_TRUST_UNAVAILABLE');
+      // A decision about the selected TSA keeps its result and its reason. An open one does not.
+      for (const [thrown, code, overall = thrown] of [['INVALID', 'TSA_SELECTION_FAILED'],
+        ['UNSUPPORTED', 'TSA_SELECTION_FAILED'], ['INDETERMINATE', 'ERS_TSA_TRUST_UNAVAILABLE'],
+        ['VALID', 'ERS_TSA_TRUST_UNAVAILABLE', 'INDETERMINATE']])
+        assert.throws(() => verifyERSOriginalProof(record, bytes, { dataValidUntil: U + 600,
+          hashValidUntil: { [p.OID.sha512]: U + 600 },
+          resolveTimestamp: () => { throw new VerificationError('TSA_SELECTION_FAILED', thrown); } }),
+        { code, overall });
+      // The same holds when the TSA is selected again for the walk over the record.
+      let selections = 0;
+      assert.throws(() => verifyERSOriginalProof(record, bytes, { dataValidUntil: U + 600,
+        hashValidUntil: { [p.OID.sha512]: U + 600 }, resolveTimestamp: () => {
+          if (selections++) throw Error('offline');
+          return trust;
+        } }), { code: 'ERS_TSA_TRUST_UNAVAILABLE', overall: 'INDETERMINATE' });
+      assert.equal(selections, 2);
     }
   } finally { journal.close(); f.close(); }
 });

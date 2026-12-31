@@ -415,22 +415,35 @@ export function decryptVault(
   }
 }
 
+/** Derives a key from the shared secret of a KEM and erases the secret, also when `info` fails. */
+function kemKey(shared, salt, info) {
+  try {
+    return hkdf(shared, salt, info());
+  } finally {
+    shared.fill(0);
+  }
+}
+
 export function kemChallenge(
   publicKey,
   { subjectID, audience, requestID = random(), nonce = random(), expiresAt = now() + 120 },
 ) {
-  const e = encapsulate(publicKey);
-  const context = {
-    schemaVersion: 1,
-    requestID,
-    keyID: keyID(publicKey),
-    subjectID,
-    audience,
-    nonce,
-    expiresAt,
-    ciphertextHash: sha512(e.ciphertext),
-  };
-  const k = hkdf(e.sharedKey, nonce, D('KEMPossessionKDF', context));
+  const recipientKeyID = keyID(publicKey),
+    e = encapsulate(publicKey);
+  let context;
+  const k = kemKey(e.sharedKey, nonce, () => {
+    context = {
+      schemaVersion: 1,
+      requestID,
+      keyID: recipientKeyID,
+      subjectID,
+      audience,
+      nonce,
+      expiresAt,
+      ciphertextHash: sha512(e.ciphertext),
+    };
+    return D('KEMPossessionKDF', context);
+  });
   try {
     return {
       challenge: { context, ciphertext: e.ciphertext },
@@ -438,7 +451,6 @@ export function kemChallenge(
     };
   } finally {
     k.fill(0);
-    e.sharedKey.fill(0);
   }
 }
 export function answerKEMChallenge(privateKey, challenge, { audience, at = now() }) {
@@ -449,12 +461,12 @@ export function answerKEMChallenge(privateKey, challenge, { audience, at = now()
       equal(c.ciphertextHash, sha512(challenge.ciphertext)),
     'KEM_CHALLENGE_CONTEXT',
   );
-  const shared = decapsulate(privateKey, challenge.ciphertext),
-    k = hkdf(shared, c.nonce, D('KEMPossessionKDF', c));
+  const { nonce } = c,
+    shared = decapsulate(privateKey, challenge.ciphertext),
+    k = kemKey(shared, nonce, () => D('KEMPossessionKDF', c));
   try {
     return mac(k, D('KEMPossession', c));
   } finally {
-    shared.fill(0);
     k.fill(0);
   }
 }
@@ -480,11 +492,11 @@ export function encryptCMS(plaintext, recipients) {
         const id = b64u(subjectKeyIdentifier);
         requireThat(!seen.has(id), 'DUPLICATE_RECIPIENT');
         seen.add(id);
-        const e = encapsulate(publicKey),
-          ukm = random(),
+        const ukm = random(),
           wrap = algID(kwOID),
           info = seq(wrap, integer(32), der(0xa0, octet(ukm))),
-          k = hkdf(e.sharedKey, Buffer.alloc(0), info);
+          e = encapsulate(publicKey),
+          k = kemKey(e.sharedKey, Buffer.alloc(0), () => info);
         try {
           const kri = seq(
             integer(0),
@@ -500,7 +512,6 @@ export function encryptCMS(plaintext, recipients) {
           return der(0xa4, Buffer.concat([oid(kemORI), kri]));
         } finally {
           k.fill(0);
-          e.sharedKey.fill(0);
         }
       });
     const e = seal(cek, plaintext);
@@ -523,6 +534,23 @@ export function encryptCMS(plaintext, recipients) {
   } finally {
     cek.fill(0);
   }
+}
+function kemObjectIdentifier({ tag, value }) {
+  return tag === 6 && value.at(-1) < 128 &&
+    value.every((byte, index) => byte !== 128 || (index > 0 && value[index - 1] >= 128));
+}
+function kemAlgorithmIdentifier({ tag, children }) {
+  return tag === 48 && [1, 2].includes(children.length) && kemObjectIdentifier(children[0]);
+}
+function kemRecipientIdentifier({ tag, children }) {
+  if (tag === 0x80) return true;
+  return tag === 48 && children.length === 2 && children[0].tag === 48 && children[1].tag === 2 &&
+    children[0].children.every((rdn) =>
+      rdn.tag === 49 && rdn.children.length > 0 && rdn.children.every((attribute) =>
+        attribute.tag === 48 && attribute.children.length === 2 &&
+          kemObjectIdentifier(attribute.children[0]),
+      ),
+    );
 }
 export function decryptCMS(raw, { privateKey, subjectKeyIdentifier }) {
   const r = parseDER(raw);
@@ -554,13 +582,31 @@ export function decryptCMS(raw, { privateKey, subjectKeyIdentifier }) {
       ri.tag === 0xa4 &&
         ri.children.length === 2 &&
         ri.children[0].tag === 6 &&
-        oidText(ri.children[0]) === kemORI &&
-        ri.children[1].tag === 48,
+        oidText(ri.children[0]) === kemORI,
       'CMS_RECIPIENT_TYPE',
     );
-    const c = ri.children[1].children;
-    requireThat([8, 9].includes(c.length) && c[1].tag === 0x80, 'KEM_PARAMETERS');
-    if (equal(c[1].value, subjectKeyIdentifier)) {
+    const info = ri.children[1];
+    requireThat(info.tag === 48 && [8, 9].includes(info.children.length), 'KEM_PARAMETERS');
+    const c = info.children;
+    const [version, rid, kem, kemct, kdf, kekLength] = c,
+      ukm = c.length === 9 ? c[6] : undefined;
+    requireThat(
+      equal(version.raw, integer(0)) &&
+        kemRecipientIdentifier(rid) &&
+        kemAlgorithmIdentifier(kem) &&
+        kemct.tag === 4 &&
+        kemAlgorithmIdentifier(kdf) &&
+        kekLength.tag === 2 &&
+        kekLength.value.length <= 3 &&
+        !(kekLength.value[0] & 128) &&
+        intValue(kekLength) > 0n &&
+        intValue(kekLength) <= 65535n &&
+        (!ukm || (ukm.tag === 0xa0 && ukm.children.length === 1 && ukm.children[0].tag === 4)) &&
+        kemAlgorithmIdentifier(c.at(-2)) &&
+        c.at(-1).tag === 4,
+      'KEM_PARAMETERS',
+    );
+    if (rid.tag === 0x80 && equal(rid.value, subjectKeyIdentifier)) {
       requireThat(!selected, 'DUPLICATE_RECIPIENT');
       selected = c;
     }
@@ -571,23 +617,22 @@ export function decryptCMS(raw, { privateKey, subjectKeyIdentifier }) {
     wrap = c[ukm ? 7 : 6],
     encryptedKey = c[ukm ? 8 : 7];
   requireThat(
-    intValue(c[0]) === 0n &&
-      c[1].tag === 0x80 &&
-      equal(c[2].raw, algID(privateKey.asymmetricKeyType)) &&
-      c[3].tag === 4 &&
+    equal(c[2].raw, algID(privateKey.asymmetricKeyType)) &&
       c[3].value.length === kemCiphertextLength[privateKey.asymmetricKeyType] &&
       equal(c[4].raw, algID(hkdfOID)) &&
       intValue(c[5]) === 32n &&
-      (!ukm || (ukm.tag === 0xa0 && ukm.children.length === 1 && ukm.children[0].tag === 4)) &&
-      equal(wrap.raw, algID(kwOID)) &&
-      encryptedKey.tag === 4,
+      equal(wrap.raw, algID(kwOID)),
     'KEM_PARAMETERS',
   );
+  // The platform derives no key with a longer info, which holds the ukm.
+  const info = seq(wrap.raw, c[5].raw, ...(ukm ? [ukm.raw] : []));
+  requireThat(info.length <= 1024, 'KEM_PARAMETERS');
   const shared = decapsulate(privateKey, c[3].value),
-    k = hkdf(shared, Buffer.alloc(0), seq(wrap.raw, c[5].raw, ...(ukm ? [ukm.raw] : [])));
+    k = kemKey(shared, Buffer.alloc(0), () => info);
   let cek;
   try {
     cek = unwrapAES(k, encryptedKey.value);
+    k.fill(0);
     // The selected content algorithm is aes256-GCM; a 16-byte CEK would select AES-128.
     requireThat(cek.length === 32, 'CEK_LENGTH');
     const e = a[2].children;
@@ -610,7 +655,6 @@ export function decryptCMS(raw, { privateKey, subjectKeyIdentifier }) {
     );
     return open(cek, { nonce: p[0].value, ciphertext: e[2].value, tag: a[3].value });
   } finally {
-    shared.fill(0);
     k.fill(0);
     cek?.fill(0);
   }

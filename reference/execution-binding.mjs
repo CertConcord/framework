@@ -6,6 +6,7 @@ import {
   requireAuthorities,
 } from './control-authority.mjs';
 import {
+  afterFailure,
   D,
   H,
   dcbor,
@@ -22,6 +23,8 @@ import {
   ProtocolError,
   spki,
   publicFromDER,
+  parseDER,
+  storedCBOR,
 } from './core.mjs';
 import { parseCertificate, signCMS } from './pki.mjs';
 import { readControl, validateActivation } from './state.mjs';
@@ -38,6 +41,26 @@ export function notDispatched(error) {
   if (!error || typeof error !== 'object' || types.isProxy(error)) return false;
   const descriptor = Object.getOwnPropertyDescriptor(error, 'notDispatched');
   return Boolean(descriptor && Object.hasOwn(descriptor, 'value') && descriptor.value === true);
+}
+// The record of a dispatch. It is measured in the transaction of the reservation, so an operation
+// whose record could not be read back leaves nothing there and never reaches the provider. The key
+// verifies a signature that arrives after the operation was resolved, when the provider may not answer.
+function dispatchRecord(input, binding, publicKey, dispatchedAt) {
+  const record = { input, binding, publicKey: spki(publicKey), dispatchedAt };
+  storedCBOR(record, 'EXECUTION_INPUT_LIMIT');
+  return record;
+}
+// The binding inside its CMS envelope. Only for an envelope that was authenticated before it was
+// retained; its certificate can have been renewed since then.
+const retainedBinding = (envelope) =>
+  decodeCBOR(parseDER(envelope).children[1].children[0].children[2].children[1].children[0].value)[3];
+// Gateways of other domains, providers and keys can share the journal. A dispatch whose binding
+// differs from the current one in one of these fields is not theirs.
+function ownDispatch(journal, id, envelope, names) {
+  const dispatch = journal.get('execution-dispatch', id)?.value;
+  if (!dispatch) return undefined;
+  const [retained, current] = [dispatch.binding, envelope].map(retainedBinding);
+  return names.every((name) => equal(dcbor(retained[name]), dcbor(current[name]))) ? dispatch : undefined;
 }
 // Record a terminal resolution (NOT_DISPATCHED or ABANDONED) for an unfinished operation
 // and release its document-key lock in the same transaction. An optional guard runs first
@@ -60,24 +83,85 @@ function resolveOperation(journal, id, lockID, outcome, at, evidence, guard) {
     return value;
   });
 }
-// A signature that arrives after the operation was resolved never completes it. Its first
-// observation is kept as evidence (original bytes and observation time); it is not a receipt.
-function refuseLateSignature(journal, id, signature, at) {
+// The error for a call that never left the process: the operation is released, or, when that cannot
+// be recorded, `error` itself.
+function afterResolution(error, resolve) {
+  try {
+    resolve();
+  } catch {
+    return error;
+  }
+  return new ProtocolError('EXECUTION_NOT_DISPATCHED');
+}
+// The key of the retained binding: the recorded one, or for a record without a key the given one.
+function retainedKey(dispatch, publicKey) {
+  try {
+    const key = dispatch.publicKey ? publicFromDER(dispatch.publicKey) : publicKey;
+    return equal(keyID(key), retainedBinding(dispatch.binding).keyID) ? key : undefined;
+  } catch {
+    return undefined;
+  }
+}
+// The key of the provider, for a resolved operation whose record has none.
+async function unrecordedKey(journal, id, dispatch, ask) {
+  if (dispatch.publicKey || !journal.get('execution-resolution', id)) return undefined;
+  try {
+    return await ask();
+  } catch {
+    return undefined;
+  }
+}
+// A signature that arrives after the operation was resolved never completes it. The first valid one
+// is kept as evidence (original bytes and observation time); it is not a receipt. Without a key the
+// first candidate is kept as not verified. When a valid one arrives with a key, the kept one becomes
+// verified if it is valid too, and is replaced otherwise.
+function refuseLateSignature(journal, id, dispatch, signature, at, publicKey) {
   const resolution = journal.get('execution-resolution', id);
   if (!resolution) return;
-  if (Buffer.isBuffer(signature) && signature.length > 0 && signature.length <= 65536)
+  if (Buffer.isBuffer(signature) && signature.length > 0 && signature.length <= 65536) {
+    const key = retainedKey(dispatch, publicKey);
+    const valid = (candidate) => {
+      try {
+        return verify(dispatch.input.tbs, candidate, key);
+      } catch {
+        return false;
+      }
+    };
     journal.transaction(() => {
-      if (!journal.get('execution-late-signature', id))
-        journal.put('execution-late-signature', id, {
-          signature,
-          observedAt: at,
-          resolution: resolution.value.outcome,
-        });
+      const old = journal.get('execution-late-signature', id);
+      if (old && (old.value.verified === true || !key)) return;
+      if (key && !valid(signature)) return;
+      const observed = { signature, observedAt: at, resolution: resolution.value.outcome },
+        kept = old && valid(old.value.signature) ? old.value : observed;
+      journal.put(
+        'execution-late-signature',
+        id,
+        { ...kept, verified: key !== undefined },
+        old?.revision ?? -1,
+      );
     });
+  }
   throw new ProtocolError('EXECUTION_OPERATION_RESOLVED');
 }
+// The operation can have been resolved since the last check, which refuseResolved repeats then. When
+// this cannot be read, the first error stays the one to report.
+function resolvedSince(journal, id, error, refuseResolved) {
+  let resolution;
+  try {
+    resolution = journal.get('execution-resolution', id);
+  } catch {
+    return error;
+  }
+  if (resolution) refuseResolved();
+  return error;
+}
+/**
+ * The first valid signature observed after the operation was resolved, or null. `verified` is false
+ * when no key of the binding was available; the retained bytes can then be invalid.
+ */
 export function lateSignature(journal, operationID) {
-  return journal.get('execution-late-signature', b64u(operationID))?.value ?? null;
+  const kept = journal.get('execution-late-signature', b64u(operationID))?.value;
+  return kept ? { ...kept, verified: kept.verified === true } : null;
 }
 // Record UNKNOWN_EXECUTION in the operation journal and in a key-value row that a later
 // governed abandonment requires; the row survives journals that map DISPATCHED to unknown.
@@ -420,6 +504,17 @@ export class ExecutionBindingGateway {
   #lease(id) {
     return leaseKey(this.trust.trustDomainID, id);
   }
+  // A resolved operation (not dispatched, or governed abandonment) never completes.
+  #unresolved(id, signature, publicKey) {
+    const dispatch = this.#dispatch(id);
+    refuseLateSignature(this.journal, id, dispatch, signature, this.clock(), publicKey);
+    return dispatch;
+  }
+  #dispatch(id) {
+    const dispatch = ownDispatch(this.journal, id, this.trust.binding, ['trustDomainID']);
+    requireThat(dispatch, 'EXECUTION_DISPATCH_REQUIRED');
+    return dispatch;
+  }
   current(binding, envelope) {
     const row = this.journal.get('execution-binding', this.bindingID)?.value;
     requireThat(
@@ -439,8 +534,8 @@ export class ExecutionBindingGateway {
         input.tbs.length <= 16 * 1024 * 1024,
       'EXECUTION_INPUT_LIMIT',
     );
-    input = copy(input);
     const trust = { ...this.trust, binding: Buffer.from(this.trust.binding) };
+    input = decodeCBOR(storedCBOR(input, 'EXECUTION_INPUT_LIMIT'));
     const b = readBinding(trust.binding, trust, { at: this.clock() });
     const capabilities = await this.backend.capabilities(this.keyRef);
     requireThat(capabilities.input === 'MESSAGE', 'EXECUTION_MESSAGE_PROVIDER_REQUIRED');
@@ -472,11 +567,11 @@ export class ExecutionBindingGateway {
       requireThat(!lock || lock.value.operationID === null, 'EXECUTION_KEY_PENDING');
       this.journal.put('execution-key-lock', lockID, { operationID: id }, lock?.revision ?? -1);
       const dispatchedAt = this.clock();
-      this.journal.put('execution-dispatch', id, {
-        input,
-        binding: trust.binding,
-        dispatchedAt,
-      });
+      this.journal.put(
+        'execution-dispatch',
+        id,
+        dispatchRecord(input, trust.binding, capabilities.publicKey, dispatchedAt),
+      );
       this.journal.put('execution-lease', this.#lease(id), {
         instanceID: this.#instanceID,
         expiresAt: dispatchedAt + this.#leaseSeconds,
@@ -498,22 +593,23 @@ export class ExecutionBindingGateway {
       );
     } catch (error) {
       this.#inFlight.delete(id);
-      recordOutcome(this.journal, id, this.#lease(id), this.#instanceID, this.clock());
+      afterFailure(error, () => this.#recordOutcome(id));
       // Only an adapter can know that no request left the process. Its own
       // notDispatched claim makes the operation terminal and releases the key.
-      if (notDispatched(error)) {
-        resolveOperation(this.journal, id, lockID, 'NOT_DISPATCHED', this.clock());
-        throw new ProtocolError('EXECUTION_NOT_DISPATCHED');
-      }
-      throw error;
+      if (!notDispatched(error)) throw error;
+      throw afterResolution(error, () =>
+        resolveOperation(this.journal, id, lockID, 'NOT_DISPATCHED', this.clock()),
+      );
     }
     this.#inFlight.delete(id);
     try {
       return await this.finish(id, signature, capabilities.publicKey);
     } catch (error) {
-      recordOutcome(this.journal, id, this.#lease(id), this.#instanceID, this.clock());
-      throw error;
+      throw afterFailure(error, () => this.#recordOutcome(id));
     }
+  }
+  #recordOutcome(id) {
+    recordOutcome(this.journal, id, this.#lease(id), this.#instanceID, this.clock());
   }
   /**
    * Governed release of a possibly dispatched operation (EBP section 6). The execution
@@ -527,7 +623,7 @@ export class ExecutionBindingGateway {
       b = readBinding(this.trust.binding, this.trust, { active: false, at }),
       r = readResolution(envelope, this.trust.bindingCertificate, b, this.trust.trustDomainID, at);
     const id = b64u(r.operationID),
-      dispatch = this.journal.get('execution-dispatch', id)?.value;
+      dispatch = ownDispatch(this.journal, id, this.trust.binding, ['trustDomainID', 'providerID', 'keyID']);
     requireThat(dispatch && r.issuedAt >= dispatch.dispatchedAt, 'EXECUTION_RESOLUTION_DISPATCH');
     requireThat(!this.#inFlight.has(id), 'EXECUTION_RESOLUTION_IN_FLIGHT');
     // Only an operation recorded as UNKNOWN_EXECUTION can be abandoned. A call under a
@@ -558,10 +654,16 @@ export class ExecutionBindingGateway {
   async finish(id, signature, publicKey) {
     if (this.#organization) return this.#organization.finish(id, signature, publicKey);
     signature = Buffer.from(signature);
-    const dispatch = this.journal.get('execution-dispatch', id)?.value;
-    requireThat(dispatch, 'EXECUTION_DISPATCH_REQUIRED');
-    // A resolved operation (not dispatched, or governed abandonment) never completes.
-    refuseLateSignature(this.journal, id, signature, this.clock());
+    const dispatch = this.#unresolved(id, signature, publicKey);
+    try {
+      return await this.#complete(id, dispatch, signature, publicKey);
+    } catch (error) {
+      throw resolvedSince(this.journal, id, error, () =>
+        this.#unresolved(id, signature, publicKey),
+      );
+    }
+  }
+  async #complete(id, dispatch, signature, publicKey) {
     const trust = { ...this.trust, binding: dispatch.binding };
     const b = readBinding(dispatch.binding, trust, { at: this.clock() });
     const checked = requestBinding(dispatch.input, b, trust, publicKey, this.clock());
@@ -631,14 +733,28 @@ export class ExecutionBindingGateway {
     );
     const id = b64u(operationID),
       frozenSignature = Buffer.from(signature);
-    const capabilities = await this.backend.capabilities(this.keyRef);
+    // A late signature is judged with the recorded key, because the provider may not answer.
+    const earlier = await unrecordedKey(
+      this.journal,
+      id,
+      this.#dispatch(id),
+      async () => (await this.backend.capabilities(this.keyRef)).publicKey,
+    );
+    this.#unresolved(id, frozenSignature, earlier);
+    let publicKey;
     try {
-      return await this.finish(id, frozenSignature, capabilities.publicKey);
+      ({ publicKey } = await this.backend.capabilities(this.keyRef));
+    } catch (error) {
+      throw resolvedSince(this.journal, id, error, () => this.#unresolved(id, frozenSignature));
+    }
+    try {
+      return await this.finish(id, frozenSignature, publicKey);
     } catch (error) {
       // A rejected candidate says nothing about a call still under a live dispatch lease.
-      const at = this.clock();
-      if (!liveLease(this.journal, this.#lease(id), at)) markUncertain(this.journal, id, at);
-      throw error;
+      throw afterFailure(error, () => {
+        const at = this.clock();
+        if (!liveLease(this.journal, this.#lease(id), at)) markUncertain(this.journal, id, at);
+      });
     }
   }
   getOperationResult(operationID) {
@@ -1125,6 +1241,16 @@ class OrganizationGateway {
         throw admissionError('ORG_CURRENT_ADMISSION_CHANGED');
     }
   }
+  #unresolved(id, signature, publicKey) {
+    const dispatch = this.#dispatch(id);
+    refuseLateSignature(this.#journal, id, dispatch, signature, this.#time(), publicKey);
+    return dispatch;
+  }
+  #dispatch(id) {
+    const dispatch = ownDispatch(this.#journal, id, this.#trust.binding, ['trustDomainID']);
+    requireThat(dispatch, 'EXECUTION_DISPATCH_REQUIRED');
+    return dispatch;
+  }
   async #capability() {
     const capability = await this.#capabilities(this.#keyRef);
     requireThat(capability?.input === 'MESSAGE', 'EXECUTION_MESSAGE_PROVIDER_REQUIRED');
@@ -1133,6 +1259,7 @@ class OrganizationGateway {
   async execute(input) {
     input = organizationCopy(input);
     fields(input, ['permit', 'tbs', 'sim']);
+    storedCBOR(input, 'EXECUTION_INPUT_LIMIT');
     const trust = organizationCopy(this.#trust);
     const binding = readBinding(trust.binding, trust, { at: this.#time(), checkAuthority: false });
     const publicKey = await this.#capability();
@@ -1167,11 +1294,11 @@ class OrganizationGateway {
       const lock = this.#journal.get('execution-key-lock', lockID);
       requireThat(!lock || lock.value.operationID === null, 'EXECUTION_KEY_PENDING');
       this.#journal.put('execution-key-lock', lockID, { operationID: id }, lock?.revision ?? -1);
-      this.#journal.put('execution-dispatch', id, {
-        input,
-        binding: trust.binding,
-        dispatchedAt: at,
-      });
+      this.#journal.put(
+        'execution-dispatch',
+        id,
+        dispatchRecord(input, trust.binding, publicKey, at),
+      );
       return null;
     });
     if (prior) return this.finish(id, prior.signature, publicKey);
@@ -1184,27 +1311,17 @@ class OrganizationGateway {
         permit: Buffer.from(input.permit),
       });
     } catch (error) {
-      try {
-        this.#journal.uncertain(id);
-      } catch {
-        /* The reservation remains authoritative. */
-      }
-      if (notDispatched(error)) {
-        resolveOperation(this.#journal, id, lockID, 'NOT_DISPATCHED', this.#time());
-        throw new ProtocolError('EXECUTION_NOT_DISPATCHED');
-      }
-      throw error;
+      afterFailure(error, () => this.#journal.uncertain(id));
+      if (!notDispatched(error)) throw error;
+      throw afterResolution(error, () =>
+        resolveOperation(this.#journal, id, lockID, 'NOT_DISPATCHED', this.#time()),
+      );
     }
     try {
       requireThat(Buffer.isBuffer(result), 'EXECUTION_SIGNATURE');
       return await this.finish(id, Buffer.from(result), publicKey);
     } catch (error) {
-      try {
-        this.#journal.uncertain(id);
-      } catch {
-        /* The reservation remains authoritative. */
-      }
-      throw error;
+      throw afterFailure(error, () => this.#journal.uncertain(id));
     }
   }
   // Governed abandonment needs the resolution signer admitted through this gateway's
@@ -1213,12 +1330,20 @@ class OrganizationGateway {
     throw admissionError('EXECUTION_RESOLUTION_UNSUPPORTED', 'UNSUPPORTED');
   }
   async finish(id, signature, publicKey) {
-    requireThat(Buffer.isBuffer(signature) && signature.length <= 65536, 'EXECUTION_SIGNATURE');
+    requireThat(Buffer.isBuffer(signature), 'EXECUTION_SIGNATURE');
     signature = Buffer.from(signature);
+    const dispatch = this.#unresolved(id, signature, publicKey);
+    requireThat(signature.length <= 65536, 'EXECUTION_SIGNATURE');
     publicKey = publicFromDER(spki(publicKey));
-    const dispatch = this.#journal.get('execution-dispatch', id)?.value;
-    requireThat(dispatch, 'EXECUTION_DISPATCH_REQUIRED');
-    refuseLateSignature(this.#journal, id, signature, this.#time());
+    try {
+      return await this.#complete(id, dispatch, signature, publicKey);
+    } catch (error) {
+      throw resolvedSince(this.#journal, id, error, () =>
+        this.#unresolved(id, signature, publicKey),
+      );
+    }
+  }
+  async #complete(id, dispatch, signature, publicKey) {
     const trust = { ...organizationCopy(this.#trust), binding: Buffer.from(dispatch.binding) };
     const binding = readBinding(dispatch.binding, trust, {
       at: this.#time(),
@@ -1293,15 +1418,19 @@ class OrganizationGateway {
     );
     const id = b64u(operationID),
       candidate = Buffer.from(signature);
+    // A late signature is judged with the recorded key, because the provider may not answer.
+    const earlier = await unrecordedKey(this.#journal, id, this.#dispatch(id), () =>
+      this.#capability(),
+    );
+    this.#unresolved(id, candidate, earlier);
+    let publicKey;
     try {
-      return await this.finish(id, candidate, await this.#capability());
+      publicKey = await this.#capability();
+      return await this.finish(id, candidate, publicKey);
     } catch (error) {
-      try {
-        this.#journal.uncertain(id);
-      } catch {
-        /* Never repeat the private operation. */
-      }
-      throw error;
+      afterFailure(error, () => this.#journal.uncertain(id));
+      if (publicKey) throw error;
+      throw resolvedSince(this.#journal, id, error, () => this.#unresolved(id, candidate));
     }
   }
   getOperationResult(operationID) {
